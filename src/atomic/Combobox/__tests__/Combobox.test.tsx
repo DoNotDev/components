@@ -106,3 +106,38 @@ describe('Combobox default labels follow the UI language', () => {
     expect(screen.getByText('Aucun résultat trouvé')).toBeTruthy();
   });
 });
+
+describe('Combobox listbox: highlight and Escape', () => {
+  const highlighted = () =>
+    document.querySelectorAll('.dndev-combobox-option-highlighted').length;
+
+  it('opening highlights nothing; the arrows do', () => {
+    render(<Combobox options={options} />);
+    fireEvent.focus(input());
+    expect(screen.getByRole('listbox')).toBeTruthy();
+    expect(highlighted()).toBe(0);
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+    expect(
+      screen.getByRole('option', { name: 'Lotion' }).classList.contains('dndev-combobox-option-highlighted')
+    ).toBe(true);
+  });
+
+  it('a typed search highlights its first match', () => {
+    render(<Combobox options={options} />);
+    fireEvent.change(input(), { target: { value: 'sé' } });
+    expect(
+      screen.getByRole('option', { name: 'Sérum' }).classList.contains('dndev-combobox-option-highlighted')
+    ).toBe(true);
+  });
+
+  it('Escape on an option closes the list and returns focus to the field, closed', () => {
+    render(<Combobox multiple options={options} value={[]} />);
+    fireEvent.focus(input());
+    const option = screen.getByRole('option', { name: 'Lotion' });
+    option.focus();
+    fireEvent.keyDown(option, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(document.activeElement).toBe(input());
+    expect(input().getAttribute('aria-expanded')).toBe('false');
+  });
+});

@@ -45,4 +45,18 @@ describe('PageTitle', () => {
       'data-content-width'
     );
   });
+
+  it('actions: at the end of the title row, wrapping under it; absent, markup unchanged', () => {
+    const html = renderToString(
+      <PageTitle title="Account" actions={<button type="button">Sign out</button>} />
+    );
+    expect(html).toContain('<button type="button">Sign out</button>');
+    expect(html).toMatch(/data-justify="between"|justify-content:\s*space-between/);
+    expect(count(html, /<h1[\s>]/g)).toBe(1);
+    // Regression (UAT 2026-12-01, /compte): both full width (the Stack default), the actions
+    // always wrapped under the title. The title block and the actions take their content width.
+    expect(html).toMatch(/data-width="auto"[^>]*>\s*<h1|<div[^>]*data-width="auto"/);
+    expect(html).toMatch(/data-width="fit"/);
+    expect(renderToString(<PageTitle title="Orders" />)).not.toContain('button');
+  });
 });

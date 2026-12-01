@@ -29,8 +29,12 @@ export interface DescriptionItem {
 export interface DescriptionListProps extends HTMLAttributes<HTMLDListElement> {
   /** Array of term/definition pairs */
   items: DescriptionItem[];
-  /** Layout orientation */
-  orientation?: 'horizontal' | 'vertical';
+  /**
+   * Layout. `vertical` (default): term above value. `horizontal`: one line per item, term at the
+   * start, value at the end. `rows`: settings rows (account pages): a fixed term column then the
+   * value next to it, a hairline between rows; term above value below tablet.
+   */
+  orientation?: 'horizontal' | 'vertical' | 'rows';
   /** Additional CSS classes */
   className?: string;
 }
@@ -54,6 +58,9 @@ export interface DescriptionListProps extends HTMLAttributes<HTMLDListElement> {
  *   items={[{ label: 'Price', value: '$99' }]}
  *   orientation="horizontal"
  * />
+ *
+ * // Settings rows (label column, value beside it, hairlines)
+ * <DescriptionList items={[{ label: 'SIRET', value: '123 456 789 00012' }]} orientation="rows" />
  * ```
  * @param {DescriptionListProps} props - The props for the description list
  * @returns {JSX.Element} The rendered description list component

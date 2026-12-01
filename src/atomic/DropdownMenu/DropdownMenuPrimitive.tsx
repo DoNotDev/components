@@ -48,21 +48,22 @@ const DropdownMenuSubContentPrimitive = ({
   <RadixDropdownMenu.SubContent className={cn(className)} {...props} />
 );
 
+/**
+ * Menu content, portalled. On close, focus goes back to the trigger (Radix default, WCAG 2.2
+ * SC 2.4.3 Focus Order): a keyboard user continues from where the menu opened. Browsers show no
+ * focus ring for it after a mouse close (`:focus-visible`). Pass `onCloseAutoFocus` to change it.
+ */
 const DropdownMenuContentPrimitive = ({
   className,
   sideOffset = 4,
   align = 'start',
-  onCloseAutoFocus = (e) => e.preventDefault(),
   ...props
-}: ComponentProps<typeof RadixDropdownMenu.Content> & {
-  onCloseAutoFocus?: (event: Event) => void;
-}) => {
+}: ComponentProps<typeof RadixDropdownMenu.Content>) => {
   return (
     <RadixDropdownMenu.Portal>
       <RadixDropdownMenu.Content
         sideOffset={sideOffset}
         align={align}
-        onCloseAutoFocus={onCloseAutoFocus}
         className={cn(className)}
         {...props}
       />

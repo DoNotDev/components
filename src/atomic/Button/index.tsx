@@ -118,6 +118,7 @@ export interface ButtonRenderProps {
   'data-variant'?: string;
   'data-display'?: string;
   'data-full-width'?: string;
+  'data-wrap'?: string;
   role?: string;
   tabIndex?: number;
   [key: string]: unknown;
@@ -190,6 +191,13 @@ export interface ButtonProps
    */
   fullWidth?: boolean;
   /**
+   * The label wraps onto as many lines as it needs instead of being cut with an ellipsis:
+   * buttons whose label is content (a chat answer, a long translated choice). The button grows
+   * in height, never below the touch target.
+   * @default false
+   */
+  wrap?: boolean;
+  /**
    * Whether the button is in a loading state.
    * The spinner replaces the icon and the button is disabled, but keeps its variant
    * colours (spinner in the label colour, no fade, no colour change): only the spinner
@@ -254,6 +262,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       tooltip,
       tooltipForceOpen,
       fullWidth = false,
+      wrap = false,
       loading = false,
       loadingText,
       progress,
@@ -369,6 +378,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       'aria-describedby': ariaDescribedBy,
       ...variantAttrs,
       ...(fullWidth && { 'data-full-width': 'true' }),
+      ...(wrap && { 'data-wrap': 'true' }),
       ...(effectiveDisplay && { 'data-display': effectiveDisplay }),
       ...(loading && { 'data-loading': 'true', 'aria-busy': 'true' }),
       ...restProps,

@@ -677,8 +677,9 @@ function CarouselComponent<T = unknown>({
 
       const track = trackRef.current;
 
+      // No preventDefault: React's touchmove listener is passive. The track's
+      // `touch-action: pan-y` (Carousel.css) already keeps horizontal pans off the page scroll.
       if (track && Math.abs(deltaX) > 10) {
-        e.preventDefault();
         const currentTranslate = -(trackPosition(currentIndex) * slideWidth);
         const dragPercent =
           (deltaX / (containerRef.current?.clientWidth || 1)) * 100;
@@ -862,7 +863,7 @@ function CarouselComponent<T = unknown>({
         <div
           ref={trackRef}
           className={cn(
-            'dndev-flex',
+            'dndev-flex dndev-carousel-track',
             dragState.isDragging && 'dndev-pointer-events-none',
             state === 'transitioning' && 'dndev-pointer-events-none'
           )}

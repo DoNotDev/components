@@ -3,6 +3,18 @@
 .dndev-select-trigger {
   justify-content: space-between;
   align-items: center;
+  /* A button centres its text by default: the value starts where an input's text does. */
+  text-align: start;
+}
+
+/* The value (Radix SelectValue, the first child) stays on one line, cut with an ellipsis, like
+   an input's text: a long option wrapped to two lines and grew the field (owner 2026-12-01). */
+.dndev-select-trigger > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dndev-select-loading-container {

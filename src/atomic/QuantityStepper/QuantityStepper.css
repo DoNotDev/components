@@ -125,26 +125,37 @@
     min-inline-size: var(--quantity-target);
   }
 
+  /* Vertical (owner 2026-12-01): one touch-target square, no gap, the same box whatever the
+     quantity. Above zero: the quantity (not editable) in the start half, + over − in the
+     end half, each a quarter of the square. At zero: one big + over the whole square. */
   &[data-vertical] {
-    grid-template-columns: minmax(var(--quantity-cell), 1fr);
-    grid-template-rows: repeat(3, var(--quantity-cell));
+    --quantity-half: calc(var(--quantity-cell) / 2);
+    grid-template-columns: repeat(2, var(--quantity-half));
+    grid-template-rows: repeat(2, var(--quantity-half));
     inline-size: var(--quantity-square);
     min-inline-size: var(--quantity-square);
 
-    &[data-full-width] {
-      inline-size: 100%;
-    }
+    > button {
+      min-block-size: 0;
+      min-inline-size: 0;
 
-    > .dndev-quantity-stepper-increment {
-      grid-area: 1 / 1;
+      > svg {
+        inline-size: calc(var(--quantity-half) * 0.7);
+        block-size: calc(var(--quantity-half) * 0.7);
+      }
     }
 
     > .dndev-quantity-stepper-value {
-      grid-area: 2 / 1;
+      grid-area: 1 / 1 / -1 / 2;
+      font-size: var(--font-size-sm);
+    }
+
+    > .dndev-quantity-stepper-increment {
+      grid-area: 1 / 2;
     }
 
     > .dndev-quantity-stepper-decrement {
-      grid-area: 3 / 1;
+      grid-area: 2 / 2;
     }
   }
 
@@ -162,7 +173,7 @@
     }
   }
 
-  /* Vertical keeps its stacked footprint: the collapsed + spans all three cells. */
+  /* Vertical at zero: the + spans the whole square. */
   &[data-vertical][data-collapsed] > .dndev-quantity-stepper-increment {
     grid-area: 1 / 1 / -1 / -1;
   }

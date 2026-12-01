@@ -1,14 +1,35 @@
 /* packages/components/src/atomic/Toaster/Toaster.css */
 
+/*
+ * Stack layout. The Toaster writes the geometry as variables (see layoutStack):
+ * on the viewport --toast-count, --toast-front-height, --toast-stack-height;
+ * on each toast --toast-index, --toast-height, --toast-offset, [data-behind].
+ * Collapsed: the front toast in full, the others scaled behind it, peeking by
+ * --toast-peek. [data-expanded] (hover / focus): every toast at its offset.
+ * `translate` / `scale` stay free of `transform`, which the entry/exit
+ * keyframes and the swipe drag use.
+ */
 .dndev-toast-viewport {
+  --toast-peek: var(--gap-sm);
+  --toast-scale-step: 0.05;
   position: fixed;
-  top: var(--gap-md);
   z-index: var(--z-toast);
-  display: flex;
-  flex-direction: column-reverse;
-  max-height: 100dvh;
-  width: 100%;
-  padding: var(--gap-md);
+  top: var(--gap-md);
+  inset-inline: var(--gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  row-gap: var(--gap-sm);
+  height: calc(
+    var(--toast-front-height, 0px) + (var(--toast-count, 1) - 1) *
+      var(--toast-peek)
+  );
+  max-height: calc(100dvh - 2 * var(--gap-md));
+  transition: height var(--dur-normal) var(--ease-heavy);
+
+  &[data-expanded] {
+    height: var(--toast-stack-height, auto);
+  }
 
   /* Hide when no toasts */
   &:not(:has(*)) {
@@ -17,12 +38,103 @@
 
   /* 768px = BREAKPOINT_THRESHOLDS.tablet (CSS cannot read a variable in @media) */
   @media (width >= 768px) {
-    bottom: var(--gap-md);
-    inset-inline-end: var(--gap-md);
     top: auto;
-    flex-direction: column;
-    max-width: 420px;
+    bottom: var(--gap-md);
+    inset-inline-start: auto;
+    width: min(420px, calc(100vw - 2 * var(--gap-md)));
   }
+}
+
+.dndev-toast-viewport > .dndev-notification {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  height: var(--toast-height, auto);
+  z-index: calc(var(--toast-count, 1) - var(--toast-index, 0));
+  transform-origin: top center;
+  translate: 0 calc(var(--toast-index, 0) * var(--toast-peek));
+  scale: calc(1 - var(--toast-index, 0) * var(--toast-scale-step));
+  transition:
+    translate var(--dur-normal) var(--ease-heavy),
+    scale var(--dur-normal) var(--ease-heavy),
+    height var(--dur-normal) var(--ease-heavy);
+
+  /* Behind the front toast while collapsed: front height, content hidden */
+  &[data-behind] {
+    height: var(--toast-front-height, auto);
+
+    & > .dndev-toast-body {
+      opacity: 0;
+    }
+  }
+
+  @media (width >= 768px) {
+    top: auto;
+    bottom: 0;
+    transform-origin: bottom center;
+    translate: 0 calc(-1 * var(--toast-index, 0) * var(--toast-peek));
+  }
+}
+
+.dndev-toast-viewport[data-expanded] > .dndev-notification {
+  translate: 0 var(--toast-offset, 0);
+  scale: 1;
+
+  &[data-behind] {
+    height: var(--toast-height, auto);
+
+    & > .dndev-toast-body {
+      opacity: 1;
+    }
+  }
+
+  @media (width >= 768px) {
+    translate: 0 calc(-1 * var(--toast-offset, 0px));
+  }
+}
+
+.dndev-toast-body {
+  position: relative;
+  display: grid;
+  gap: var(--gap-sm);
+  padding: var(--gap-md);
+  padding-inline-end: calc(var(--gap-md) + 1.5rem);
+  transition: opacity var(--dur-normal) var(--ease-in-out);
+
+  &[data-icon] {
+    grid-template-columns: auto 1fr;
+    column-gap: var(--gap-sm);
+
+    & > :not(.dndev-toast-icon, .dndev-toast-close) {
+      grid-column: 2;
+    }
+  }
+}
+
+.dndev-toast-icon {
+  display: flex;
+  align-items: center;
+  /* Optical alignment with the first line of the title */
+  margin-block-start: 0.125rem;
+}
+
+.dndev-notification[data-variant='success'] .dndev-toast-icon {
+  color: var(--success);
+}
+
+.dndev-notification[data-variant='error'] .dndev-toast-icon {
+  color: var(--destructive);
+}
+
+.dndev-notification[data-variant='warning'] .dndev-toast-icon {
+  color: var(--warning);
+}
+
+.dndev-notification[data-variant='info'] .dndev-toast-icon {
+  color: var(--accent);
 }
 
 .dndev-toast-title {
@@ -36,6 +148,7 @@
 }
 
 .dndev-interactive[data-role='toast-action'] {
+  justify-self: start;
   height: 2rem;
   flex-shrink: 0;
   padding-inline-start: var(--gap-md);
@@ -50,13 +163,15 @@
   }
 }
 
+/* Inverted floating colors (patterns.css): the toast text color is --popover */
 .dndev-toast-close {
   position: absolute;
   inset-inline-end: var(--gap-sm);
   top: var(--gap-sm);
   padding: 0;
-  color: var(--muted-foreground);
-  transition: color var(--dur-fast) var(--ease-in-out);
+  color: var(--popover);
+  opacity: var(--opacity-strong);
+  transition: opacity var(--dur-fast) var(--ease-in-out);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -66,7 +181,7 @@
   flex-shrink: 0;
 
   &:hover {
-    color: var(--popover);
+    opacity: 1;
   }
 }
 
@@ -83,7 +198,22 @@
 }
 
 .dndev-notification[data-state='closed'] {
-  animation: toast-fade-out var(--dur-normal) var(--ease-in-out);
+  animation: toast-fade-out var(--dur-normal) var(--ease-in-out) forwards;
+}
+
+/* Swipe to dismiss (Radix sets data-swipe and the --radix-toast-swipe-* vars) */
+.dndev-notification[data-swipe='move'] {
+  transform: translateX(var(--radix-toast-swipe-move-x));
+  transition: none;
+}
+
+.dndev-notification[data-swipe='cancel'] {
+  transform: translateX(0);
+  transition: transform var(--dur-fast) var(--ease-in-out);
+}
+
+.dndev-notification[data-state='closed'][data-swipe='end'] {
+  animation: toast-swipe-out var(--dur-fast) var(--ease-in-out) forwards;
 }
 
 @keyframes toast-slide-in-mobile {
@@ -116,6 +246,16 @@
   to {
     opacity: 0;
     transform: scale(0.96);
+  }
+}
+
+@keyframes toast-swipe-out {
+  from {
+    transform: translateX(var(--radix-toast-swipe-end-x));
+  }
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% + var(--gap-md)));
   }
 }
 

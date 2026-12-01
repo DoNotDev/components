@@ -141,6 +141,20 @@
   display: none;
 }
 
+/* Phone-only / not-on-phone (tablet breakpoint, 768px): CSS picks the view, so the
+   server HTML is final. Used in feature packages (crud EntityFilters collapseOnPhone) -
+   do not remove */
+@media (width >= 768px) {
+  .dndev-phone-only {
+    display: none;
+  }
+}
+@media (width < 768px) {
+  .dndev-hide-phone {
+    display: none;
+  }
+}
+
 /* ===========================
    FLEXBOX ALIGNMENT
    =========================== */

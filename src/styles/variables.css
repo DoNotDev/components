@@ -195,6 +195,20 @@
   /* Hairline lines (translucent, work on light & dark) */
   --line-1: color-mix(in oklab, var(--foreground) 6%, transparent);
   --line-2: color-mix(in oklab, var(--foreground) 10%, transparent);
+
+  /* Chat window (@donotdev/ai chatbot), WhatsApp-like: a plain wallpaper behind the bubbles
+     (a light neutral of the background), the header and typing bar on one bar surface distinct
+     from the --card pill it holds (WhatsApp: a white pill on a grey bar), the visitor's bubbles
+     in a light brand tint, the reply buttons' text in the accent colour; the bot's bubbles are
+     --card. An app overrides them in its theme. */
+  --chat-wallpaper: color-mix(in oklab, var(--background) 93%, var(--foreground));
+  --chat-bar: var(--muted);
+  --chat-bubble-in: color-mix(in oklab, var(--accent) 12%, var(--card));
+  --chat-bubble-out: var(--card);
+  --chat-reply: var(--accent);
+  --chat-teaser: color-mix(in oklab, var(--accent) 14%, var(--card));
+  --chat-launcher-shadow: var(--shadow-md);
+  --chat-launcher-shadow-hover: var(--shadow-xl);
   --border-hairline: 1px;
   --border-width: 2px;
   --border-huge: 3px;

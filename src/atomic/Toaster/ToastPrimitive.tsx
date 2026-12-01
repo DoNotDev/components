@@ -87,7 +87,6 @@ function Toast({ className, variant, toastType, ...props }: ToastProps) {
 
   return (
     <ToastPrimitives.Root
-      role="status"
       className={cn(toastVariants({ variant: finalVariant }), className)}
       {...variantAttrs}
       {...props}

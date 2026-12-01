@@ -140,21 +140,23 @@ describe('QuantityStepper DOM', () => {
   });
 
   for (const direction of ['plus', 'minus'] as const) {
-    it(`consumes a draft and ${direction} as one write before an asynchronous parent update`, () => {
+    it(`commits a draft on Tab to ${direction}, then steps from the committed value`, () => {
       const onChange = vi.fn((value: number) => value);
       const { container, render } = mount({ onChange, min: 3, step: 3, max: 30 });
       const input = inputOf(container);
       const button = direction === 'plus' ? plusOf(container) : minusOf(container);
       act(() => input.focus());
       type(input, '12');
-      // Keyboard navigation within the group must preserve, not commit, the draft.
+      // Tab to a button: the input blurs, so the draft commits first (S24).
       act(() => button.focus());
-      expect(onChange).not.toHaveBeenCalled();
+      expect(onChange.mock.calls).toEqual([[12]]);
+      render({ value: 12 });
       expect(input.value).toBe('12');
+      // The button then steps from the committed value.
       act(() => button.click());
-      expect(onChange.mock.calls).toEqual([[direction === 'plus' ? 15 : 9]]);
+      expect(onChange.mock.calls).toEqual([[12], [direction === 'plus' ? 15 : 9]]);
       act(() => button.blur());
-      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledTimes(2);
       render({ value: direction === 'plus' ? 15 : 9 });
       expect(input.value).toBe(String(direction === 'plus' ? 15 : 9));
     });
@@ -303,7 +305,7 @@ describe('QuantityStepper DOM', () => {
     // State-independent rows: the larger collapsed icon or enlarged inherited text never
     // changes the block size between states. Auto rows would let content change it.
     expect(css).toContain('grid-template-rows: var(--quantity-cell)');
-    expect(css).toContain('grid-template-rows: repeat(3, var(--quantity-cell))');
+    expect(css).toContain('grid-template-rows: repeat(2, var(--quantity-half))');
     expect(css).not.toMatch(/grid-template-rows:[^;]*auto/);
     // Collapsed: one square at the inline end; only inline size (and fades) transition.
     expect(css).toContain('inline-size: var(--quantity-square)');
@@ -322,11 +324,32 @@ describe('QuantityStepper DOM', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
   });
 
+  // Owner 2026-12-01: one square, the read-only quantity beside + over −; at zero the big + again.
+  it('vertical: + and − step the read-only quantity; zero collapses back to the big +', () => {
+    const calls: number[] = [];
+    let update: (props: Partial<QuantityStepperProps>) => void = () => {};
+    const { container, render } = mount({ value: 0, allowZero: true, collapseWhenZero: true, vertical: true, onChange: (value) => { calls.push(value); update({ value }); } });
+    update = render;
+    const group = element(container, '[role="group"]');
+    expect(group.getAttribute('data-collapsed')).toBe('true');
+    act(() => plusOf(container).click());
+    expect(group.getAttribute('data-collapsed')).toBeNull();
+    expect(element(container, 'output').textContent).toBe('1');
+    act(() => plusOf(container).click());
+    expect(element(container, 'output').textContent).toBe('2');
+    act(() => minusOf(container).click());
+    act(() => minusOf(container).click());
+    expect(calls).toEqual([1, 2, 1, 0]);
+    expect(group.getAttribute('data-collapsed')).toBe('true');
+  });
+
   it('orders vertical cart controls plus, quantity, minus in the DOM and tab order', () => {
     const { container } = mount({ onChange: () => {}, vertical: true, fullWidth: true });
     const group = element(container, '[role="group"]');
     expect(group.children[0]).toBe(plusOf(container));
-    expect(group.children[1]).toBe(inputOf(container));
+    // Vertical (owner 2026-12-01): the quantity is read-only, + and − change it.
+    expect(group.children[1]!.tagName).toBe('OUTPUT');
+    expect(container.querySelector('input')).toBeNull();
     expect(group.children[2]).toBe(minusOf(container));
     expect(group.getAttribute('data-vertical')).toBe('true');
     expect(group.getAttribute('data-full-width')).toBe('true');

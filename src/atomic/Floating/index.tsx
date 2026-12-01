@@ -12,6 +12,7 @@
  * @author AMBROISE PARK Consulting
  */
 
+import { useEffect, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '../../utils/helpers';
@@ -56,11 +57,24 @@ export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
  * (a `contain: layout` or scrolling ancestor such as the layout `<main>` would otherwise
  * capture `position: fixed`); they take no space, so leave room at the end of the page.
  * - Block: `--gap-md` above the bottom edge, above the bottom safe area (iOS home indicator,
- *   with `viewport-fit=cover`) and above a shown `ActionBar` (`--action-bar-height`).
+ *   with `viewport-fit=cover`), above a shown `ActionBar` (`--action-bar-height`) and above the
+ *   footer row of the layout when it is fixed at the bottom of the screen (`--footer-row-height`,
+ *   published by the `@donotdev/ui` layout; both add up).
  * - Inline: the Section gutter, after the sidebar on the start side (`--sidebar-width`),
  *   never inside the side safe areas.
  * - SSR: renders nothing on the server and on the hydration render (the portal needs
  *   `document`); mounts right after hydration. Fixed, so its arrival shifts no layout.
+ * - Focus never hidden under it (WCAG 2.2 SC 2.4.12 Focus Not Obscured (Enhanced), technique
+ *   C43): while mounted, the tallest bottom control's height plus twice `--gap-md` (its offset
+ *   from the bottom, and a clearance so the focus ring stays visible too) is set as
+ *   `--floating-block-end-size` on `<html>` (ResizeObserver; removed on unmount), and the layout
+ *   `<main>` adds it to its `scroll-padding-block-end`, so an element focused by the keyboard
+ *   scrolls into view above the control. A custom scroll container outside DnDevLayout
+ *   reserves it the same way.
+ * - Inline reserve: the widest `bottom-end` / `bottom-start` control's width plus `--gap-md` is
+ *   set as `--floating-inline-end-size` / `--floating-inline-start-size` on `<html>` (removed
+ *   when none), so a bar stuck to the screen bottom (EntityFormRenderer's button row) keeps its
+ *   controls clear of it.
  *
  * @component
  * @example
@@ -75,14 +89,59 @@ export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
  * </PageContainer>
  * ```
  */
+/** `<html>` property: block size the bottom controls cover (see Floating, C43). */
+const BLOCK_END_SIZE_VAR = '--floating-block-end-size';
+/** `<html>` properties: inline size the bottom-end / bottom-start controls cover. */
+const INLINE_END_SIZE_VAR = '--floating-inline-end-size';
+const INLINE_START_SIZE_VAR = '--floating-inline-start-size';
+const BOTTOM_SELECTOR = ".dndev-floating-control[data-placement^='bottom']";
+
+/** Sets `name` on `<html>` to `value`, or removes it when `size` is 0. */
+function publish(name: string, size: number, value: string) {
+  const rootStyle = document.documentElement.style;
+  if (size) rootStyle.setProperty(name, value);
+  else rootStyle.removeProperty(name);
+}
+
+/** Publishes the space the mounted bottom controls cover (the DOM is the source of truth: no registry). */
+function publishBlockEndSize() {
+  let tallest = 0;
+  let widestEnd = 0;
+  let widestStart = 0;
+  for (const control of document.querySelectorAll<HTMLElement>(BOTTOM_SELECTOR)) {
+    tallest = Math.max(tallest, control.offsetHeight);
+    if (control.dataset.placement === 'bottom-end') widestEnd = Math.max(widestEnd, control.offsetWidth);
+    else widestStart = Math.max(widestStart, control.offsetWidth);
+  }
+  publish(BLOCK_END_SIZE_VAR, tallest, `calc(${tallest}px + 2 * var(--gap-md))`);
+  publish(INLINE_END_SIZE_VAR, widestEnd, `calc(${widestEnd}px + var(--gap-md))`);
+  publish(INLINE_START_SIZE_VAR, widestStart, `calc(${widestStart}px + var(--gap-md))`);
+}
+
 function Floating({
   children,
   placement = 'top-start',
   className,
   ...props
 }: FloatingProps) {
+  const bottom = placement === 'bottom-start' || placement === 'bottom-end';
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+
+  // Bottom placements: reserve their height for keyboard focus scrolling (C43, see above).
+  useEffect(() => {
+    if (!bottom || !element) return;
+    const observer = new ResizeObserver(publishBlockEndSize);
+    observer.observe(element);
+    // Runs after the commit: the control has left the DOM (or is no longer at the bottom).
+    return () => {
+      observer.disconnect();
+      publishBlockEndSize();
+    };
+  }, [bottom, element]);
+
   const container = (
     <div
+      ref={bottom ? setElement : undefined}
       {...props}
       className={cn('dndev-floating-control', className)}
       data-placement={placement}
@@ -91,7 +150,7 @@ function Floating({
     </div>
   );
 
-  if (placement === 'top-start' || placement === 'top-end') return container;
+  if (!bottom) return container;
 
   return <PortalPrimitive asChild>{container}</PortalPrimitive>;
 }

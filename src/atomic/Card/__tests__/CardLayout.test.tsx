@@ -32,6 +32,14 @@ describe('Card layout', () => {
     expect(css).toMatch(/\.dndev-card-footer \{\s*margin-block-start: auto;\s*\}/);
   });
 
+  // Item 9 (UAT 2026-12-01, chat result cards): the title-less link was an empty flex child of
+  // the card and took a gap slot (an empty ~24px band above the cover and body).
+  it('keeps a title-less href link out of the flex flow, covering the card', () => {
+    const html = renderToStaticMarkup(<Card href="/p" aria-label="Open P" cover="/p.webp" />);
+    expect(html).toMatch(/<div class="dndev-card[^"]*"[^>]*><a[^>]*class="dndev-card-link"/);
+    expect(css).toMatch(/\.dndev-card > \.dndev-card-link \{\s*position: absolute;\s*inset: 0;\s*\}/);
+  });
+
   it('fills the cover region of a ReactNode cover with coverBackground', () => {
     const html = renderToStaticMarkup(
       <Card title="No picture" cover={<span />} coverBackground="muted" />

@@ -18,6 +18,7 @@
 | display | `'auto'` \| `'compact'` \| `'full'` | `'auto'` |
 | tooltip | `string` | - |
 | fullWidth | `boolean` | `false` |
+| wrap | `boolean` (label wraps instead of ellipsis: answers, long translated choices) | `false` |
 | loading | `boolean` | `false` |
 | loadingText | `string` | - |
 | progress | `number` (0-100) | - |
@@ -221,6 +222,9 @@ Give every Slider an accessible name (`aria-label` or `aria-labelledby`): it is 
 | cancelText | `string` | - |
 | onCancel | `() => void` | - |
 | viewerRole | `string` | `'guest'` |
+| fields | `readonly string[]` (render only these, in order: one section of the record) | all |
+| onSaved | `() => void` (after a successful save) | - |
+| stickyActions | `boolean` (`false`: buttons in place, no sticky bar) | `true` |
 
 **NO: fields (renders all editable fields automatically)**
 

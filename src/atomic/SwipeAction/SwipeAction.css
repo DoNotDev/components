@@ -1,7 +1,17 @@
 .dndev-swipe-action {
   --swipe-action-width: 5.5rem;
+  /* The surface the row sits on (internal): the page, a card / sheet, a popover */
+  --swipe-action-surface: var(--background);
   display: flex;
   min-inline-size: 0;
+}
+
+.dndev-surface .dndev-swipe-action {
+  --swipe-action-surface: var(--card);
+}
+
+.dndev-floating .dndev-swipe-action {
+  --swipe-action-surface: var(--popover);
 }
 
 .dndev-swipe-action-viewport {
@@ -30,7 +40,10 @@
   min-inline-size: 0;
   min-block-size: var(--touch-target);
   scroll-snap-align: start;
-  background: var(--background);
+  /* Opaque over the action it slides across while swiping, in the colour of the surface
+     it sits on (a sheet's or card's --card, the page's --background): no slab.
+     --swipe-action-background: optional theme token. */
+  background: var(--swipe-action-background, var(--swipe-action-surface));
 }
 
 /* Scope to descendants, never a focusable cart/list ancestor. Touch-action is

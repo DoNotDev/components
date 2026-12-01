@@ -35,6 +35,42 @@
     gap: var(--gap-sm);
   }
 
+  /* Rows (settings, account pages): a fixed term column with the value beside it, read
+     across like Stripe / Vercel settings; a hairline between rows. Below tablet the term
+     sits above its value (a 12.5rem column leaves no room on a phone). */
+  &[data-orientation='rows'] {
+    gap: 0;
+
+    .dndev-description-item {
+      display: grid;
+      grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--gap-md);
+      padding-block: var(--gap-sm);
+      border-block-start: var(--border-hairline) solid var(--border);
+    }
+
+    .dndev-description-item:first-child {
+      border-block-start: 0;
+      padding-block-start: 0;
+    }
+
+    .dndev-description-item:last-child {
+      padding-block-end: 0;
+    }
+
+    .dndev-description-term {
+      font-weight: var(--font-weight-normal);
+    }
+
+    @media (width < 768px) {
+      .dndev-description-item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: calc(var(--gap-sm) / 4);
+      }
+    }
+  }
+
   .dndev-description-term {
     display: block;
     font-size: var(--font-size-base);

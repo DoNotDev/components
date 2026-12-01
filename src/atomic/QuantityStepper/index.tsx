@@ -76,7 +76,12 @@ export interface QuantityStepperProps extends Omit<HTMLAttributes<HTMLDivElement
    * name, so include this text in it (WCAG 2.5.3). Ignored with `vertical`.
    */
   addLabel?: string;
-  /** Stack the controls: plus, quantity, minus (also DOM and tab order). @default false */
+  /**
+   * One touch-target square in every state (owner 2026-12-01): above zero, the quantity (not
+   * editable: a live output, even with `onChange`) in the start half, + over − in the end half;
+   * with `collapseWhenZero`, at zero one big + over the whole square. DOM and tab order: plus,
+   * quantity, minus. `addLabel` is ignored. @default false
+   */
   vertical?: boolean;
   /** Called by −. Omit to disable − (at the minimum). */
   onDecrement?: () => void;
@@ -115,7 +120,8 @@ function restoreEditor(input: HTMLInputElement | null, value: number) {
  * Quantity control in the e-commerce standard form: one outlined field, borderless
  * − / + buttons, the quantity centred with tabular figures. Stateless: the caller owns
  * the value. Legacy mode uses direction callbacks; additive onChange mode owns lot
- * normalization and offers an uncontrolled text spinbutton committed on blur/Enter.
+ * normalization and offers an uncontrolled text spinbutton: the typed draft commits when the field blurs (Tab
+ * to a step button included) or on Enter.
  * onChange takes precedence over the legacy direction and value-click callbacks.
  * In onChange mode, `flyFrom` + `flyTo` fly an image onto the cart on a committed add (one
  * flight per commit: a hold of any length flies once, on release).
@@ -327,7 +333,8 @@ const QuantityStepper = ({
       )}
     </button>
   );
-  const quantity = onChange ? (
+  // Vertical: a read-only quantity (the square has no room for a field); + and − change it.
+  const quantity = onChange && !vertical ? (
     <input
       key="quantity"
       ref={inputRef}
@@ -351,6 +358,9 @@ const QuantityStepper = ({
         setEditing(true);
         event.currentTarget.select();
       }}
+      // The draft commits as soon as the field itself loses focus (Tab to a step button
+      // included), so the buttons then step from the committed value.
+      onBlur={(event) => commit(event.currentTarget)}
       onInput={(event) => {
         if (!rules || disabled || collapsed) return;
         const input = event.currentTarget;
@@ -383,7 +393,7 @@ const QuantityStepper = ({
         }
       }}
     />
-  ) : onValueClick ? (
+  ) : onValueClick && !onChange ? (
     <button key="quantity" type="button" className="dndev-quantity-stepper-value" aria-label={valueLabel} aria-hidden={collapsed || undefined} tabIndex={collapsed ? -1 : undefined} disabled={disabled} onClick={onValueClick}>
       {value}
     </button>
@@ -399,9 +409,9 @@ const QuantityStepper = ({
       ref={groupRef}
       role="group"
       onBlur={(event) => {
-        // Tabbing to a step button must preserve the draft for its activation.
-        // Leaving the group commits it once, including when focus left the input
-        // for a button first. Enter/step already reset the DOM to controlled value.
+        // The input commits its own draft on blur (see its onBlur). Leaving the group
+        // only ends editing; commit is a no-op once the DOM matches the controlled value
+        // (Enter, step and input blur already reset it), so it never fires twice.
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setEditing(false);
           if (inputRef.current) commit(inputRef.current);

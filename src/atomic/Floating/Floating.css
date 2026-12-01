@@ -41,7 +41,9 @@
    offsets read the layout tokens declared on <html> (@donotdev/ui layout-variables.css),
    with fallbacks for a page outside DnDevLayout:
    - block: --gap-md above the shown ActionBar (--action-bar-height, its safe-area padding
-     included) or above the bottom safe area, whichever is taller;
+     included) plus the footer row of the layout grid at the bottom of the screen
+     (--footer-row-height, published by @donotdev/ui; 0 when the footer scrolls with the
+     page), or above the bottom safe area, whichever is taller;
    - inline: the Section gutter, after the sidebar on the start side (--sidebar-width),
      never inside the side safe areas. */
 .dndev-floating-control[data-placement^='bottom'] {
@@ -53,7 +55,10 @@
   position: fixed;
   inset-block-end: calc(
     var(--gap-md) +
-      max(var(--action-bar-height, 0px), env(safe-area-inset-bottom, 0px))
+      max(
+        var(--action-bar-height, 0px) + var(--footer-row-height, 0px),
+        env(safe-area-inset-bottom, 0px)
+      )
   );
   max-inline-size: calc(
     100% - var(--sidebar-width, 0px) - 2 * var(--floating-control-fixed-gutter)

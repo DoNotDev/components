@@ -13,7 +13,7 @@
  */
 
 import { ChevronRight, Check } from 'lucide-react';
-import { Children } from 'react';
+import { Children, useRef, useState } from 'react';
 import type { ComponentType, CSSProperties, ReactNode } from 'react';
 
 import {
@@ -28,6 +28,8 @@ import {
   DropdownMenuLabelPrimitive,
   DropdownMenuSeparatorPrimitive,
 } from './DropdownMenuPrimitive';
+import { nestedMenuOffsets } from './nestedMenuOffsets';
+import type { MenuOffsets } from './nestedMenuOffsets';
 import { cn } from '../../utils/helpers';
 import { useComponentTranslate } from '../../utils/translator';
 import ScrollArea from '../ScrollArea';
@@ -115,6 +117,9 @@ export interface DropdownMenuProps {
 /**
  * Professional dropdown menu implementation with props-based API.
  * Provides accessible, keyboard-navigable dropdown menus with DoNotDev theming.
+ * Opened from a row of another menu panel (a header burger panel), the menu lines up on that
+ * panel's start / end edge (per `contentAlign`) and, from its last row, opens below the panel
+ * instead of straddling its edge (see `nestedMenuOffsets`).
  *
  * @component
  * @example
@@ -143,7 +148,15 @@ const DropdownMenu = ({
   onOpenChange,
 }: DropdownMenuProps) => {
   const translate = useComponentTranslate();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  // Opened from a row of another menu panel (a burger panel): aligned on the panel's edge.
+  const [offsets, setOffsets] = useState<MenuOffsets | null>(null);
   if (!trigger) return null;
+
+  const handleOpenChange = (next: boolean) => {
+    if (next) setOffsets(nestedMenuOffsets(triggerRef.current, contentAlign));
+    onOpenChange?.(next);
+  };
 
   const normalizedChildren = children ? Children.toArray(children) : [];
 
@@ -373,12 +386,14 @@ const DropdownMenu = ({
   );
 
   return (
-    <DropdownMenuPrimitive open={open} onOpenChange={onOpenChange}>
-      <DropdownMenuTriggerPrimitive asChild>
+    <DropdownMenuPrimitive open={open} onOpenChange={handleOpenChange}>
+      <DropdownMenuTriggerPrimitive asChild ref={triggerRef}>
         {trigger}
       </DropdownMenuTriggerPrimitive>
       <DropdownMenuContentPrimitive
         align={contentAlign}
+        sideOffset={offsets?.sideOffset}
+        alignOffset={offsets?.alignOffset}
         className="dndev-floating dndev-menu-content dndev-z-tooltip"
         style={contentWidth ? { width: contentWidth } : undefined}
       >

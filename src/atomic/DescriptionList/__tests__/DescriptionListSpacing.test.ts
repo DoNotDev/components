@@ -14,4 +14,12 @@ describe('DescriptionList spacing', () => {
     expect(css).toMatch(/&\[data-orientation='horizontal'\] \{\s*gap: var\(--gap-sm\);/);
     expect(css).toMatch(/\.dndev-description-list \{[^}]*gap: var\(--gap-md\);/);
   });
+
+  // Account page (owner 2026-12-01): label and value on one line, hairlines between rows.
+  it('rows: a term column with the value beside it, hairlines, stacked below tablet', () => {
+    expect(css).toMatch(/&\[data-orientation='rows'\] \{\s*gap: 0;/);
+    expect(css).toContain('grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr);');
+    expect(css).toContain('border-block-start: var(--border-hairline) solid var(--border);');
+    expect(css).toMatch(/@media \(width < 768px\) \{\s*\.dndev-description-item \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+  });
 });

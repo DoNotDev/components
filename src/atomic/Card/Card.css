@@ -59,11 +59,24 @@
    taps there would open the link instead of reaching the control. */
 .dndev-card[data-has-link='true'] > .dndev-card-body {
   position: static;
+  /* The body is a flex item (the card is a flex column): its z-index applies even when static,
+     and z-index 1 laid it over the link's hit area (the link comes first, same level), so a
+     title-less href card (chat results) lifted on hover but its clicks reached nothing
+     (owner 2026-12-01). */
+  z-index: auto;
 }
 
 .dndev-card-link {
   color: inherit;
   text-decoration: none;
+}
+
+/* No title: the link is an empty child of the card. Out of the card's flex flow, or it takes a
+   gap slot (an empty band above the cover or body); it covers the card itself, so its ::after
+   still does. */
+.dndev-card > .dndev-card-link {
+  position: absolute;
+  inset: 0;
 }
 
 .dndev-card-link::after {

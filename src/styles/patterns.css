@@ -264,13 +264,14 @@
     );
   }
 
-  /* Disable glow with data-glow='blank' */
+  /* Disable glow with data-glow='blank' (flat whatever the token says) */
   &[data-glow='blank'] {
     background: var(--card);
   }
 
+  /* RTL mirrors the glow direction (the token, when set, still wins) */
   &:dir(rtl) {
-    background: linear-gradient(
+    --surface-glow-gradient: linear-gradient(
       135deg,
       var(--surface-glow-start) 0%,
       var(--surface-glow-mid) 50%,
@@ -489,7 +490,8 @@
   );
 
   /* --floating-background: optional theme token, set on :root / theme class
-     (e.g. var(--popover)) to flatten every floating surface. Unset = glow gradient. */
+     (e.g. var(--popover)) to flatten every floating surface. Unset = glow gradient.
+     Coloured variants never take it (see below). */
   background: var(--floating-background, var(--floating-glow-gradient));
   color: var(--popover-foreground);
   border: var(--border-hairline) solid var(--line-2);
@@ -532,20 +534,18 @@
     );
   }
 
-  /* Disable glow with data-glow='blank' */
+  /* Disable glow with data-glow='blank' (flat whatever the token says) */
   &[data-glow='blank'] {
     background: var(--popover);
   }
 
+  /* RTL mirrors the glow direction (the token, when set, still wins) */
   &:dir(rtl) {
-    background: var(
-      --floating-background,
-      linear-gradient(
-        135deg,
-        var(--floating-glow-start) 0%,
-        var(--floating-glow-mid) 50%,
-        var(--floating-glow-end) 100%
-      )
+    --floating-glow-gradient: linear-gradient(
+      135deg,
+      var(--floating-glow-start) 0%,
+      var(--floating-glow-mid) 50%,
+      var(--floating-glow-end) 100%
     );
   }
 
@@ -650,6 +650,21 @@
     --popover: var(--warning);
     --popover-foreground: var(--warning-foreground);
     border-color: var(--warning);
+  }
+
+  /* Coloured variants paint their own colour, never --floating-background (the neutral
+     floating surface's token, resolved where the theme sets it). `:where`: no specificity
+     added, `data-glow='blank'` and component backgrounds still win. */
+  &:where(
+      [data-variant='muted'],
+      [data-variant='primary'],
+      [data-variant='secondary'],
+      [data-variant='accent'],
+      [data-variant='destructive'],
+      [data-variant='success'],
+      [data-variant='warning']
+    ) {
+    background: var(--floating-glow-gradient);
   }
 
   /* Separator style */
@@ -991,9 +1006,12 @@
 
 /* Specific containers that need start-align (not general stacks/grids). The layout's
    sidebar zones and phone menu sheet are @donotdev/ui: styled in its layout-variables.css
-   (alignment, outline end border, tooltip side); components never style them */
+   (alignment, outline end border, tooltip side); components never style them.
+   A surface (Card, Alert…) inside a floating container is its own layout: its buttons keep
+   their own width and alignment (a card's "Add to cart" in a chat panel is not a menu row).
+   `:where`: the exclusion adds no specificity, so the existing undo rules (date picker) still win. */
 .dndev-nav-menu-list[data-vertical='true'] .dndev-interactive,
-.dndev-floating .dndev-interactive,
+.dndev-floating .dndev-interactive:where(:not(.dndev-floating .dndev-surface .dndev-interactive)),
 .dndev-command-group .dndev-interactive {
   justify-content: flex-start;
   width: 100%; /* Stretch to fill container */
@@ -1007,6 +1025,23 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   text-transform: var(--text-transform-label, none);
+}
+
+/* Wrapping label (Button `wrap`): the label is content, so it wraps instead of being cut;
+   the button grows in height, never below the touch target. */
+.dndev-interactive[data-wrap='true'] {
+  height: auto;
+  min-height: var(--touch-target);
+  padding-block: var(--gap-sm);
+  white-space: normal;
+}
+
+.dndev-interactive[data-wrap='true'] > .dndev-interactive-label {
+  display: inline;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* ICON BADGE - count bubble on the icon's top-end corner (Button `badge`) */

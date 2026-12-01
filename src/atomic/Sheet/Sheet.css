@@ -187,6 +187,11 @@
   flex-shrink: 0;
   /* Never shrink */
   padding: var(--gap-md);
+  /* The body reserves the scrollbar gutter (base.css): the footer reserves the same, so
+     its content ends on the body content's edge with a classic scrollbar (no effect with
+     overlay scrollbars). Its padding keeps focus rings inside the clip. */
+  overflow: hidden;
+  scrollbar-gutter: stable;
   border-top: var(--border-hairline) solid var(--line-1);
   /* Separator */
   display: flex;

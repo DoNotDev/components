@@ -6,7 +6,7 @@
  * @description The page's title block: the page's one `<h1>` (theme h1 size, start edge) and
  * an optional line under it, in its own Section.
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.3.7
  * @author AMBROISE PARK Consulting
  */
@@ -31,6 +31,13 @@ export interface PageTitleProps {
    * on a legal page).
    */
   contentWidth?: ContentWidth;
+  /**
+   * Page-level actions at the end of the title row (account page: "Commander", sign-out),
+   * as `Section` `actions`: on a narrow row they wrap under the title, aligned to the
+   * start. Absent: no wrapper, markup unchanged.
+   * @since 0.3.12
+   */
+  actions?: ReactNode;
 }
 
 /**
@@ -54,17 +61,40 @@ export interface PageTitleProps {
  *
  * // Node meta: rendered as is
  * <PageTitle title={order.ref} meta={<Badge>{status}</Badge>} />
+ *
+ * // Page actions at the end of the title row
+ * <PageTitle title={t('account.title')} actions={<Button variant="ghost">{t('signOut')}</Button>} />
  * ```
  */
-function PageTitle({ title, meta, contentWidth }: PageTitleProps) {
+function PageTitle({ title, meta, contentWidth, actions }: PageTitleProps) {
+  // With actions, the title block and the actions take their content width: a Stack is full
+  // width by default, which pushed the actions under the title on every screen.
+  const block = (
+    <Stack gap="tight" width={actions ? 'auto' : undefined}>
+      <Text as="h1" textAlign="start">
+        {title}
+      </Text>
+      {typeof meta === 'string' ? <Text variant="muted">{meta}</Text> : meta}
+    </Stack>
+  );
   return (
     <Section textAlign="start" contentWidth={contentWidth}>
-      <Stack gap="tight">
-        <Text as="h1" textAlign="start">
-          {title}
-        </Text>
-        {typeof meta === 'string' ? <Text variant="muted">{meta}</Text> : meta}
-      </Stack>
+      {actions ? (
+        <Stack
+          direction="row"
+          align="start"
+          justify="between"
+          gap="medium"
+          wrap="wrap"
+        >
+          {block}
+          <Stack direction="row" align="center" gap="medium" wrap="wrap" width="fit">
+            {actions}
+          </Stack>
+        </Stack>
+      ) : (
+        block
+      )}
     </Section>
   );
 }

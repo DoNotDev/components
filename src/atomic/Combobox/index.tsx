@@ -128,7 +128,9 @@ const Combobox = ({
   const [search, setSearch] = useState('');
   /** Tracks whether the user has typed in the input during this open session */
   const isSearchingRef = useRef(false);
-  const [highlightedIndex, setHighlightedIndex] = useState(0);
+  /** -1 = nothing highlighted: an option is highlighted only once the pointer or the
+   *  keyboard (arrows, typed search) reaches it, never just by opening the list. */
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -179,7 +181,7 @@ const Combobox = ({
 
   useEffect(() => {
     if (open) {
-      setHighlightedIndex(0);
+      setHighlightedIndex(-1);
     } else {
       isSearchingRef.current = false;
       if (!multiple) {
@@ -207,9 +209,10 @@ const Combobox = ({
     }
   }, [highlightedIndex, open]);
 
+  // A typed search highlights its first match (Enter picks it); no search, no highlight
   useEffect(() => {
-    setHighlightedIndex(0);
-  }, [displayOptions.length]);
+    setHighlightedIndex(search ? 0 : -1);
+  }, [displayOptions.length, search]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -255,8 +258,10 @@ const Combobox = ({
       case 'ArrowUp':
         e.preventDefault();
         if (open) {
-          setHighlightedIndex(
-            (prev) => (prev - 1 + displayOptions.length) % displayOptions.length
+          setHighlightedIndex((prev) =>
+            prev < 0
+              ? displayOptions.length - 1
+              : (prev - 1 + displayOptions.length) % displayOptions.length
           );
         }
         break;
@@ -279,6 +284,20 @@ const Combobox = ({
         inputRef.current?.blur();
         break;
     }
+  };
+
+  // Escape from an option (focused by Tab or a click): close and return focus to the
+  // field, without the focus reopening the list.
+  const reopenOnFocusRef = useRef(true);
+  const handleListKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    handleOpenChange(false);
+    setSearch('');
+    reopenOnFocusRef.current = false;
+    inputRef.current?.focus();
+    reopenOnFocusRef.current = true;
   };
 
   const handleClear = (e: React.MouseEvent) => {
@@ -352,7 +371,7 @@ const Combobox = ({
   };
 
   const handleInputFocus = () => {
-    if (!disabled) {
+    if (!disabled && reopenOnFocusRef.current) {
       handleOpenChange(true);
     }
   };
@@ -557,6 +576,7 @@ const Combobox = ({
               id={`${id}-listbox`}
               role="listbox"
               aria-label={label || placeholder}
+              onKeyDown={handleListKeyDown}
               style={{
                 display: 'flex',
                 flexDirection: 'column',

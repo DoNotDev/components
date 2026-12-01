@@ -116,6 +116,101 @@ describe('Floating, bottom placements (fixed, portalled)', () => {
   });
 });
 
+describe('Floating, bottom placements reserve their size (C43)', () => {
+  const reserved = () => document.documentElement.style.getPropertyValue('--floating-block-end-size');
+
+  it('publishes the tallest bottom control on <html> and removes it on unmount', () => {
+    let observe: ResizeObserverCallback | undefined;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          observe = callback;
+        }
+        observe() {}
+        disconnect() {}
+      }
+    );
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(56);
+    root = createRoot(host);
+    act(() => root!.render(<Floating placement="bottom-end">Help</Floating>));
+    act(() => observe!([], {} as ResizeObserver));
+    expect(reserved()).toBe('calc(56px + 2 * var(--gap-md))');
+    act(() => root!.unmount());
+    root = undefined;
+    expect(reserved()).toBe('');
+    vi.unstubAllGlobals();
+  });
+
+  it('publishes the widest bottom-end control as the inline-end reserve (a stuck bar keeps clear of it)', () => {
+    let observe: ResizeObserverCallback | undefined;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          observe = callback;
+        }
+        observe() {}
+        disconnect() {}
+      }
+    );
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(120);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(120);
+    const style = () => document.documentElement.style;
+    root = createRoot(host);
+    act(() => root!.render(<Floating placement="bottom-end">Chat</Floating>));
+    act(() => observe!([], {} as ResizeObserver));
+    expect(style().getPropertyValue('--floating-inline-end-size')).toBe('calc(120px + var(--gap-md))');
+    expect(style().getPropertyValue('--floating-inline-start-size')).toBe('');
+    act(() => root!.unmount());
+    root = undefined;
+    expect(style().getPropertyValue('--floating-inline-end-size')).toBe('');
+    vi.unstubAllGlobals();
+  });
+
+  it('a sticky bar inside main pads its inline ends by the bottom controls\' reserve', () => {
+    const css = readFileSync(resolve(__dirname, '../../../../../ui/src/styles/layout-variables.css'), 'utf8');
+    expect(css).toContain('--main-sticky-inline-end: var(--floating-inline-end-size, 0px);');
+    expect(css).toContain('--main-sticky-inline-start: var(--floating-inline-start-size, 0px);');
+  });
+
+  it('top placements reserve nothing', () => {
+    root = createRoot(host);
+    act(() => root!.render(<Floating placement="top-start">Back</Floating>));
+    expect(reserved()).toBe('');
+  });
+
+  it('main adds it to its scroll padding, with the ActionBar', () => {
+    const css = readFileSync(resolve(__dirname, '../../../../../ui/src/styles/layout-variables.css'), 'utf8');
+    expect(css).toMatch(/main\[role='main'\] \{\s*scroll-padding-block-end: calc\(\s*var\(--action-bar-height, 0px\) \+ var\(--floating-block-end-size, 0px\)\s*\);/);
+  });
+
+  it('main reserves it at its end: scrolled to the end, the last content sits above the launcher', () => {
+    const css = readFileSync(resolve(__dirname, '../../../../../ui/src/styles/layout-variables.css'), 'utf8');
+    expect(css).toMatch(/\);\s*padding-block-end: var\(--floating-block-end-size, 0px\);\s*--main-sticky-block-end/);
+  });
+
+  it('a footer inside main takes the reserve as its own padding (no page band under it)', () => {
+    const css = readFileSync(resolve(__dirname, '../../../../../ui/src/styles/layout-variables.css'), 'utf8');
+    expect(css).toMatch(/main\[role='main'\]:has\(> footer\[role='contentinfo'\]\) \{\s*padding-block-end: 0;/);
+    expect(css).toMatch(/main\[role='main'\] > footer\[role='contentinfo'\] \{\s*padding-block-end: var\(--floating-block-end-size, 0px\);\s*\}/);
+  });
+
+  it('a sticky bar inside main sticks to the screen bottom, not the reserve above it', () => {
+    const css = readFileSync(resolve(__dirname, '../../../../../ui/src/styles/layout-variables.css'), 'utf8');
+    expect(css).toContain('--main-sticky-block-end: calc(-1 * var(--floating-block-end-size, 0px));');
+  });
+
+  // Regression (UAT 2026-12-01 N3): with a footer inside main, main's block-end padding is 0,
+  // but the sticky offset kept the reserve: the "Save" bar stuck ~168px below the screen.
+  it('with a footer inside main (no end padding), a sticky bar sticks at bottom 0', () => {
+    const css = readFileSync(resolve(__dirname, '../../../../../ui/src/styles/layout-variables.css'), 'utf8');
+    expect(css).toMatch(
+      /main\[role='main'\]:has\(> footer\[role='contentinfo'\]\) \{\s*padding-block-end: 0;\s*--main-sticky-block-end: 0px;\s*\}/
+    );
+  });
+});
+
 describe('Floating CSS contract', () => {
   const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '');
   const css = strip(readFileSync(resolve(__dirname, '../Floating.css'), 'utf-8'));
@@ -162,9 +257,9 @@ describe('Floating CSS contract', () => {
     );
   });
 
-  it('bottom placements are fixed, clear the ActionBar or the bottom safe area', () => {
+  it('bottom placements are fixed, clear the ActionBar, the fixed footer row (--footer-row-height) or the bottom safe area', () => {
     expect(css).toMatch(
-      /\[data-placement\^='bottom'\] \{[^}]*position: fixed;\s*inset-block-end: calc\(\s*var\(--gap-md\) \+\s*max\(var\(--action-bar-height, 0px\), env\(safe-area-inset-bottom, 0px\)\)\s*\);/
+      /\[data-placement\^='bottom'\] \{[^}]*position: fixed;\s*inset-block-end: calc\(\s*var\(--gap-md\) \+\s*max\(\s*var\(--action-bar-height, 0px\) \+ var\(--footer-row-height, 0px\),\s*env\(safe-area-inset-bottom, 0px\)\s*\)\s*\);/
     );
     expect(css).toMatch(
       /--floating-control-fixed-gutter: max\(\s*var\(--floating-control-gutter\),\s*env\(safe-area-inset-left, 0px\),\s*env\(safe-area-inset-right, 0px\)\s*\);/

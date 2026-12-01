@@ -12,7 +12,14 @@ export {
   useToast,
   toast,
   TOAST_DURATIONS,
+  ACTION_TOAST_DURATION,
+  VISIBLE_TOASTS,
   type ToastFunction,
+  type ToastOptions,
+  type ToastInput,
+  type ToastShortcutOptions,
+  type ToastReturn,
+  type ToastPromiseMessages,
 } from './useToast';
 export type { ToastType } from '../atomic/Toaster/Toast.types';
 export * from './useClickOutside';

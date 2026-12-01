@@ -42,4 +42,12 @@ describe('SwipeAction native styling contract', () => {
     expect(css).toContain('.dndev-swipe-action-content :is(');
     expect(css).toContain('[tabindex]');
   });
+  it('keeps the row content opaque, in the colour of the surface it sits on (no slab)', () => {
+    expect(css).toMatch(
+      /\.dndev-swipe-action-content\s*\{[^}]*background: var\(--swipe-action-background, var\(--swipe-action-surface\)\);/
+    );
+    expect(css).toMatch(/\.dndev-swipe-action\s*\{[^}]*--swipe-action-surface: var\(--background\);/);
+    expect(css).toMatch(/\.dndev-surface \.dndev-swipe-action\s*\{\s*--swipe-action-surface: var\(--card\);/);
+    expect(css).toMatch(/\.dndev-floating \.dndev-swipe-action\s*\{\s*--swipe-action-surface: var\(--popover\);/);
+  });
 });

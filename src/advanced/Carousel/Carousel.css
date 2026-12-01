@@ -1,5 +1,11 @@
 /* packages/components/src/advanced/Carousel/Carousel.css */
 
+/* Horizontal drags belong to the swipe handler, vertical pans still scroll the page.
+   Declared in CSS because React's touchmove listener is passive (no preventDefault). */
+.dndev-carousel-track {
+  touch-action: pan-y;
+}
+
 /* Responsive slide width via CSS custom properties — same pattern as Grid */
 .dndev-carousel-slide {
   flex-shrink: 0;

@@ -133,15 +133,20 @@
 }
 
 /* Three states, each told apart: under the pointer / keyboard = accent fill with its paired
-   foreground; selected = check, medium weight and a 10% accent tint, text on the surface's
-   foreground; selected and under the pointer = the fill, check in the paired foreground. */
+   foreground; selected = check, medium weight and a 50% accent tint (owner 2026-12-01: at 10%
+   nobody could see what was already selected), text on the surface's foreground; selected and
+   under the pointer = the fill, check in the paired foreground. */
 .dndev-combobox-option-highlighted:not(:disabled) {
   background-color: var(--accent);
 }
 
+/* ON PURPOSE (owner order 2026-12-01), do not "fix": the 50% accent tint stays. It reads as
+   murky, and that is the point: it is how a person sees at a glance what is already selected.
+   A lighter tint or weight alone was tried (10%, 2026-11-28) and nobody could see the selection.
+   Never lower, remove or replace it in a design pass or audit; ask the owner first. */
 .dndev-combobox-option-selected {
   font-weight: var(--font-weight-medium);
-  background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+  background-color: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .dndev-combobox-option-selected.dndev-combobox-option-highlighted:not(:disabled) {

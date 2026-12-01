@@ -59,8 +59,10 @@ persistence, dependencies, or translation provider are introduced.
 
 The entry declares `'use client'` for hook-based interaction in Next applications.
 `SwipeAction.css` is imported locally by the component. It uses existing
-`--background`, `--foreground`, `--destructive`, `--destructive-foreground`,
-`--ring`, `--gap-sm`, and `--icon-md` tokens. The root defines
+`--foreground`, `--destructive`, `--destructive-foreground`, `--ring`, `--gap-sm`,
+and `--icon-md` tokens. The row content is opaque, painted in the colour of the surface
+it sits on: `--card` inside a card or sheet (`.dndev-surface`), `--popover` inside a
+floating surface, else `--background`. A theme overrides it with `--swipe-action-background`. The root defines
 `--swipe-action-width` for the trailing action width; increase it via themed CSS
 when translated labels need more room. Labels wrap within that width.
 
