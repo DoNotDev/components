@@ -65,6 +65,7 @@ import type {
   TableCellEdit,
   TablePendingChanges,
 } from './editing';
+import { useFillViewport } from './fillViewport';
 import './Table.css';
 
 export { parseCellText, parseClipboardGrid, setPendingCell } from './editing';
@@ -286,6 +287,15 @@ export interface DataTableProps<T = unknown> {
   loading?: boolean;
   /** Excel-like grid lines (borders on all cells) */
   gridLines?: boolean;
+  /**
+   * Desktop (1024px and up): the table's scroll area takes the height the page leaves it
+   * under what is above the table (page header, tabs, toolbar), so the page itself does
+   * not scroll: the rows scroll inside, under the sticky header (at least 3 rows). Below
+   * 1024px it has no effect: all rows, the page scrolls. For a page that is a list and
+   * nothing after it (EntityList sets it on a top-level list).
+   * @since 0.3.13
+   */
+  fillViewport?: boolean;
   /** Called with the column key and direction after a header click (the table sorts the rows itself). */
   onSort?: (column: string, direction: 'asc' | 'desc') => void;
   /** Callback when selection changes */
@@ -541,7 +551,9 @@ function scrollCurrentEntryIntoView(list: HTMLUListElement | null) {
  * header's inline end, out of the flow: it never changes a column width. Columns
  * size with `width` / `minWidth`; `sticky` pins the row's name column at the
  * inline start; `lines: 2` for long text. One toolbar row:
- * `[search][toolbarStart] … [Export][toolbarEnd]`. Nothing to show: one full-width
+ * `[search][toolbarStart] … [Export][toolbarEnd]`. Height: every row, the page
+ * scrolls; `fillViewport` (a list page, desktop 1024px and up): the height the page
+ * leaves under what is above the table, rows scrolling inside. Nothing to show: one full-width
  * `emptyState` row. Checked rows and `actionBarContent` show in one bottom
  * `ActionBar`; nothing is inserted above the table. Under 768px rows stack by CSS
  * (the `sticky` column as title, "label  value" lines, `hideOnPhone` left out).
@@ -627,6 +639,7 @@ const DataTable = <T = unknown,>({
   paginationNavigationLabel,
   loading = false,
   gridLines = false,
+  fillViewport = false,
   onSort,
   onSelect,
   onSearch,
@@ -675,6 +688,7 @@ const DataTable = <T = unknown,>({
   const showSelection = selectable || editable;
   const rowClick = editable ? undefined : onRowClick;
   const tableRef = useRef<HTMLDivElement>(null);
+  useFillViewport(tableRef, fillViewport);
   // Previous pending states, for Ctrl/Cmd+Z
   const historyRef = useRef<TablePendingChanges[]>([]);
   const [bulkKey, setBulkKey] = useState('');

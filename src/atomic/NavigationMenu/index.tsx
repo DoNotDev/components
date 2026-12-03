@@ -273,7 +273,7 @@ const NavigationMenu = ({
                                   </p>
                                 )}
                               </>,
-                              undefined,
+                              'nav-link',
                               child
                             )}
                           </NavigationMenuLinkPrimitive>
@@ -304,7 +304,7 @@ const NavigationMenu = ({
                                   </p>
                                 )}
                               </>,
-                              undefined,
+                              'nav-link',
                               child
                             )}
                           </NavigationMenuLinkPrimitive>
@@ -335,7 +335,7 @@ const NavigationMenu = ({
                       {item.label}
                     </span>
                   </>,
-                  'menu-item',
+                  'nav-link',
                   item
                 )}
               </NavigationMenuLinkPrimitive>

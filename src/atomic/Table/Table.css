@@ -17,14 +17,26 @@
 }
 
 /* Scroll container in both axes: wide tables scroll sideways (pinned columns
-   stay), long ones under the sticky header. */
+   stay). No height cap: every row shows and the page scrolls (the header is then
+   sticky to this box only, so it scrolls away with the page). */
 .dndev-table-wrapper {
   position: relative;
   width: 100%;
   overflow: auto;
-  max-block-size: 100dvh;
   border-radius: 0;
   border: var(--border-hairline) solid var(--border);
+}
+
+/* `fillViewport` (fillViewport.ts), desktop only: the box takes the height the page
+   leaves it (measured), at least the header and 3 rows; the rows scroll inside under
+   the sticky header and the page does not scroll. Tablets and phones: no cap. */
+@media (width >= 1024px) {
+  .dndev-table-wrapper[data-fill] {
+    max-block-size: max(
+      var(--table-fill-block-size),
+      calc(var(--table-row-height) * 4)
+    );
+  }
 }
 
 /* Excel-like grid: no inner padding beyond a few px, one line per cell.

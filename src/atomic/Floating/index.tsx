@@ -33,6 +33,15 @@ export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
    * @default 'top-start'
    */
   placement?: FloatingPlacement;
+  /**
+   * Bottom placements only: render in place instead of portalling to `<body>`, so the control
+   * is in the server HTML and hydrates with the page (no mount after hydration). Only for a
+   * control the app mounts at the root of the page, outside any scrolling or `contain: layout`
+   * ancestor (which would capture its `position: fixed`). Ignored by top placements (always in
+   * place).
+   * @default false
+   */
+  inPlace?: boolean;
 }
 
 /**
@@ -63,7 +72,9 @@ export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
  * - Inline: the Section gutter, after the sidebar on the start side (`--sidebar-width`),
  *   never inside the side safe areas.
  * - SSR: renders nothing on the server and on the hydration render (the portal needs
- *   `document`); mounts right after hydration. Fixed, so its arrival shifts no layout.
+ *   `document`); mounts right after hydration. Fixed, so its arrival shifts no layout. With
+ *   `inPlace` it is not portalled: rendered in the server HTML and hydrated with the page (mount
+ *   it at the root of the page, outside any scrolling or `contain: layout` ancestor).
  * - Focus never hidden under it (WCAG 2.2 SC 2.4.12 Focus Not Obscured (Enhanced), technique
  *   C43): while mounted, the tallest bottom control's height plus twice `--gap-md` (its offset
  *   from the bottom, and a clearance so the focus ring stays visible too) is set as
@@ -121,6 +132,7 @@ function publishBlockEndSize() {
 function Floating({
   children,
   placement = 'top-start',
+  inPlace = false,
   className,
   ...props
 }: FloatingProps) {
@@ -150,7 +162,7 @@ function Floating({
     </div>
   );
 
-  if (!bottom) return container;
+  if (!bottom || inPlace) return container;
 
   return <PortalPrimitive asChild>{container}</PortalPrimitive>;
 }

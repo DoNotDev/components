@@ -131,7 +131,9 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   /**
    * Render function for custom element composition (React 19 compatible, no cloneElement).
-   * Use this instead of wrapping Button around a Link.
+   * Use this instead of wrapping Button around a Link. The props carry the Button's `ref`
+   * (spread them on the element): a HoverCard / Tooltip trigger or a `flyTarget` keeps
+   * working on the rendered link (since 0.3.13).
    *
    * @example
    * ```tsx
@@ -384,9 +386,10 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ...restProps,
     };
 
-    // Render prop pattern - no cloneElement needed (React 19 compatible)
+    // Render prop pattern - no cloneElement needed (React 19 compatible). The ref goes with
+    // the props (React 19: a plain prop), so a trigger or fly target measures the link.
     const buttonElement = render ? (
-      render(elementProps)
+      render({ ...elementProps, ref })
     ) : (
       <button
         ref={ref}

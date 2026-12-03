@@ -10,10 +10,10 @@
      INTERACTIVE ELEMENTS
      Standard touch-friendly sizing for all interactive components
      =========================== */
-  --touch-target: 48px;
+  /* --touch-target (control height) and --icon-md (standalone icon) follow the density:
+     DENSITY SYSTEM below */
   --target-min: 24px; /* Minimum target size (WCAG 2.2 SC 2.5.8): text links (Button variant link) */
   --icon-sm: 16px; /* Nested icon size (inside inputs, action buttons, badges) */
-  --icon-md: 24px; /* Standard standalone icon size */
   --icon-touch: 32px; /* Large icon size (reserved) */
 
   /* ===========================
@@ -198,14 +198,16 @@
 
   /* Chat window (@donotdev/ai chatbot), WhatsApp-like: a plain wallpaper behind the bubbles
      (a light neutral of the background), the header and typing bar on one bar surface distinct
-     from the --card pill it holds (WhatsApp: a white pill on a grey bar), the visitor's bubbles
-     in a light brand tint, the reply buttons' text in the accent colour; the bot's bubbles are
-     --card. An app overrides them in its theme. */
+     from the --card pill it holds (WhatsApp: a white pill on a grey bar). The bot speaks for the
+     brand: its bubbles in a light accent tint; the visitor is neutral: their bubbles and the reply
+     buttons (their answers) in --card, the reply buttons' text in the accent colour (owner
+     2026-12-01 and 2026-12-02). An app overrides them in its theme. */
   --chat-wallpaper: color-mix(in oklab, var(--background) 93%, var(--foreground));
   --chat-bar: var(--muted);
   --chat-bubble-in: color-mix(in oklab, var(--accent) 12%, var(--card));
   --chat-bubble-out: var(--card);
   --chat-reply: var(--accent);
+  --chat-reply-background: var(--chat-bubble-out);
   --chat-teaser: color-mix(in oklab, var(--accent) 14%, var(--card));
   --chat-launcher-shadow: var(--shadow-md);
   --chat-launcher-shadow-hover: var(--shadow-xl);
@@ -361,6 +363,8 @@
   --font-size-3xl: 2.441rem; /* 39px - base × 1.25⁴ - hero text */
   /* Line Height - Musical Scale System (matches font scale ratio) */
   --line-height: 1.25; /* Major Third - Standard density default */
+  --touch-target: 48px; /* Control height (buttons, menu rows, tabs, inputs): touch-friendly */
+  --icon-md: 24px; /* Standard standalone icon size */
 }
 
 /* Compact (Admin/Data) - Dense, information-dense layouts - Minor Third (1.2×) */
@@ -402,6 +406,18 @@
     2vw
   ); /* 24-28px fluid, 2vw floor */
   --line-height: 1.2; /* Minor Third - All text */
+  --touch-target: 48px;
+  --icon-md: 24px;
+}
+
+/* Compact with a mouse or trackpad (a desktop work tool): dense controls and icons.
+   A touch screen keeps the 48px touch target. */
+@media (pointer: fine) {
+  :where(:root:has(.dndev-layout[data-density='compact'])),
+  [data-density='compact']:where(:not(.dndev-layout)) {
+    --touch-target: 36px;
+    --icon-md: 16px;
+  }
 }
 
 /* Standard (Docs/SaaS) - DEFAULT, balanced for readability */
@@ -443,6 +459,8 @@
     2vw
   ); /* 32-40px fluid, 2vw floor */
   --line-height: 1.25; /* Major Third - All text */
+  --touch-target: 48px;
+  --icon-md: 24px;
 }
 
 /* Expressive (Marketing) - Perfect Fourth (1.333×) + Fluid typography (2025 best practice) */
@@ -476,6 +494,8 @@
     2vw
   ); /* 32-48px fluid, 2vw floor */
   --line-height: 1.33; /* Perfect Fourth - All text */
+  --touch-target: 48px;
+  --icon-md: 24px;
 }
 
 /* Form field text: follows density, never below 16px (iOS focus zoom).

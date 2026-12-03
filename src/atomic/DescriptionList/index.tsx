@@ -31,8 +31,9 @@ export interface DescriptionListProps extends HTMLAttributes<HTMLDListElement> {
   items: DescriptionItem[];
   /**
    * Layout. `vertical` (default): term above value. `horizontal`: one line per item, term at the
-   * start, value at the end. `rows`: settings rows (account pages): a fixed term column then the
-   * value next to it, a hairline between rows; term above value below tablet.
+   * start, value at the end. `rows`: settings rows (account pages): a term column (18rem, at most
+   * 40% of the list) then the value next to it, a hairline between rows; term above value below
+   * tablet.
    */
   orientation?: 'horizontal' | 'vertical' | 'rows';
   /** Additional CSS classes */

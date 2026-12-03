@@ -8,6 +8,22 @@
   gap: var(--gap-sm);
 }
 
+/* `justify` other than stretch: tabs as wide as their labels, the group placed on the row
+   (the default, stretch, grows them to fill it: the trigger rule below). */
+.dndev-grid-component[role='tablist'][data-justify='start'] {
+  justify-content: flex-start;
+}
+.dndev-grid-component[role='tablist'][data-justify='center'] {
+  justify-content: center;
+}
+.dndev-grid-component[role='tablist'][data-justify='end'] {
+  justify-content: flex-end;
+}
+.dndev-grid-component[role='tablist']:not([data-justify='stretch'])
+  > .dndev-interactive[data-role='tab-trigger'] {
+  flex: 0 0 auto;
+}
+
 /* Tab trigger - flexbox sizing */
 .dndev-interactive[data-role='tab-trigger'] {
   flex: 1 1 auto; /* Grow to fill, shrink to content, wrap naturally */

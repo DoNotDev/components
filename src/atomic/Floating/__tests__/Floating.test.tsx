@@ -272,3 +272,33 @@ describe('Floating CSS contract', () => {
     );
   });
 });
+
+describe('Floating, bottom placements with inPlace (in the server HTML, not portalled)', () => {
+  it('renders in the server HTML, and hydrates in place without a mismatch', () => {
+    const html = renderToString(
+      <Floating placement="bottom-end" inPlace>
+        Help
+      </Floating>
+    );
+    expect(html).toBe(
+      '<div class="dndev-floating-control" data-placement="bottom-end">Help</div>'
+    );
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    host.innerHTML = html;
+    const ssr = host.querySelector('.dndev-floating-control');
+    act(() => {
+      root = hydrateRoot(
+        host,
+        <Floating placement="bottom-end" inPlace>
+          Help
+        </Floating>
+      );
+    });
+    expect(error).not.toHaveBeenCalled();
+    expect(host.querySelector('.dndev-floating-control')).toBe(ssr);
+  });
+
+  it('without inPlace a bottom control is still not in the server HTML (portalled)', () => {
+    expect(renderToString(<Floating placement="bottom-end">Help</Floating>)).toBe('');
+  });
+});

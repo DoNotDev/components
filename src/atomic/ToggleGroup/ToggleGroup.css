@@ -13,14 +13,14 @@
   .dndev-interactive {
     border: none;
     border-radius: var(--radius-interactive);
-    background-color: transparent !important;
+    background-color: transparent;
     min-height: auto;
     padding: var(--gap-sm) var(--gap-md);
     font-size: var(--font-size-sm);
 
     &[data-state='off'] {
-      background: transparent !important;
-      color: var(--muted-foreground) !important;
+      background: transparent;
+      color: var(--muted-foreground);
     }
 
     &:hover:not(:disabled)[data-state='off'] {
@@ -28,12 +28,12 @@
         in oklab,
         var(--muted) 80%,
         black 20%
-      ) !important;
+      );
     }
 
     &[data-state='on'] {
-      background-color: var(--primary) !important;
-      color: var(--primary-foreground) !important;
+      background-color: var(--primary);
+      color: var(--primary-foreground);
       box-shadow: var(--shadow-md);
     }
 

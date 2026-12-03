@@ -16,9 +16,10 @@ describe('DescriptionList spacing', () => {
   });
 
   // Account page (owner 2026-12-01): label and value on one line, hairlines between rows.
+  // A 12.5rem term column wrapped "Numéro de TVA intracommunautaire" beside an empty value column.
   it('rows: a term column with the value beside it, hairlines, stacked below tablet', () => {
     expect(css).toMatch(/&\[data-orientation='rows'\] \{\s*gap: 0;/);
-    expect(css).toContain('grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr);');
+    expect(css).toContain('grid-template-columns: minmax(0, min(18rem, 40%)) minmax(0, 1fr);');
     expect(css).toContain('border-block-start: var(--border-hairline) solid var(--border);');
     expect(css).toMatch(/@media \(width < 768px\) \{\s*\.dndev-description-item \{\s*grid-template-columns: minmax\(0, 1fr\);/);
   });

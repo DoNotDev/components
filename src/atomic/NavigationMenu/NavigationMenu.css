@@ -11,12 +11,7 @@
     flex-direction: column;
     align-items: stretch;
 
-    .dndev-interactive[data-role='nav-trigger'] {
-      width: 100%;
-      justify-content: flex-start;
-    }
-
-    .dndev-interactive[data-role='menu-item'] {
+    .dndev-interactive:is([data-role='nav-trigger'], [data-role='nav-link']) {
       width: 100%;
       justify-content: flex-start;
     }
@@ -28,12 +23,7 @@
     align-items: center;
     justify-content: center;
 
-    .dndev-interactive[data-role='nav-trigger'] {
-      width: max-content;
-      justify-content: center;
-    }
-
-    .dndev-interactive[data-role='menu-item'] {
+    .dndev-interactive:is([data-role='nav-trigger'], [data-role='nav-link']) {
       width: max-content;
       justify-content: center;
     }
@@ -64,63 +54,14 @@
   list-style: none;
 }
 
-/* Navigation trigger - NavigationMenu-specific styles only */
+/* Navigation trigger - NavigationMenu-specific styles only. Hover, open and current page:
+   the nav-link / nav-trigger rules of patterns.css (current page = a marker, never a fill). */
 .dndev-interactive[data-role='nav-trigger'] {
   height: var(--touch-target);
 
   &:focus {
     outline: none;
   }
-
-  &[data-active='true'],
-  &[data-state='open'] {
-    background-color: var(--nav-active-background, rgb(from var(--accent) r g b / 0.5));
-  }
-}
-
-/* Active page: top-level links, overflow dropdown links, sub-menu links, and a
-   single-route header Button link (HeaderNavigation `path`). Same tint everywhere:
-   --nav-active-background, optional theme token (unset = --accent at 50%). */
-.dndev-interactive[data-role='menu-item'][data-active='true'],
-.dndev-interactive.dndev-button[data-active='true'],
-.dndev-interactive.dndev-button[data-active='true']:hover,
-.dndev-nav-menu-item-container[data-active='true'] {
-  background-color: var(--nav-active-background, rgb(from var(--accent) r g b / 0.5));
-}
-
-/* Active page in the header row and in the header burger panel: an `--accent` underline instead
-   of the fill (the UnderlineNav pattern: a bar across the item's width at its bottom edge, label
-   in semibold so the state does not rest on colour alone; `aria-current="page"` is set by the
-   links). The burger panel (.dndev-header-menu-panel) is portaled out of the header but renders
-   the same links, so it takes the same marker. The overflow dropdown and sub-menus keep the fill,
-   as the sidebar does. */
-:is(header[role='banner'], .dndev-header-menu-panel)
-  :is(
-    .dndev-interactive[data-role='menu-item'],
-    .dndev-interactive.dndev-button,
-    .dndev-nav-menu-item-container
-  )[data-active='true'],
-:is(header[role='banner'], .dndev-header-menu-panel)
-  .dndev-interactive.dndev-button[data-active='true']:hover,
-:is(header[role='banner'], .dndev-header-menu-panel)
-  .dndev-interactive[data-role='nav-trigger'][data-active='true'] {
-  background-color: transparent;
-  font-weight: var(--font-weight-semibold);
-}
-
-:is(header[role='banner'], .dndev-header-menu-panel)
-  :is(
-    .dndev-interactive[data-role='menu-item'],
-    .dndev-interactive.dndev-button,
-    .dndev-interactive[data-role='nav-trigger']
-  )[data-active='true']::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  block-size: var(--border-width);
-  background-color: var(--accent);
-  pointer-events: none;
 }
 
 .dndev-nav-menu-trigger-icon {

@@ -38,11 +38,18 @@ export interface PageTitleProps {
    * @since 0.3.12
    */
   actions?: ReactNode;
+  /**
+   * Visual size of the title (`Text` `level`); the element stays the page's `<h1>`. `h2`: a
+   * settings-size title (an account or settings page), where the theme's h1 is hero-sized.
+   * @default 'h1'
+   * @since 0.3.12
+   */
+  level?: 'h1' | 'h2';
 }
 
 /**
- * Page title block. Renders the page's `<h1>` at the theme's h1 size, aligned to the start
- * edge (RTL-aware), with an optional `meta` line, in its own `Section`. Place it first in
+ * Page title block. Renders the page's `<h1>` at the theme's h1 size (`level` `h2`: the h2
+ * size, for settings pages), aligned to the start edge (RTL-aware), with an optional `meta` line, in its own `Section`. Place it first in
  * the `PageContainer`; the page's content follows in its own Sections (consecutive Sections
  * share one gap). One per page: a page laid out around its title (a hero, a product) keeps
  * its own h1 instead. `Section` `title` is a section label (h2-h6) and `HeroSection` `title`
@@ -64,14 +71,23 @@ export interface PageTitleProps {
  *
  * // Page actions at the end of the title row
  * <PageTitle title={t('account.title')} actions={<Button variant="ghost">{t('signOut')}</Button>} />
+ *
+ * // Settings page: a settings-size title (still the page's h1)
+ * <PageTitle title={t('account.title')} level="h2" />
  * ```
  */
-function PageTitle({ title, meta, contentWidth, actions }: PageTitleProps) {
+function PageTitle({
+  title,
+  meta,
+  contentWidth,
+  actions,
+  level = 'h1',
+}: PageTitleProps) {
   // With actions, the title block and the actions take their content width: a Stack is full
   // width by default, which pushed the actions under the title on every screen.
   const block = (
     <Stack gap="tight" width={actions ? 'auto' : undefined}>
-      <Text as="h1" textAlign="start">
+      <Text as="h1" level={level} textAlign="start">
         {title}
       </Text>
       {typeof meta === 'string' ? <Text variant="muted">{meta}</Text> : meta}

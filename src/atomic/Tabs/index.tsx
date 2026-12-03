@@ -75,7 +75,12 @@ export interface TabsProps
   gap?: 'none' | 'tight' | 'medium' | 'large';
   /** Vertical alignment (Grid prop) */
   align?: 'start' | 'center' | 'end' | 'stretch';
-  /** Horizontal alignment (Grid prop) */
+  /**
+   * Width and placement of the tabs on their row: `'stretch'` (default) grows the tabs to fill
+   * the row; `'start'` / `'center'` / `'end'` keep each tab as wide as its label and place the
+   * group (a filter row above a list: `'start'`).
+   * @default 'stretch'
+   */
   justify?: 'start' | 'center' | 'end' | 'stretch';
   /** Center the tablist horizontally */
   center?: boolean;
@@ -175,7 +180,7 @@ const Tabs = ({
   minColWidth,
   gap = 'none',
   align = 'stretch',
-  justify = 'center',
+  justify = 'stretch',
   center = true,
   listClassName,
   listStyle,

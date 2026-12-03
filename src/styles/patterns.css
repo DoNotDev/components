@@ -731,10 +731,7 @@
     box-shadow: var(--shadow-focus), var(--shadow-interactive);
   }
 
-  &:disabled {
-    pointer-events: none;
-    opacity: var(--opacity-muted);
-  }
+  /* Disabled: one neutral look, after this block (it must outrank the variants) */
 
   /* Ripple clip layer (injected by JS) - contains the ripple regardless of the host's overflow */
   & .dndev-ripple-clip {
@@ -757,6 +754,7 @@
   /* No ripple on controls without a fill: it would paint a background they do not have */
   &[data-variant='ghost'],
   &[data-variant='link'],
+  &[data-role='nav-link'],
   &[data-role='accordion-trigger'] {
     --ripple-opacity: 0;
   }
@@ -837,8 +835,11 @@
     color: var(--foreground);
   }
 
-  /* Ghost / nav / menu / command — transparent by design */
+  /* Ghost / nav / menu / command — transparent by design. A nav link (`nav-link`: every
+     link to a page, whatever renders it: navigation menus, the header row and burger, the
+     sidebar, nav dropdowns) is one kind with one look, whatever variant its renderer had. */
   &[data-variant='ghost'],
+  &[data-role='nav-link'],
   &[data-role='nav-trigger'],
   &[data-role='menu-item'],
   &[data-role='command-item'] {
@@ -846,17 +847,13 @@
     color: var(--foreground);
   }
 
-  /* Ghost — hover = font color only, no bg, no lift */
-  &[data-variant='ghost'] {
-    &:hover {
-      background: transparent;
-      color: var(--primary);
-      transform: none;
-    }
-  }
-
-  /* Outline / menu / nav — hover = subtle tint + text color shift */
+  /* Every transparent control hovers with the same tint + label shift (owner 2026-12-01: "we
+     need to know it's a clickable button when we hover on it"; a label colour shift alone is
+     invisible where --primary is the text colour). The current page is a marker, never this
+     tint (below), so hovered and current never look alike. */
+  &[data-variant='ghost'],
   &[data-variant='outline'],
+  &[data-role='nav-link'],
   &[data-role='nav-trigger'],
   &[data-role='menu-item'],
   &[data-role='command-item'] {
@@ -864,6 +861,11 @@
       background: rgb(from var(--primary) r g b / 0.1);
       color: var(--primary);
     }
+  }
+
+  /* A sub-menu opener stays tinted while its panel is open */
+  &[data-role='nav-trigger'][data-state='open'] {
+    background: rgb(from var(--primary) r g b / 0.1);
   }
 
   /* Outline adds border on top of ghost base */
@@ -936,6 +938,7 @@
   /* Unified menu/command/nav item base */
   &[data-role='menu-item'],
   &[data-role='command-item'],
+  &[data-role='nav-link'],
   &[data-role='nav-trigger'] {
     min-height: auto;
     padding-block: var(--gap-sm);
@@ -948,11 +951,13 @@
 
     /* Remove gap when compact (no label to space from); menu panels always show the label */
     &[data-display='compact']:not(.dndev-menu-content *) {
-      gap: 0 !important;
+      gap: 0;
     }
   }
 
-  &[data-role='menu-item'] {
+  /* Menu rows (and nav links in a menu: Radix marks the highlighted one) */
+  &[data-role='menu-item'],
+  &[data-role='nav-link'] {
     &:focus-visible,
     &[data-highlighted] {
       background: rgb(from var(--primary) r g b / 0.1);
@@ -965,12 +970,16 @@
     &:active:not(:disabled) {
       transform: none;
     }
+  }
 
-    &[data-disabled] {
-      pointer-events: none;
-      opacity: var(--opacity-muted);
-    }
+  /* Option rows are rows wherever their list sits (a menu, a select, a context menu) */
+  &[data-role='menu-item'],
+  &[data-role='command-item'] {
+    width: 100%;
+    justify-content: flex-start;
+  }
 
+  &[data-role='menu-item'] {
     &[data-inset='true'] {
       padding-inline-start: var(--gap-lg);
 
@@ -985,16 +994,9 @@
   }
 
   &[data-role='command-item'] {
-    width: 100%;
-
     &[data-selected='true'] {
       background: rgb(from var(--primary) r g b / 0.1);
       color: var(--primary);
-    }
-
-    &[data-disabled='true'] {
-      pointer-events: none;
-      opacity: var(--opacity-muted);
     }
 
     &:focus-visible {
@@ -1004,14 +1006,96 @@
   }
 }
 
-/* Specific containers that need start-align (not general stacks/grids). The layout's
-   sidebar zones and phone menu sheet are @donotdev/ui: styled in its layout-variables.css
-   (alignment, outline end border, tooltip side); components never style them.
-   A surface (Card, Alert…) inside a floating container is its own layout: its buttons keep
-   their own width and alignment (a card's "Add to cart" in a chat panel is not a menu row).
-   `:where`: the exclusion adds no specificity, so the existing undo rules (date picker) still win. */
+/* Current page of a nav link (owner 2026-12-01): a marker in --accent plus a semibold label,
+   never a tint (a tint read as hovered). A sub-menu opener whose page is current takes it too.
+   The marker's position is the container's (tokens below, inherited: the nearest container
+   wins); unset = an underline (horizontal navigation). */
+:is(.dndev-interactive, .dndev-nav-menu-item-container):is(
+    [data-role='nav-link'],
+    [data-role='nav-trigger']
+  )[data-active='true'] {
+  position: relative;
+  font-weight: var(--font-weight-semibold);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: var(--nav-marker-inset-block, auto 0);
+    inset-inline: var(--nav-marker-inset-inline, 0);
+    block-size: var(--nav-marker-block-size, var(--border-width));
+    inline-size: var(--nav-marker-inline-size, auto);
+    background-color: var(--accent);
+    pointer-events: none;
+  }
+}
+
+/* Marker positions, one per container kind (owner 2026-12-01): menus (header burger, nav
+   dropdowns and sub-menus: every `.dndev-menu-content`) and `data-nav-marker="start"`: a bar on
+   the start edge; `data-nav-marker="end"` (the sidebar): a bar on the end edge;
+   `data-nav-marker="underline"`: the underline, inside one of the others. */
+.dndev-menu-content,
+[data-nav-marker='start'] {
+  --nav-marker-inset-block: 0;
+  --nav-marker-inset-inline: 0 auto;
+  --nav-marker-block-size: auto;
+  --nav-marker-inline-size: var(--border-width);
+}
+
+[data-nav-marker='end'] {
+  --nav-marker-inset-block: 0;
+  --nav-marker-inset-inline: auto 0;
+  --nav-marker-block-size: auto;
+  --nav-marker-inline-size: var(--border-width);
+}
+
+[data-nav-marker='underline'] {
+  --nav-marker-inset-block: auto 0;
+  --nav-marker-inset-inline: 0;
+  --nav-marker-block-size: var(--border-width);
+  --nav-marker-inline-size: auto;
+}
+
+/* Disabled (owner 2026-12-01): one neutral look for every control, never faded (Fluent 2,
+   Material 3): filled controls on --muted, the others transparent, the label in
+   --muted-foreground; outlined ones keep their border, in --border. WCAG exempts inactive
+   controls from contrast (1.4.3, 1.4.11). A loading Button keeps its variant colours (the
+   click that starts loading changes nothing but the spinner). The doubled class and the
+   position after the block outrank every variant, hover and accent-surface rule above. */
+.dndev-interactive:is(:disabled, [data-disabled]) {
+  pointer-events: none;
+}
+
+.dndev-interactive.dndev-interactive:is(:disabled, [data-disabled]):not([data-loading]) {
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+.dndev-interactive.dndev-interactive:is(
+    :not([data-variant]),
+    [data-variant='primary'],
+    [data-variant='accent'],
+    [data-variant='secondary'],
+    [data-variant='success'],
+    [data-variant='warning'],
+    [data-variant='muted']
+  ):not([data-role]):is(:disabled, [data-disabled]):not([data-loading]) {
+  background: var(--muted);
+}
+
+.dndev-interactive.dndev-interactive:is([data-variant='outline'], [data-variant='destructive']):is(
+    :disabled,
+    [data-disabled]
+  ):not([data-loading]) {
+  border-color: var(--border);
+}
+
+/* Specific containers whose controls are rows: full width, start-aligned (not general
+   stacks/grids). Menu panels (`.dndev-menu-content`: dropdowns, the header burger, selects)
+   hold actions beside their option rows; other floating surfaces (a date picker, a chat
+   panel) keep their controls' own width. The layout's sidebar zones and phone menu sheet are
+   @donotdev/ui: styled in its layout-variables.css; components never style them. */
 .dndev-nav-menu-list[data-vertical='true'] .dndev-interactive,
-.dndev-floating .dndev-interactive:where(:not(.dndev-floating .dndev-surface .dndev-interactive)),
+.dndev-menu-content .dndev-interactive,
 .dndev-command-group .dndev-interactive {
   justify-content: flex-start;
   width: 100%; /* Stretch to fill container */
@@ -1231,15 +1315,17 @@
   /* Add horizontal padding to container (not children) */
   .dndev-interactive[data-role='menu-item'],
   .dndev-interactive[data-role='command-item'],
+  .dndev-interactive[data-role='nav-link'],
   .dndev-interactive[data-role='nav-trigger'] {
     padding-inline-start: var(--gap-sm);
     padding-inline-end: var(--gap-sm);
     color: var(--popover-foreground);
 
-    /* Remove padding if compact (icon alone); menu panels always show the label */
+    /* Remove padding if compact (icon alone); menu panels always show the label. One
+       attribute more than the rule above: it wins without !important. */
     &[data-display='compact']:not(.dndev-menu-content *) {
-      padding-inline-start: 0 !important;
-      padding-inline-end: 0 !important;
+      padding-inline-start: 0;
+      padding-inline-end: 0;
     }
   }
 }
@@ -1247,6 +1333,7 @@
 /* Navigation menu (vertical): Always 48px buttons, consistent padding-block */
 .dndev-nav-menu-list[data-vertical='true'] {
   .dndev-interactive[data-role='menu-item'],
+  .dndev-interactive[data-role='nav-link'],
   .dndev-interactive[data-role='nav-trigger'] {
     /* Ensure 48px height always - override padding-block to maintain exact height */
     height: var(--touch-target);

@@ -153,13 +153,6 @@
   padding: 0;
 }
 
-/* Fix: .dndev-floating .dndev-interactive overrides width/justify on ALL
-   interactive children. Calendar needs its own sizing - undo the override. */
-.dndev-datepicker-popover .dndev-interactive {
-  width: auto;
-  justify-content: center;
-}
-
 /* Calendar nav buttons: restore absolute-positioned fixed size */
 .dndev-datepicker-popover .dndev-calendar-nav-button {
   width: var(--touch-target);

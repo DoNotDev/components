@@ -40,6 +40,12 @@ describe('NavigationMenu active item', () => {
     expect(home.hasAttribute('aria-current')).toBe(false);
     expect(home.hasAttribute('data-active')).toBe(false);
   });
+
+  // Owner 2026-12-01: every link to a page is one kind, the nav link
+  it('renders its links as nav links', () => {
+    render(<NavigationMenu display="full" items={[{ label: 'Blog', path: '/blog' }]} />);
+    expect(screen.getByText('Blog').closest('a')!.getAttribute('data-role')).toBe('nav-link');
+  });
 });
 
 describe('NavigationMenu.css', () => {
@@ -54,7 +60,9 @@ describe('NavigationMenu.css', () => {
     );
   });
 
-  it('styles the active link', () => {
-    expect(css).toContain(".dndev-nav-menu-item-container[data-active='true']");
+  // The current page is a marker defined once in patterns.css, never a fill here
+  it('leaves the current page to the shared nav-link marker', () => {
+    expect(css).not.toContain("[data-active='true']");
+    expect(css).not.toContain('--nav-active-background');
   });
 });

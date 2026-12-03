@@ -38,10 +38,10 @@ describe('coloured variants never paint the neutral background token', () => {
 // rows to the full width; it reached the buttons of a Card inside the chat panel (full-width
 // "Add to cart"). A surface inside a floating container keeps its buttons' own width.
 describe('floating menu-row stretch', () => {
-  it('never reaches the controls of a surface inside the floating container', () => {
-    expect(css).toContain(
-      '.dndev-floating .dndev-interactive:where(:not(.dndev-floating .dndev-surface .dndev-interactive)),'
-    );
+  // Menu panels only: a date picker's or a chat panel's controls keep their own width
+  it('stretches the controls of menu panels, not of every floating surface', () => {
+    expect(css).toMatch(/^\.dndev-menu-content \.dndev-interactive,$/m);
+    expect(css).not.toContain('.dndev-floating .dndev-interactive:where(');
     expect(css).not.toMatch(/^\.dndev-floating \.dndev-interactive,$/m);
   });
 });

@@ -14,6 +14,14 @@ describe('PageTitle', () => {
     expect(html).toMatch(/<h1[^>]*>Orders<\/h1>/);
   });
 
+  // Account page (owner 2026-12-01, D4): the theme's hero-sized h1 on a settings page.
+  it('level: the h1 at the h2 size; default the h1 size', () => {
+    expect(renderToString(<PageTitle title="Orders" />)).toMatch(/<h1[^>]*data-level="h1"/);
+    const html = renderToString(<PageTitle title="Account" level="h2" />);
+    expect(html).toMatch(/<h1[^>]*data-level="h2"/);
+    expect(count(html, /<h1[\s>]/g)).toBe(1);
+  });
+
   it('is start-aligned', () => {
     const html = renderToString(<PageTitle title="Orders" />);
     expect(html).toMatch(/<h1[^>]*data-text-align="start"/);

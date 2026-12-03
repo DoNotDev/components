@@ -35,15 +35,18 @@
     gap: var(--gap-sm);
   }
 
-  /* Rows (settings, account pages): a fixed term column with the value beside it, read
-     across like Stripe / Vercel settings; a hairline between rows. Below tablet the term
-     sits above its value (a 12.5rem column leaves no room on a phone). */
+  /* Rows (settings, account pages): a term column with the value beside it, read across
+     like Stripe / Vercel settings; a hairline between rows. The term column fits a long
+     label on one line ("Numéro de TVA intracommunautaire" wrapped in 12.5rem while the
+     value column stayed empty, owner 2026-12-01): 18rem, at most 40% of the list in a
+     narrow card (every row is its own grid: a percentage, not the content, keeps the rows
+     aligned). Below tablet the term sits above its value. */
   &[data-orientation='rows'] {
     gap: 0;
 
     .dndev-description-item {
       display: grid;
-      grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr);
+      grid-template-columns: minmax(0, min(18rem, 40%)) minmax(0, 1fr);
       align-items: baseline;
       gap: var(--gap-md);
       padding-block: var(--gap-sm);

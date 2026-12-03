@@ -110,6 +110,15 @@ video,
 canvas,
 svg {
   display: block;
+}
+
+/* Raster media never overflows its container. Not svg: an inline svg is drawn at the size its
+   component gives it, and libraries draw in svg inside zero-width containers (React Flow edges),
+   where max-width: 100% shrinks them to nothing. */
+img,
+picture,
+video,
+canvas {
   max-width: 100%;
 }
 
