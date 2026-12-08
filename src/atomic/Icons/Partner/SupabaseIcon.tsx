@@ -10,10 +10,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Supabase icon component
  */
-const SupabaseIcon: React.ComponentType<{ className?: string }> = ({
+const SupabaseIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

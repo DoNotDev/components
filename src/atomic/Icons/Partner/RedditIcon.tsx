@@ -9,10 +9,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Reddit icon component
  */
-const RedditIcon: React.ComponentType<{ className?: string }> = ({
+const RedditIcon: IconComponent = ({
   className = 'dndev-size-md',
 }) => (
   <svg className={className} viewBox="0 0 24 24">

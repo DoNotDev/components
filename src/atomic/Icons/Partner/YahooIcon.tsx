@@ -9,10 +9,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Yahoo icon component
  */
-const YahooIcon: React.ComponentType<{ className?: string }> = ({
+const YahooIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

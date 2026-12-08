@@ -9,10 +9,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Discord icon component
  */
-const DiscordIcon: React.ComponentType<{ className?: string }> = ({
+const DiscordIcon: IconComponent = ({
   className = 'dndev-size-md',
 }) => (
   <svg className={className} viewBox="0 0 24 24">

@@ -230,6 +230,24 @@ Give every Slider an accessible name (`aria-label` or `aria-labelledby`): it is 
 
 ---
 
+## renderSafeHtml (utility)
+
+Untrusted HTML (rich text, markdown output, CMS content) → sanitized React elements. Same elements on the server and in the browser (nothing changes after hydration): proven in Chromium with the default schema and the CRUD rich-text allowlist (`packages/components/tests/safe-html/run.ts`). Known gaps (React re-renders on the client): a list item or heading inside an unwrapped sectioning element inside another (`<li>a<aside><li>b`, `<h1>a<aside><h2>b`); a `select` holding a `textarea` or `keygen`; a custom `allowedTags` without a table's row groups (keep `thead`/`tbody`/`tfoot` with `tr`). Not proven on WebKit / Gecko. Never `dangerouslySetInnerHTML`.
+
+```tsx
+<Stack>{renderSafeHtml(html, { components: { a: AppLink } })}</Stack>
+```
+
+| Option | Type | Default |
+|--------|------|---------|
+| allowedTags | `readonly string[]` (only these tags; others unwrapped, text kept) | GitHub's schema |
+| allowedAttributes | `readonly string[]` (HTML names: `class`, `colspan`; on every allowed tag) | GitHub's schema |
+| components | `SafeHtmlComponents` (tag → your component, receives the sanitized props) | - |
+
+Always: `script, style, xmp, noscript, textarea, title, template, iframe, noembed, noframes, plaintext, object, applet, marquee, button, select` removed with their content; no `form`; URLs http(s) / `mailto:` / `tel:` / relative only, schemes compared case-insensitively (no `javascript:`, no `data:`); `id` / `name` prefixed `user-content-`; images `loading="lazy"` `decoding="async"`. `allowedTags` naming a removed tag or `form`, or `allowedAttributes` naming `srcset`, throws.
+
+---
+
 ## BEFORE WRITING JSX
 
 1. Check this file

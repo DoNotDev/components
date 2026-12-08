@@ -2,10 +2,10 @@
 
 /**
  * @fileoverview Table sorting
- * @description The one sort of `DataTable` (web and `@donotdev/expo`): every
+ * @description The one sort of `DataTable`: every
  * column sorts on what its cells show, in the UI language the caller passes (the
  * i18n language: `useComponentLocale().language` on the web). Pure logic: no DOM,
- * no `navigator`, same result on the server and the client (SSR / React Native safe).
+ * no `navigator`, same result on the server and the client (SSR safe).
  *
  * @version 0.1.0
  * @since 0.3.8
@@ -25,7 +25,7 @@ export type TableSortValue = number | string | null;
 
 /**
  * The column fields the sort reads. `TableColumn` of `@donotdev/components`
- * and of `@donotdev/expo` both satisfy it.
+ * satisfies it.
  */
 export interface TableSortColumn<T> {
   key: string;

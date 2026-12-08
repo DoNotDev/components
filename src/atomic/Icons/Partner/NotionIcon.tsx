@@ -9,10 +9,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Notion icon component
  */
-const NotionIcon: React.ComponentType<{ className?: string }> = ({
+const NotionIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

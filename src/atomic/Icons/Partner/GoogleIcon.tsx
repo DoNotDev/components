@@ -9,10 +9,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Google icon component
  */
-const GoogleIcon: React.ComponentType<{ className?: string }> = ({
+const GoogleIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

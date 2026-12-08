@@ -9,10 +9,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * X (Twitter) icon component
  */
-const XIcon: React.ComponentType<{ className?: string }> = ({
+const XIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

@@ -9,6 +9,8 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * LinkedIn icon component
  * Renders the LinkedIn logo as an SVG.
@@ -16,7 +18,7 @@
  * @param {string} [props.className] - Optional CSS class name to apply to the SVG element.
  * @returns {React.ReactElement} The LinkedIn icon SVG component.
  */
-const LinkedInIcon: React.ComponentType<{ className?: string }> = ({
+const LinkedInIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

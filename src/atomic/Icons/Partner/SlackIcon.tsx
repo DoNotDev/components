@@ -9,10 +9,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Slack icon component
  */
-const SlackIcon: React.ComponentType<{ className?: string }> = ({
+const SlackIcon: IconComponent = ({
   className = 'dndev-size-md',
 }) => (
   <svg className={className} viewBox="0 0 24 24">

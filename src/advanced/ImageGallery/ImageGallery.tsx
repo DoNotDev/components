@@ -6,22 +6,28 @@
  * @description Image gallery: swipeable main view, arrows, keyboard navigation, a
  * one-row thumbnail strip and a full-screen zoomable lightbox. Bounded by the viewport.
  *
- * @version 0.2.0
+ * @version 0.3.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent, MouseEvent, ReactElement, Ref } from 'react';
+import type {
+  KeyboardEvent,
+  MouseEvent,
+  ReactElement,
+  Ref,
+  SyntheticEvent,
+} from 'react';
 import { flushSync } from 'react-dom';
 
 import Dialog from '../../atomic/Dialog';
 import type { MediaBackground } from '../../types';
 import { withCssVars } from '../../utils/cssVars';
 import { handleImageError } from '../../utils/imageRetry';
-import { ResponsiveImg } from '../../utils/responsiveImage';
 import { useComponentTranslate } from '../../utils/translator';
 import { GalleryArrows } from './GalleryArrows';
+import { autoFit, parseRatio } from './imageShape';
 import { LightboxViewer, prepareFrame } from './LightboxViewer';
 import { blockContextMenu } from './protectImages';
 import {
@@ -41,8 +47,14 @@ export interface ImageData {
   fit?: ImageFit;
 }
 
-/** `'cover'` crops to fill the frame; `'contain'` shows the whole image on the frame (see `background`). */
-export type ImageFit = 'cover' | 'contain';
+/**
+ * How an image fills the main frame. `'auto'` fills it unless that would hide more than a
+ * third of the image (a portrait photo in a landscape frame): then it shows the whole
+ * image, on the `background`. `'cover'` always crops to fill. `'contain'` always shows the
+ * whole image, inset (a cut-out packshot). Thumbnails crop (`'contain'` excepted); the
+ * lightbox always shows the whole image.
+ */
+export type ImageFit = 'auto' | 'cover' | 'contain';
 
 /** Props for the ImageGallery component -- thumbnail strip with main image preview. */
 export interface ImageGalleryProps {
@@ -67,13 +79,14 @@ export interface ImageGalleryProps {
    */
   nobox?: boolean;
   /**
-   * How images fill the main frame and thumbnails. Overridden per image by `ImageData.fit`.
-   * @default 'cover'
+   * How images fill the main frame and thumbnails ({@link ImageFit}). Overridden per image
+   * by `ImageData.fit`.
+   * @default 'auto'
    */
   fit?: ImageFit;
   /**
    * Opt-in background behind the main stage and the contained thumbnails, visible
-   * where an image does not fill its frame (`fit: 'contain'`, transparent cut-outs).
+   * where an image does not fill its frame (shown whole, transparent cut-outs).
    * `'transparent'` paints nothing; `'muted'`, `'primary'`, `'secondary'` and
    * `'accent'` fill with the theme token of the same name. The reserved space
    * (`aspectRatio`) is unaffected.
@@ -154,6 +167,8 @@ function normalizeImage(
  * Features:
  * - Main view swipes natively (CSS scroll-snap, browser-driven scrolling)
  * - Previous/Next buttons, keyboard navigation (← → Home End)
+ * - Orientation-aware by default (`fit: 'auto'`): an image whose shape is far from the frame
+ *   (a portrait photo in 16:9) is shown whole instead of cropped; the others fill the frame
  * - One-row thumbnail strip (swipe / scroll when it overflows; the selected one stays in view)
  * - Viewport-bounded: main image + thumbnail row never exceed the viewport height below the
  *   app header (`--header-height`) minus the page spacing (`--gap-lg` above and below); the
@@ -161,7 +176,9 @@ function normalizeImage(
  * - Lightbox on main image click (opt out with `nobox`): the image morphs into it and
  *   back (view transition); swipe to page, swipe up/down to close, pinch / double-tap /
  *   ctrl+wheel to zoom, drag to pan with momentum and elastic edges
- * - Current and neighbouring images load eagerly, the rest lazily
+ * - Main frame and lightbox show the full image at every screen size (the thumbnail is the
+ *   instant placeholder under it and the strip's image); current and neighbouring images
+ *   load eagerly, the rest lazily
  *
  * @example
  * ```tsx
@@ -180,7 +197,7 @@ export function ImageGallery({
   altPrefix: altPrefixProp,
   onImageChange,
   nobox,
-  fit = 'cover',
+  fit = 'auto',
   background = 'transparent',
   imageRef,
   label: labelProp,
@@ -210,6 +227,18 @@ export function ImageGallery({
   const stripRef = useRef<HTMLDivElement>(null);
   const thumbnailsRef = useRef<HTMLDivElement>(null);
   const lightboxFrameRef = useRef<HTMLDivElement>(null);
+  // Width / height of each 'auto' image (by full URL), known once a rendition loads.
+  const [imageRatios, setImageRatios] = useState<Record<string, number>>({});
+  const frameRatio = parseRatio(aspectRatio);
+
+  /** Records an 'auto' image's ratio from a loaded rendition (either one: same shape). */
+  const measureImage = (key: string, el: HTMLImageElement): void => {
+    if (el.naturalWidth === 0) return;
+    const ratio = el.naturalWidth / el.naturalHeight;
+    setImageRatios((prev) =>
+      prev[key] === ratio ? prev : { ...prev, [key]: ratio }
+    );
+  };
 
   const normalizedImages = useMemo(
     () => images.map((img) => normalizeImage(img, fit)),
@@ -240,6 +269,18 @@ export function ImageGallery({
     if (stripRef.current) scrollToSlide(stripRef.current, index, instant);
     return index;
   };
+
+  // Renditions already loaded before hydration fire no load event: measure them now.
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    normalizedImages.forEach((img, index) => {
+      if (img.fit !== 'auto') return;
+      for (const el of strip.children[index]?.querySelectorAll('img') ?? []) {
+        if (el.complete) measureImage(img.full, el);
+      }
+    });
+  }, [normalizedImages]);
 
   // Swipes / trackpad scrolls are native: the slide that is mostly visible is current.
   useCurrentSlide(stripRef, count, commitIndex);
@@ -342,6 +383,18 @@ export function ImageGallery({
               : 'lazy';
             // First slide is the LCP candidate: fetch it first.
             const fetchPriority = index === 0 ? 'high' : undefined;
+            // 'auto' fills the frame until a rendition tells the image's shape.
+            const isAuto = img.fit === 'auto';
+            const ratio = imageRatios[img.full];
+            const slideFit = !isAuto
+              ? img.fit
+              : ratio === undefined
+                ? 'cover'
+                : autoFit(ratio, frameRatio);
+            const onLoad = isAuto
+              ? (e: SyntheticEvent<HTMLImageElement>) =>
+                  measureImage(img.full, e.currentTarget)
+              : undefined;
             return (
               <div
                 key={index}
@@ -349,31 +402,37 @@ export function ImageGallery({
                 aria-hidden={index === clampedIndex ? undefined : true}
               >
                 {/* Cached thumbnail under the full image: instant content while it loads.
-                    Cover only: a contained (transparent) image would show it through. */}
-                {img.fit === 'cover' && img.full !== img.thumb && (
+                    Photos only: a contained cut-out (transparent) would show it through.
+                    It takes the slide's fit, so it lies exactly under the full image. */}
+                {img.fit !== 'contain' && img.full !== img.thumb && (
                   <img
                     src={img.thumb}
                     alt=""
                     className="image-gallery__slide-img image-gallery__slide-placeholder"
+                    data-fit={slideFit}
+                    data-auto={isAuto || undefined}
                     loading={loading}
                     fetchPriority={fetchPriority}
                     decoding="async"
                     draggable={false}
+                    onLoad={onLoad}
                     onError={handleImageError}
                   />
                 )}
-                {/* Phones get the thumbnail, larger screens the full image;
-                    the lightbox always shows the full image. */}
-                <ResponsiveImg
+                {/* The full image at every screen size: the main frame spans the
+                    column, so a phone's thumbnail rendition would be upscaled (soft). */}
+                <img
                   ref={index === clampedIndex ? imageRef : undefined}
-                  image={{ fullUrl: img.full, thumbUrl: img.thumb }}
+                  src={img.full}
                   alt={imageAlt(index + 1)}
                   className="image-gallery__slide-img"
-                  data-fit={img.fit}
+                  data-fit={slideFit}
+                  data-auto={isAuto || undefined}
                   loading={loading}
                   fetchPriority={fetchPriority}
                   decoding="async"
                   draggable={false}
+                  onLoad={onLoad}
                   onError={handleImageError}
                 />
               </div>

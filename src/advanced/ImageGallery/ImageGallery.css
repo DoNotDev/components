@@ -129,8 +129,13 @@
   -webkit-user-drag: none;
 }
 
+/* Shown whole: 'contain', or 'auto' far from the frame's shape. Only an explicit
+   'contain' (cut-out packshot) is inset; an 'auto' photo spans the frame's height or width. */
 .image-gallery__slide-img[data-fit='contain'] {
   object-fit: contain;
+}
+
+.image-gallery__slide-img[data-fit='contain']:not([data-auto]) {
   box-sizing: border-box;
   padding: 6%;
 }

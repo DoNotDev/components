@@ -82,7 +82,6 @@ import { Dialog } from '@donotdev/components';
 
 - `@donotdev/ui` - Layout and navigation components
 - `@donotdev/features/*` - Auth, billing, CRUD, OAuth features
-- `@donotdev/expo` - React Native bridge
 
 **If you fork this package**, you are free to customize styling, add variants, and extend components. However, **do not remove or rename existing props, change type signatures, or alter component export names** - doing so will break the framework packages that depend on them.
 

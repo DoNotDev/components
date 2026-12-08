@@ -276,7 +276,7 @@ describe('DataTable editable', () => {
     // [0] = select all, [1..] = rows
     fireEvent.click(boxes[1]!);
     fireEvent.click(boxes[3]!);
-    const bar = screen.getByRole('toolbar', { name: '2 selected' });
+    const bar = screen.getByRole('group', { name: '2 selected' });
     expect(bar.closest('.dndev-action-bar')).toBeTruthy();
     expect(container.contains(bar)).toBe(false);
     expect(container.querySelector('table')!.previousElementSibling).toBe(before);
@@ -286,7 +286,7 @@ describe('DataTable editable', () => {
     );
     // Clear unchecks every row and hides the bar
     fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
-    expect(screen.queryByRole('toolbar')).toBeNull();
+    expect(screen.queryByRole('group')).toBeNull();
   });
 
   it('applies one typed value to every checked row from the selection bar', async () => {

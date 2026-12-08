@@ -9,6 +9,8 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Mastodon icon component
  * Renders the Mastodon logo as an SVG.
@@ -16,7 +18,7 @@
  * @param {string} [props.className] - Optional CSS class name to apply to the SVG element.
  * @returns {React.ReactElement} The Mastodon icon SVG component.
  */
-const MastodonIcon: React.ComponentType<{ className?: string }> = ({
+const MastodonIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

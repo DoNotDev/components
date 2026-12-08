@@ -235,7 +235,7 @@ describe('DataTable date editors', () => {
     });
     fireEvent.click(await screen.findByRole('option', { name: 'Delivery' }));
     // The bulk value is the DatePicker: paste a date into its first segment
-    const bar = screen.getByRole('toolbar');
+    const bar = screen.getByRole('group', { name: /select/i });
     const segment = bar.querySelector<HTMLElement>('[role="spinbutton"]')!;
     act(() => {
       fireEvent.paste(segment, { clipboardData: { getData: () => '2026-12-20' } });

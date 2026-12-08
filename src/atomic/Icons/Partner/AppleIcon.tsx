@@ -9,6 +9,8 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Apple icon component
  *
@@ -21,7 +23,7 @@
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
-const AppleIcon: React.ComponentType<{ className?: string }> = ({
+const AppleIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

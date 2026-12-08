@@ -9,6 +9,8 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * YouTube icon component
  * Renders the YouTube logo as an SVG.
@@ -16,7 +18,7 @@
  * @param {string} [props.className] - Optional CSS class name to apply to the SVG element.
  * @returns {React.ReactElement} The YouTube icon SVG component.
  */
-const YouTubeIcon: React.ComponentType<{ className?: string }> = ({
+const YouTubeIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

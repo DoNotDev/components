@@ -66,7 +66,7 @@ export const TABLE_PAGE_SIZES = [25, 50, 100] as const;
 
 /**
  * Rows per page of a table that is not told (`DataTable`, `Pagination`, crud lists'
- * stored preference, the `@donotdev/expo` DataTable): the one default.
+ * stored preference): the one default.
  * @since 0.3.8
  */
 export const DEFAULT_TABLE_PAGE_SIZE: number = TABLE_PAGE_SIZES[0];

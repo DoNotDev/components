@@ -331,6 +331,10 @@ export { default as ToggleGroup } from './ToggleGroup';
 export * from './ToggleGroup/ToggleGroupPrimitive';
 export type { ToggleOption } from './ToggleGroup';
 
+export { default as Toolbar, ToolbarButton } from './Toolbar';
+export * from './Toolbar/ToolbarPrimitive';
+export type { ToolbarProps } from './Toolbar';
+
 export { default as Tooltip, TooltipProvider } from './Tooltip';
 export * from './Tooltip/TooltipPrimitive';
 export type { TooltipProps } from './Tooltip';

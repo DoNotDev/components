@@ -25,5 +25,5 @@ export * from './viewportDetection';
 export * from './variants';
 export * from './imageRetry';
 export * from './responsiveImage';
-export * from './sanitizeHtml';
+export * from './renderSafeHtml';
 export * from './tableSort';

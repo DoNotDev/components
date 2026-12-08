@@ -9,10 +9,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Twitch icon component
  */
-const TwitchIcon: React.ComponentType<{ className?: string }> = ({
+const TwitchIcon: IconComponent = ({
   className = 'dndev-size-md',
 }) => (
   <svg className={className} viewBox="0 0 24 24">

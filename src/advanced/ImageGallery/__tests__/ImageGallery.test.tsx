@@ -421,3 +421,67 @@ describe('ImageGallery', () => {
     ).toHaveLength(1);
   });
 });
+
+describe('ImageGallery orientation-aware fit', () => {
+  /** Main-frame images of slide `index` (placeholder, then full image). */
+  function slideImgs(container: HTMLElement, index: number): HTMLImageElement[] {
+    const slide = container.querySelectorAll('.image-gallery__slide')[index]!;
+    return [...slide.querySelectorAll('img')];
+  }
+
+  /** Fires `load` on `img` as an image of `width` x `height`. */
+  function loadAs(img: HTMLImageElement, width: number, height: number): void {
+    Object.defineProperty(img, 'naturalWidth', { value: width, configurable: true });
+    Object.defineProperty(img, 'naturalHeight', { value: height, configurable: true });
+    fireEvent.load(img);
+  }
+
+  it('shows a portrait photo whole in a landscape frame, once a rendition loads', () => {
+    const { container } = render(<ImageGallery images={IMAGES} aspectRatio="16/9" />);
+    const [placeholder, full] = slideImgs(container, 0);
+    expect(full!.getAttribute('data-fit')).toBe('cover');
+    loadAs(placeholder!, 300, 400);
+    expect(full!.getAttribute('data-fit')).toBe('contain');
+    expect(placeholder!.getAttribute('data-fit')).toBe('contain');
+    expect(full!.hasAttribute('data-auto')).toBe(true);
+  });
+
+  it('keeps a landscape photo close to the frame cropped to fill it', () => {
+    const { container } = render(<ImageGallery images={IMAGES} aspectRatio="16/9" />);
+    const [, full] = slideImgs(container, 1);
+    loadAs(full!, 400, 300);
+    expect(full!.getAttribute('data-fit')).toBe('cover');
+  });
+
+  it('obeys an explicit fit', () => {
+    const { container } = render(
+      <ImageGallery images={[IMAGES[0]!, { ...IMAGES[1]!, fit: 'contain' }]} fit="cover" />
+    );
+    const [, coverFull] = slideImgs(container, 0);
+    loadAs(coverFull!, 300, 400);
+    expect(coverFull!.getAttribute('data-fit')).toBe('cover');
+    const contained = slideImgs(container, 1);
+    // A cut-out: no placeholder under it, inset (no data-auto)
+    expect(contained).toHaveLength(1);
+    expect(contained[0]!.getAttribute('data-fit')).toBe('contain');
+    expect(contained[0]!.hasAttribute('data-auto')).toBe(false);
+  });
+
+  it('crops the thumbnails of auto images', () => {
+    const { container } = render(<ImageGallery images={IMAGES} />);
+    for (const t of container.querySelectorAll('.image-gallery__thumbnail-image')) {
+      expect(t.getAttribute('data-fit')).toBe('auto');
+    }
+  });
+});
+
+describe('ImageGallery main frame rendition', () => {
+  it('shows the full image at every screen size, the thumbnail as placeholder', () => {
+    const { container } = render(<ImageGallery images={IMAGES} />);
+    const slide = container.querySelector('.image-gallery__slide')!;
+    expect(slide.querySelector('picture')).toBeNull();
+    const [placeholder, full] = slide.querySelectorAll('img');
+    expect(placeholder!.getAttribute('src')).toBe('/a-thumb.jpg');
+    expect(full!.getAttribute('src')).toBe('/a-full.jpg');
+  });
+});

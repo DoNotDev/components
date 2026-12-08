@@ -110,7 +110,7 @@ describe('DataTable loading slots', () => {
       expect(screen.queryByRole('textbox')).toBeNull();
       expect(screen.queryByRole('link')).toBeNull();
       expect(screen.queryByRole('button', { name: 'Open record' })).toBeNull();
-      expect(screen.queryByRole('toolbar')).toBeNull();
+      expect(screen.queryByRole('group')).toBeNull();
       expect(screen.queryByText('No note: First')).toBeNull();
       callbacks.forEach((callback) => expect(callback).not.toHaveBeenCalled());
     };

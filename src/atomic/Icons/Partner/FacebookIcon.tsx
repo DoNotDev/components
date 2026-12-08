@@ -9,10 +9,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Facebook icon component
  */
-const FacebookIcon: React.ComponentType<{ className?: string }> = ({
+const FacebookIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

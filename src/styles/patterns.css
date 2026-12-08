@@ -955,6 +955,15 @@
     }
   }
 
+  /* A nav link or sub-menu opener in a row (the header, a horizontal navigation menu) pads its
+     label like a ghost button (owner 2026-12-06: the hover tint touched the text). Panels and
+     the vertical navigation set the same --gap-sm (container rule below); HeaderMenu.css hangs
+     the last header control past the content edge by that same value. */
+  &[data-role='nav-link'],
+  &[data-role='nav-trigger'] {
+    padding-inline: var(--gap-sm);
+  }
+
   /* Menu rows (and nav links in a menu: Radix marks the highlighted one) */
   &[data-role='menu-item'],
   &[data-role='nav-link'] {

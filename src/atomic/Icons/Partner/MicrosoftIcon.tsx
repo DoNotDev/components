@@ -9,10 +9,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Microsoft icon component
  */
-const MicrosoftIcon: React.ComponentType<{ className?: string }> = ({
+const MicrosoftIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

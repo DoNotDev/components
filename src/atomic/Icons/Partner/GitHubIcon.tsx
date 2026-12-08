@@ -9,10 +9,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * GitHub icon component
  */
-const GitHubIcon: React.ComponentType<{ className?: string }> = ({
+const GitHubIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

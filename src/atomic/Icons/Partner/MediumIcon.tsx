@@ -9,6 +9,8 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Medium icon component
  * Renders the Medium logo as an SVG.
@@ -16,7 +18,7 @@
  * @param {string} [props.className] - Optional CSS class name to apply to the SVG element.
  * @returns {React.ReactElement} The Medium icon SVG component.
  */
-const MediumIcon: React.ComponentType<{ className?: string }> = ({
+const MediumIcon: IconComponent = ({
   className = '',
 }) => (
   <svg

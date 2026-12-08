@@ -9,10 +9,12 @@
  * @author AMBROISE PARK Consulting
  */
 
+import type { IconComponent } from '../../../types';
+
 /**
  * Spotify icon component
  */
-const SpotifyIcon: React.ComponentType<{ className?: string }> = ({
+const SpotifyIcon: IconComponent = ({
   className = 'dndev-size-md',
 }) => (
   <svg className={className} viewBox="0 0 24 24">

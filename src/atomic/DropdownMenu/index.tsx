@@ -14,7 +14,7 @@
 
 import { ChevronRight, Check } from 'lucide-react';
 import { Children, useRef, useState } from 'react';
-import type { ComponentType, CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import {
   DropdownMenuPrimitive,
@@ -30,6 +30,7 @@ import {
 } from './DropdownMenuPrimitive';
 import { nestedMenuOffsets } from './nestedMenuOffsets';
 import type { MenuOffsets } from './nestedMenuOffsets';
+import type { IconComponent } from '../../types';
 import { cn } from '../../utils/helpers';
 import { useComponentTranslate } from '../../utils/translator';
 import ScrollArea from '../ScrollArea';
@@ -50,8 +51,8 @@ const getIconOnlyAriaLabel = (
 
 type BaseDropdownMenuItem = {
   label?: string | ReactNode;
-  icon?: ComponentType<{ className?: string }>;
-  iconEnd?: ComponentType<{ className?: string }>;
+  icon?: IconComponent;
+  iconEnd?: IconComponent;
   onClick?: () => void;
   checked?: boolean;
   disabled?: boolean;

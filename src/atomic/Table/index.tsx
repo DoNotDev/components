@@ -1628,7 +1628,7 @@ const DataTable = <T = unknown,>({
                 align="center"
                 gap="tight"
                 wrap="wrap"
-                role="toolbar"
+                role="group"
                 aria-label={labels.selected}
                 className="dndev-table-selection-bar"
               >

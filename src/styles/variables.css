@@ -209,6 +209,10 @@
   --chat-reply: var(--accent);
   --chat-reply-background: var(--chat-bubble-out);
   --chat-teaser: color-mix(in oklab, var(--accent) 14%, var(--card));
+  /* The desktop panel's edges toward the page (top and start): an accent line, so the window
+     never merges with the app behind it (owner 2026-12-07). Opt out in the app theme, e.g.
+     `none` or the floating hairline `var(--border-hairline) solid var(--line-2)`. */
+  --chat-panel-border: var(--border-width) solid var(--accent);
   --chat-launcher-shadow: var(--shadow-md);
   --chat-launcher-shadow-hover: var(--shadow-xl);
   --border-hairline: 1px;

@@ -157,15 +157,15 @@ describe('DataTable layout', () => {
         editLabels={{ selected: '{{count}} checked', clear: 'Uncheck all' }}
       />
     );
-    expect(screen.queryByRole('toolbar')).toBeNull();
+    expect(screen.queryByRole('group')).toBeNull();
     fireEvent.click(screen.getAllByRole('checkbox')[0]!); // all
-    expect(screen.getByRole('toolbar', { name: '2 checked' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: '2 checked' })).toBeTruthy();
     // Not editable: no bulk field picker
     expect(screen.queryByRole('combobox')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(onDelete).toHaveBeenCalledWith(['a', 'b']);
     fireEvent.click(screen.getByRole('button', { name: 'Uncheck all' }));
-    expect(screen.queryByRole('toolbar')).toBeNull();
+    expect(screen.queryByRole('group')).toBeNull();
   });
 
   it('sets the native tooltip of a cut cell from its text', () => {

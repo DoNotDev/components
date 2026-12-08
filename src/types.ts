@@ -30,6 +30,16 @@ export type IconType =
   | ReactNode;
 
 /**
+ * Icon component (a `lucide-react` icon or any component taking a `className`), passed by
+ * reference: `icon={Rocket}`. Mirrored as `IconComponent` in `@donotdev/types`
+ * (`layout/layoutTypes.ts`), which never imports UI packages (docs/architecture/INDEX.md, rule 5).
+ *
+ * @version 0.1.0
+ * @since 0.3.14
+ */
+export type IconComponent = ComponentType<{ className?: string }>;
+
+/**
  * Background painted behind an image frame (Card cover, ImageGallery stage and
  * thumbnails). `'transparent'` (default) paints nothing; the others fill the
  * frame with the theme token of the same name (`--muted`, `--primary`,
