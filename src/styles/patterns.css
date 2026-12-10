@@ -1163,6 +1163,26 @@
   pointer-events: none;
 }
 
+/* ICON BADGE DOT - Button `badge={true}`: a small accent dot, no value, taking no width
+   (absolute, so nothing reflows). With an icon it sits on the icon's top-end corner, where the
+   bubble would; without one, on the button's top-end corner inside its padding (the label
+   clips its overflow, the dot is the label's sibling). Logical properties: RTL-safe. */
+.dndev-interactive-dot {
+  position: absolute;
+  inset-block-start: calc(var(--gap-sm) / 2);
+  inset-inline-end: calc(var(--gap-sm) / 2);
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.dndev-interactive-icon-anchor > .dndev-interactive-dot {
+  inset-block-start: -0.3em;
+  inset-inline-end: -0.4em;
+}
+
 /* Compact mode - always hide label */
 .dndev-interactive-label[data-display='compact'] {
   display: none;

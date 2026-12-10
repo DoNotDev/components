@@ -181,8 +181,19 @@ export interface ButtonProps
    * `ref={flyTarget('cart')}`), an increase waits for it: the previous value stays shown
    * until the image lands, then the new value shows and pops; a cancelled flight shows it
    * without a pop.
+   *
+   * `true` is the dot: a small accent dot, no value, that never counts (no pop), for "something
+   * new here" (a new brand, a new page). Decorative like the bubble: say it in `aria-label`.
+   * With an icon it sits on the icon's corner where the bubble would; without one (a text-only
+   * link) on the button's top-end corner. It takes no width (absolutely positioned, logical
+   * properties: RTL-safe), so nothing reflows. Server-renderable (no client state).
+   *
+   * @example
+   * ```tsx
+   * <Button badge={true} aria-label="Brands (new)">Brands</Button>
+   * ```
    */
-  badge?: number | string;
+  badge?: number | string | true;
   /** Tooltip text to show on hover */
   tooltip?: string;
   /** Force tooltip to stay open (e.g., after copy action) */
@@ -291,10 +302,20 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const displayText = loading ? (loadingText ?? buttonText) : buttonText;
 
     // Icon, with the count bubble on its corner when `badge` is set. The bubble is a
-    // client island (it remembers the last count to pop on increases); the rest of the
-    // button stays server-renderable.
+    // client island (it remembers the last count to pop on increases); the dot (`badge`
+    // true) has no state and stays server-renderable, like the rest of the button.
+    const dot = <span className="dndev-interactive-dot" aria-hidden="true" />;
     const iconWithBadge =
-      badge !== undefined ? <IconBadge icon={icon} badge={badge} /> : <Icon icon={icon} />;
+      badge === true ? (
+        <span className="dndev-interactive-icon-anchor">
+          <Icon icon={icon} />
+          {dot}
+        </span>
+      ) : badge !== undefined ? (
+        <IconBadge icon={icon} badge={badge} />
+      ) : (
+        <Icon icon={icon} />
+      );
 
     // Build button content - Icon handles all types automatically
     const buttonContent = loading ? (
@@ -348,6 +369,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           </span>
         )}
         {icon && iconEnd && iconWithBadge}
+        {badge === true && !icon && dot}
       </>
     );
 
