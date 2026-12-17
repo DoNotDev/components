@@ -4,8 +4,9 @@
  * @fileoverview Ripple effect initialization
  * @description Event delegation for ripple effect on all .dndev-interactive elements.
  * Call once at app startup. Uses CSS variable --ripple-opacity (0 or unset = disabled).
- * The circle starts at the press point and grows (scale 0 to 1, `--ease-heavy`,
- * `--dur-slow`) until it reaches the element's farthest corner, fading out.
+ * A ring (clear centre) starts at the press point and spreads at constant speed
+ * (scale 0 to 1, linear, `--dur-heavy`) until it reaches the element's farthest
+ * corner, fading out evenly.
  *
  * @version 0.1.0
  * @since 0.1.0

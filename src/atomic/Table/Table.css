@@ -76,6 +76,12 @@
   cursor: pointer;
 }
 
+/* A row that opens on click (onRowOpen, not editable) takes keyboard focus */
+.dndev-table-row[tabindex]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
 /* Table footer styles */
 .dndev-table-footer .dndev-table-cell {
   border-block-start: var(--border-hairline) solid var(--border);

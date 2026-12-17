@@ -1,5 +1,54 @@
 /* packages/components/src/styles/patterns.css */
 
+/* ===========================
+   VARIANT COLOURS - one definition for every component. A colour variant (primary, secondary,
+   accent, success, warning, destructive, muted) sets --variant-fill (the colour as a background),
+   --variant-fg (text on that background), --variant-ink (the colour as text or a line on the
+   page) and --variant-line (as a border); they only differ for muted. A component lists its
+   colour variants in one rule that reads them, instead of one rule per colour.
+   =========================== */
+[data-variant] {
+  --variant-ink: var(--variant-fill);
+  --variant-line: var(--variant-fill);
+}
+
+[data-variant='primary'] {
+  --variant-fill: var(--primary);
+  --variant-fg: var(--primary-foreground);
+}
+
+[data-variant='secondary'] {
+  --variant-fill: var(--secondary);
+  --variant-fg: var(--secondary-foreground);
+}
+
+[data-variant='accent'] {
+  --variant-fill: var(--accent);
+  --variant-fg: var(--accent-foreground);
+}
+
+[data-variant='success'] {
+  --variant-fill: var(--success);
+  --variant-fg: var(--success-foreground);
+}
+
+[data-variant='warning'] {
+  --variant-fill: var(--warning);
+  --variant-fg: var(--warning-foreground);
+}
+
+[data-variant='destructive'] {
+  --variant-fill: var(--destructive);
+  --variant-fg: var(--destructive-foreground);
+}
+
+[data-variant='muted'] {
+  --variant-fill: var(--muted);
+  --variant-fg: var(--muted-foreground);
+  --variant-ink: var(--muted-foreground);
+  --variant-line: var(--border);
+}
+
 /* Menu scroll area pattern - shared by DropdownMenu, Select, Combobox */
 .dndev-menu-scroll-area {
   max-height: 50dvh;
@@ -169,39 +218,15 @@
   }
 
   /* Variants - set colors and border-color using framework variables */
-  &[data-variant='primary'] {
-    color: var(--primary);
-    border-color: var(--primary);
-  }
-
-  &[data-variant='secondary'] {
-    color: var(--secondary);
-    border-color: var(--secondary);
-  }
-
-  &[data-variant='muted'] {
-    color: var(--muted-foreground);
-    border-color: var(--border);
-  }
-
-  &[data-variant='accent'] {
-    color: var(--accent);
-    border-color: var(--accent);
-  }
-
-  &[data-variant='success'] {
-    color: var(--success);
-    border-color: var(--success);
-  }
-
-  &[data-variant='warning'] {
-    color: var(--warning);
-    border-color: var(--warning);
-  }
-
+  &[data-variant='primary'],
+  &[data-variant='secondary'],
+  &[data-variant='muted'],
+  &[data-variant='accent'],
+  &[data-variant='success'],
+  &[data-variant='warning'],
   &[data-variant='destructive'] {
-    color: var(--destructive);
-    border-color: var(--destructive);
+    color: var(--variant-ink);
+    border-color: var(--variant-line);
   }
 }
 
@@ -380,54 +405,32 @@
     --shadow-xl: var(--shadow-xl-base);
   }
 
-  &[data-variant='muted'] {
-    --card: var(--muted);
-    --card-foreground: var(--muted-foreground);
-    border-color: var(--border);
+  &[data-variant='primary'],
+  &[data-variant='secondary'],
+  &[data-variant='muted'],
+  &[data-variant='accent'],
+  &[data-variant='success'],
+  &[data-variant='warning'],
+  &[data-variant='destructive'] {
+    --card: var(--variant-fill);
+    --card-foreground: var(--variant-fg);
+    border-color: var(--variant-line);
   }
 
   &[data-variant='primary'] {
-    --card: var(--primary);
-    --card-foreground: var(--primary-foreground);
     --shadow-md: var(--shadow-primary);
     --shadow-xl: var(--shadow-primary-xl);
-    border-color: var(--primary);
   }
 
   &[data-variant='secondary'] {
-    --card: var(--secondary);
-    --card-foreground: var(--secondary-foreground);
     --shadow-md: var(--shadow-secondary);
     --shadow-xl: var(--shadow-secondary-xl);
-    border-color: var(--secondary);
   }
 
   &[data-variant='accent'] {
-    --card: var(--accent);
-    --card-foreground: var(--accent-foreground);
-    border-color: var(--accent);
-
     /* Context variables - children read these for adaptation */
     --surface-text: var(--accent-foreground);
     --surface-bg: var(--accent);
-  }
-
-  &[data-variant='destructive'] {
-    --card: var(--destructive);
-    --card-foreground: var(--destructive-foreground);
-    border-color: var(--destructive);
-  }
-
-  &[data-variant='success'] {
-    --card: var(--success);
-    --card-foreground: var(--success-foreground);
-    border-color: var(--success);
-  }
-
-  &[data-variant='warning'] {
-    --card: var(--warning);
-    --card-foreground: var(--warning-foreground);
-    border-color: var(--warning);
   }
 
   &[data-variant='outline'] {
@@ -606,50 +609,22 @@
    * Floating glow gradient is computed from --theme-is-dark flag and not affected by variants.
    */
 
-  &[data-variant='muted'] {
-    --popover: var(--muted);
-    --popover-foreground: var(--muted-foreground);
-    border-color: var(--border);
-  }
-
-  &[data-variant='primary'] {
-    --popover: var(--primary);
-    --popover-foreground: var(--primary-foreground);
-    border-color: var(--primary);
-  }
-
-  &[data-variant='secondary'] {
-    --popover: var(--secondary);
-    --popover-foreground: var(--secondary-foreground);
-    border-color: var(--secondary);
+  &[data-variant='primary'],
+  &[data-variant='secondary'],
+  &[data-variant='muted'],
+  &[data-variant='accent'],
+  &[data-variant='success'],
+  &[data-variant='warning'],
+  &[data-variant='destructive'] {
+    --popover: var(--variant-fill);
+    --popover-foreground: var(--variant-fg);
+    border-color: var(--variant-line);
   }
 
   &[data-variant='accent'] {
-    --popover: var(--accent);
-    --popover-foreground: var(--accent-foreground);
-    border-color: var(--accent);
-
     /* Context variables - children read these for adaptation */
     --surface-text: var(--accent-foreground);
     --surface-bg: var(--accent);
-  }
-
-  &[data-variant='destructive'] {
-    --popover: var(--destructive);
-    --popover-foreground: var(--destructive-foreground);
-    border-color: var(--destructive);
-  }
-
-  &[data-variant='success'] {
-    --popover: var(--success);
-    --popover-foreground: var(--success-foreground);
-    border-color: var(--success);
-  }
-
-  &[data-variant='warning'] {
-    --popover: var(--warning);
-    --popover-foreground: var(--warning-foreground);
-    border-color: var(--warning);
   }
 
   /* Coloured variants paint their own colour, never --floating-background (the neutral
@@ -717,8 +692,11 @@
   background: var(--primary);
   color: var(--primary-foreground);
 
-  /* ── Shared states ── */
-  &:hover {
+  /* ── Shared states ──
+     A Button (`.dndev-button`) with no role hovers with its state layer (BUTTONS below); the
+     hover rules in this block are for every other control and for role-carrying Buttons
+     (`:where`: no specificity added). */
+  &:where(:not(.dndev-button), [data-role]):hover {
     background: color-mix(in oklab, var(--primary) 85%, var(--foreground));
   }
 
@@ -742,17 +720,22 @@
     pointer-events: none;
   }
 
-  /* Ripple effect element (injected by JS) */
+  /* Ripple effect element (injected by JS): a ring with a clear centre, as a stone makes in
+     water (owner 2026-12-13, mockup docs/decisions/2026-12-13-ripple-ring-mockup.html). It
+     spreads at constant speed and fades evenly: an easing that starts fast hid where it began. */
   & .dndev-ripple {
     position: absolute;
     border-radius: 50%;
-    background: currentColor;
+    background: radial-gradient(closest-side, transparent 78%, currentColor 92%, transparent 100%);
+    opacity: var(--ripple-opacity);
     pointer-events: none;
-    animation: dndev-ripple var(--dur-slow) var(--ease-heavy) forwards;
+    animation:
+      dndev-ripple-spread var(--dur-heavy) linear forwards,
+      dndev-ripple-fade var(--dur-heavy) linear forwards;
   }
 
-  /* No ripple on controls without a fill: it would paint a background they do not have */
-  &[data-variant='ghost'],
+  /* No ripple on text links, nav links and accordion rows: their label, marker or chevron is
+     their feedback. Ghost Buttons have it: the ring paints no background (owner 2026-12-13). */
   &[data-variant='link'],
   &[data-role='nav-link'],
   &[data-role='accordion-trigger'] {
@@ -772,55 +755,38 @@
     flex-shrink: 0;
   }
 
+  /* With no background in a card corner (a favourite heart): what shows is the icon, so the icon
+     sits on the corner's inset and lines up with the badges; the rest of the touch target spills
+     around it. The card clips there, so the focus ring is drawn inside. */
+  .dndev-card-corner > &[data-variant='ghost'][data-display='compact'] {
+    margin: calc((var(--icon-md) - var(--touch-target)) / 2);
+    --shadow-focus: var(--shadow-focus-inset);
+  }
+
   /* ═══════════════════════════
      FILLED VARIANTS — hover = darken/lighten the bg color
      ═══════════════════════════ */
-  &[data-variant='primary'] {
-    background: var(--primary);
-    color: var(--primary-foreground);
+  &[data-variant='primary'],
+  &[data-variant='accent'],
+  &[data-variant='secondary'],
+  &[data-variant='success'],
+  &[data-variant='warning'],
+  &[data-variant='muted'] {
+    background: var(--variant-fill);
+    color: var(--variant-fg);
   }
 
-  &[data-variant='accent'] {
-    background: var(--accent);
-    color: var(--accent-foreground);
-
-    &:hover {
-      background: color-mix(in oklab, var(--accent) 85%, var(--foreground));
-    }
-  }
-
-  &[data-variant='secondary'] {
-    background: var(--secondary);
-    color: var(--secondary-foreground);
-
-    &:hover {
-      background: color-mix(in oklab, var(--secondary) 85%, var(--foreground));
-    }
-  }
-
-  &[data-variant='success'] {
-    background: var(--success);
-    color: var(--success-foreground);
-
-    &:hover {
-      background: color-mix(in oklab, var(--success) 85%, var(--foreground));
-    }
-  }
-
+  &[data-variant='accent'],
+  &[data-variant='secondary'],
+  &[data-variant='success'],
   &[data-variant='warning'] {
-    background: var(--warning);
-    color: var(--warning-foreground);
-
-    &:hover {
-      background: color-mix(in oklab, var(--warning) 85%, var(--foreground));
+    &:where(:not(.dndev-button), [data-role]):hover {
+      background: color-mix(in oklab, var(--variant-fill) 85%, var(--foreground));
     }
   }
 
   &[data-variant='muted'] {
-    background: var(--muted);
-    color: var(--muted-foreground);
-
-    &:hover {
+    &:where(:not(.dndev-button), [data-role]):hover {
       background: color-mix(in oklab, var(--muted) 80%, var(--foreground) 20%);
     }
   }
@@ -857,7 +823,7 @@
   &[data-role='nav-trigger'],
   &[data-role='menu-item'],
   &[data-role='command-item'] {
-    &:hover {
+    &:where(:not(.dndev-button), [data-role]):hover {
       background: rgb(from var(--primary) r g b / 0.1);
       color: var(--primary);
     }
@@ -879,9 +845,43 @@
     color: var(--destructive);
     border: var(--border-hairline) solid var(--destructive);
 
-    &:hover {
+    &:where(:not(.dndev-button), [data-role]):hover {
       background: rgb(from var(--destructive) r g b / 0.1);
       color: var(--destructive);
+    }
+  }
+
+  /* ═══════════════════════════
+     BUTTONS — one hover for every variant (owner 2026-12-13, mockup
+     docs/decisions/2026-12-13-ripple-ring-mockup.html): a layer of the Button's own text colour
+     over its background, --state-hover on hover, --state-press pressed (Material 3 state layer).
+     Background and label keep their colours, so it reads on every variant and theme (primary had
+     no hover: its colour rule overrode the shared one). Not on links (their own colour shift)
+     nor on role-carrying Buttons (the role defines the look).
+     ═══════════════════════════ */
+  &.dndev-button:not([data-role], [data-variant='link']) {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: currentColor;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-fast) var(--ease-in-out);
+    }
+
+    &:hover:not(:disabled)::before {
+      opacity: var(--state-hover);
+    }
+
+    &:active:not(:disabled)::before {
+      opacity: var(--state-press);
+    }
+
+    /* Outline: the border turns accent, the hover signal of every bordered clickable (cards) */
+    &[data-variant='outline']:hover:not(:disabled) {
+      border-color: var(--accent);
     }
   }
 
@@ -920,7 +920,7 @@
     /* Outline adapts with tint */
     &[data-variant='outline'] {
       color: var(--surface-text);
-      &:hover {
+      &:where(:not(.dndev-button), [data-role]):hover {
         background: rgb(from var(--surface-text) r g b / 0.1);
         color: var(--surface-text);
       }
@@ -964,7 +964,10 @@
     padding-inline: var(--gap-sm);
   }
 
-  /* Menu rows (and nav links in a menu: Radix marks the highlighted one) */
+  /* Menu rows (and nav links in a menu: Radix marks the highlighted one, under the pointer
+     too). Keyboard focus adds the ring, inside: the rows fill clipped containers (owner
+     2026-12-13, WCAG 2.4.13 AAA: the tint alone changed the row by about 1.2:1, and a
+     focused row looked hovered; docs/decisions/2026-12-13-menu-focus-aaa-mockup.html) */
   &[data-role='menu-item'],
   &[data-role='nav-link'] {
     &:focus-visible,
@@ -973,6 +976,10 @@
       color: var(--primary);
       outline: none;
       box-shadow: none;
+    }
+
+    &:focus-visible {
+      box-shadow: var(--shadow-focus-inset);
     }
 
     /* Items fill their clipped container: scaling would expose its edges */
@@ -1295,32 +1302,14 @@
    * On state: fills with variant color
    */
 
-  &[data-variant='primary'] {
-    --control-border: var(--primary);
-  }
-
-  &[data-variant='secondary'] {
-    --control-border: var(--secondary);
-  }
-
-  &[data-variant='muted'] {
-    --control-border: var(--muted-foreground);
-  }
-
-  &[data-variant='accent'] {
-    --control-border: var(--accent);
-  }
-
-  &[data-variant='success'] {
-    --control-border: var(--success);
-  }
-
-  &[data-variant='warning'] {
-    --control-border: var(--warning);
-  }
-
+  &[data-variant='primary'],
+  &[data-variant='secondary'],
+  &[data-variant='muted'],
+  &[data-variant='accent'],
+  &[data-variant='success'],
+  &[data-variant='warning'],
   &[data-variant='destructive'] {
-    --control-border: var(--destructive);
+    --control-border: var(--variant-ink);
   }
 
   /* Default variant explicitly (same as base) */
@@ -1432,54 +1421,27 @@
     border: var(--border-hairline) solid var(--border);
   }
 
+  /* info and error name the accent and destructive colours */
   &[data-variant='info'] {
-    border: var(--border-width) solid var(--accent);
-    box-shadow:
-      var(--notification-shadow-base),
-      0 0 0 1px color-mix(in oklab, var(--accent) 20%, transparent);
+    --variant-fill: var(--accent);
   }
 
-  &[data-variant='success'] {
-    border: var(--border-width) solid var(--success);
-    box-shadow:
-      var(--notification-shadow-base),
-      0 0 0 1px color-mix(in oklab, var(--success) 20%, transparent);
+  &[data-variant='error'] {
+    --variant-fill: var(--destructive);
   }
 
-  &[data-variant='warning'] {
-    border: var(--border-width) solid var(--warning);
-    box-shadow:
-      var(--notification-shadow-base),
-      0 0 0 1px color-mix(in oklab, var(--warning) 20%, transparent);
-  }
-
+  &[data-variant='info'],
+  &[data-variant='success'],
+  &[data-variant='warning'],
   &[data-variant='error'],
-  &[data-variant='destructive'] {
-    border: var(--border-width) solid var(--destructive);
-    box-shadow:
-      var(--notification-shadow-base),
-      0 0 0 1px color-mix(in oklab, var(--destructive) 20%, transparent);
-  }
-
-  &[data-variant='primary'] {
-    border: var(--border-width) solid var(--primary);
-    box-shadow:
-      var(--notification-shadow-base),
-      0 0 0 1px color-mix(in oklab, var(--primary) 20%, transparent);
-  }
-
-  &[data-variant='secondary'] {
-    border: var(--border-width) solid var(--secondary);
-    box-shadow:
-      var(--notification-shadow-base),
-      0 0 0 1px color-mix(in oklab, var(--secondary) 20%, transparent);
-  }
-
+  &[data-variant='destructive'],
+  &[data-variant='primary'],
+  &[data-variant='secondary'],
   &[data-variant='accent'] {
-    border: var(--border-width) solid var(--accent);
+    border: var(--border-width) solid var(--variant-fill);
     box-shadow:
       var(--notification-shadow-base),
-      0 0 0 1px color-mix(in oklab, var(--accent) 20%, transparent);
+      0 0 0 1px color-mix(in oklab, var(--variant-fill) 20%, transparent);
   }
 }
 

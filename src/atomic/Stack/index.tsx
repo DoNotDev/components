@@ -93,8 +93,8 @@ export interface StackOwnProps {
 
   /**
    * Overflow behavior for children when direction="row" and wrap="nowrap"
-   * @default 'hidden' (prevents wrapping, hides overflow)
-   * Set to 'visible' to allow overflow/wrapping when needed
+   * @default unset (children are not clipped; they shrink through min-width: 0)
+   * Set to 'hidden' to clip a child that overflows its cell
    */
   overflow?: 'hidden' | 'visible' | 'auto' | 'scroll';
 

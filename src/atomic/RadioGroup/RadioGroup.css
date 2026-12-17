@@ -5,32 +5,14 @@
   /* Root is display: grid - items are direct children */
 
   /* Variant colors for checked labels - override base pattern */
-  &[data-variant='primary'] label:has([data-state='checked']) {
-    color: var(--primary);
-  }
-
-  &[data-variant='secondary'] label:has([data-state='checked']) {
-    color: var(--secondary);
-  }
-
-  &[data-variant='muted'] label:has([data-state='checked']) {
-    color: var(--muted-foreground);
-  }
-
-  &[data-variant='accent'] label:has([data-state='checked']) {
-    color: var(--accent);
-  }
-
-  &[data-variant='success'] label:has([data-state='checked']) {
-    color: var(--success);
-  }
-
-  &[data-variant='warning'] label:has([data-state='checked']) {
-    color: var(--warning);
-  }
-
+  &[data-variant='primary'] label:has([data-state='checked']),
+  &[data-variant='secondary'] label:has([data-state='checked']),
+  &[data-variant='muted'] label:has([data-state='checked']),
+  &[data-variant='accent'] label:has([data-state='checked']),
+  &[data-variant='success'] label:has([data-state='checked']),
+  &[data-variant='warning'] label:has([data-state='checked']),
   &[data-variant='destructive'] label:has([data-state='checked']) {
-    color: var(--destructive);
+    color: var(--variant-ink);
   }
 }
 
@@ -45,32 +27,14 @@
     background-color: var(--primary);
   }
 
-  &[data-variant='primary'][data-state='checked'] {
-    background-color: var(--primary);
-  }
-
-  &[data-variant='secondary'][data-state='checked'] {
-    background-color: var(--secondary);
-  }
-
-  &[data-variant='muted'][data-state='checked'] {
-    background-color: var(--muted);
-  }
-
-  &[data-variant='accent'][data-state='checked'] {
-    background-color: var(--accent);
-  }
-
-  &[data-variant='success'][data-state='checked'] {
-    background-color: var(--success);
-  }
-
-  &[data-variant='warning'][data-state='checked'] {
-    background-color: var(--warning);
-  }
-
+  &[data-variant='primary'][data-state='checked'],
+  &[data-variant='secondary'][data-state='checked'],
+  &[data-variant='muted'][data-state='checked'],
+  &[data-variant='accent'][data-state='checked'],
+  &[data-variant='success'][data-state='checked'],
+  &[data-variant='warning'][data-state='checked'],
   &[data-variant='destructive'][data-state='checked'] {
-    background-color: var(--destructive);
+    background-color: var(--variant-fill);
   }
 
   [data-radix-radio-group-indicator] {
@@ -90,31 +54,13 @@
     }
   }
 
-  &[data-variant='primary'] [data-radix-radio-group-indicator]::before {
-    background-color: var(--primary-foreground);
-  }
-
-  &[data-variant='secondary'] [data-radix-radio-group-indicator]::before {
-    background-color: var(--secondary-foreground);
-  }
-
-  &[data-variant='muted'] [data-radix-radio-group-indicator]::before {
-    background-color: var(--muted-foreground);
-  }
-
-  &[data-variant='accent'] [data-radix-radio-group-indicator]::before {
-    background-color: var(--accent-foreground);
-  }
-
-  &[data-variant='success'] [data-radix-radio-group-indicator]::before {
-    background-color: var(--success-foreground);
-  }
-
-  &[data-variant='warning'] [data-radix-radio-group-indicator]::before {
-    background-color: var(--warning-foreground);
-  }
-
+  &[data-variant='primary'] [data-radix-radio-group-indicator]::before,
+  &[data-variant='secondary'] [data-radix-radio-group-indicator]::before,
+  &[data-variant='muted'] [data-radix-radio-group-indicator]::before,
+  &[data-variant='accent'] [data-radix-radio-group-indicator]::before,
+  &[data-variant='success'] [data-radix-radio-group-indicator]::before,
+  &[data-variant='warning'] [data-radix-radio-group-indicator]::before,
   &[data-variant='destructive'] [data-radix-radio-group-indicator]::before {
-    background-color: var(--destructive-foreground);
+    background-color: var(--variant-fg);
   }
 }

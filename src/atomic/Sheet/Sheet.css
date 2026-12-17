@@ -180,6 +180,11 @@
   padding: var(--gap-md);
   overscroll-behavior: contain;
   /* Prevent body scroll chaining */
+
+  /* `bleed`: the content spans the panel's full width (edge-to-edge rows) */
+  &[data-bleed] {
+    padding-inline: 0;
+  }
 }
 
 /* FOOTER - Pinned */

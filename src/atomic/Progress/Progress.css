@@ -21,20 +21,11 @@
     background-color: var(--primary);
   }
 
-  &[data-variant='accent'] {
-    background-color: var(--accent);
-  }
-
-  &[data-variant='success'] {
-    background-color: var(--success);
-  }
-
-  &[data-variant='warning'] {
-    background-color: var(--warning);
-  }
-
+  &[data-variant='accent'],
+  &[data-variant='success'],
+  &[data-variant='warning'],
   &[data-variant='destructive'] {
-    background-color: var(--destructive);
+    background-color: var(--variant-fill);
   }
 }
 

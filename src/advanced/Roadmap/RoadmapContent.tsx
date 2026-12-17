@@ -133,10 +133,9 @@ const RoadmapContent = function RoadmapContent({
                     className="dndev-roadmap-card"
                     data-active={isCurrent}
                     onClick={step.onClick}
-                    overlay={
+                    topEnd={
                       <span className="dndev-roadmap-phase">{step.phase}</span>
                     }
-                    overlayPosition="top-right"
                     footer={
                       step.content ? (
                         <div className="dndev-roadmap-content">
@@ -227,8 +226,7 @@ const RoadmapStepMobile: ComponentType<{
         className="dndev-roadmap-card-mobile"
         data-active={isActive}
         onClick={step.onClick}
-        overlay={<span className="dndev-roadmap-phase">{step.phase}</span>}
-        overlayPosition="top-right"
+        topEnd={<span className="dndev-roadmap-phase">{step.phase}</span>}
         footer={
           step.content ? (
             <div className="dndev-roadmap-content">

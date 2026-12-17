@@ -6,7 +6,7 @@
  * @description The Calendar (react-day-picker + date-fns) loaded on demand, for
  * pickers that show it only in a popover: a page with a date field no longer loads
  * the calendar up front. It loads when the browser is idle after a picker mounts
- * (`useIdlePreloadCalendar`, once per page), on intent (`preloadCalendar` on trigger
+ * (`useIdlePreloadCalendar`, once per page, through the shared `preloadableLazy` primitive), on intent (`preloadCalendar` on trigger
  * hover / focus) or on open, so the placeholder (the calendar's footprint) is rarely
  * seen. A chunk that fails to load shows `errorLabel` inside the popover; the rest of
  * the form keeps working. Never used for content the server renders.
@@ -16,53 +16,43 @@
  * @author AMBROISE PARK Consulting
  */
 
-import { Component, lazy, Suspense, useEffect } from 'react';
+import { Component, Suspense } from 'react';
 import type { ReactNode } from 'react';
 
+import {
+  preloadableLazy,
+  useIdlePreload,
+} from '../../utils/preloadableLazy';
 import { componentLabel, useComponentTranslate } from '../../utils/translator';
 
 import type { CalendarProps } from './index';
 
-const loadCalendar = () => import('./index');
-
-const Calendar = lazy(loadCalendar);
-
-/** Idle preload already scheduled on this page. */
-let idlePreloadScheduled = false;
+const Calendar = preloadableLazy(() => import('./index'));
 
 /**
  * Start loading the calendar chunk (idempotent). Pickers call it when the visitor
  * points at or focuses the calendar trigger. A failed load is not lost: opening the
  * calendar loads it again and LazyCalendar shows the error there.
  *
- * @version 0.2.0
+ * @version 0.3.0
  * @since 0.3.1
  * @author AMBROISE PARK Consulting
  */
 export function preloadCalendar(): void {
-  // Rejection handled here (no unhandled rejection); the open popover reports it
-  loadCalendar().catch(() => undefined);
+  void Calendar.preload();
 }
 
 /**
- * Preload the calendar once per page when the browser is idle after a picker mounts
- * (`requestIdleCallback` where the browser has it): a touch visitor, whose first
- * pointer event is the tap itself, gets the calendar without waiting.
+ * Preload the calendar once per page when the browser is idle after a picker mounts:
+ * a touch visitor, whose first pointer event is the tap itself, gets the calendar
+ * without waiting.
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.3.1
  * @author AMBROISE PARK Consulting
  */
 export function useIdlePreloadCalendar(): void {
-  useEffect(() => {
-    if (
-      idlePreloadScheduled ||
-      typeof window.requestIdleCallback !== 'function'
-    )
-      return;
-    idlePreloadScheduled = true;
-    window.requestIdleCallback(preloadCalendar);
-  }, []);
+  useIdlePreload(preloadCalendar);
 }
 
 interface CalendarLoadBoundaryProps {
@@ -108,7 +98,7 @@ export type LazyCalendarProps = CalendarProps & {
  *
  * @param props - Calendar props plus `errorLabel`
  *
- * @version 0.2.0
+ * @version 0.3.0
  * @since 0.3.1
  * @author AMBROISE PARK Consulting
  */

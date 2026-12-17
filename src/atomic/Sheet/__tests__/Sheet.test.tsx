@@ -32,6 +32,20 @@ describe('Sheet close button name', () => {
   });
 });
 
+describe('Sheet bleed', () => {
+  const body = () => document.querySelector('.dndev-sheet-body');
+
+  it('default: the body keeps its inline padding (no data-bleed)', () => {
+    render(<Sheet open title="Panel" />);
+    expect(body()?.hasAttribute('data-bleed')).toBe(false);
+  });
+
+  it('bleed: the body is marked to span the panel width', () => {
+    render(<Sheet open title="Panel" bleed />);
+    expect(body()?.hasAttribute('data-bleed')).toBe(true);
+  });
+});
+
 /** A non-modal sheet (a docked panel) beside a page button; reports its open state. */
 function Docked({ dismissOnOutside, onPointerDownOutside }: { dismissOnOutside?: boolean; onPointerDownOutside?: () => void }) {
   const [open, setOpen] = useState(true);

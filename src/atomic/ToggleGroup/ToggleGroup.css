@@ -37,34 +37,14 @@
       box-shadow: var(--shadow-md);
     }
 
-    &[data-variant='primary'][data-state='on'] {
-      background-color: var(--primary);
-      color: var(--primary-foreground);
-    }
-
-    &[data-variant='secondary'][data-state='on'] {
-      background-color: var(--secondary);
-      color: var(--secondary-foreground);
-    }
-
-    &[data-variant='accent'][data-state='on'] {
-      background-color: var(--accent);
-      color: var(--accent-foreground);
-    }
-
-    &[data-variant='success'][data-state='on'] {
-      background-color: var(--success);
-      color: var(--success-foreground);
-    }
-
-    &[data-variant='warning'][data-state='on'] {
-      background-color: var(--warning);
-      color: var(--warning-foreground);
-    }
-
+    &[data-variant='primary'][data-state='on'],
+    &[data-variant='secondary'][data-state='on'],
+    &[data-variant='accent'][data-state='on'],
+    &[data-variant='success'][data-state='on'],
+    &[data-variant='warning'][data-state='on'],
     &[data-variant='destructive'][data-state='on'] {
-      background-color: var(--destructive);
-      color: var(--destructive-foreground);
+      background-color: var(--variant-fill);
+      color: var(--variant-fg);
     }
   }
 

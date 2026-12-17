@@ -11,6 +11,7 @@
  */
 
 import * as PopoverPrimitive from '@radix-ui/react-popover';
+import { Suspense } from 'react';
 import type { ComponentProps } from 'react';
 
 import { cn } from '../../utils/helpers';
@@ -27,6 +28,7 @@ const PopoverContent = ({
   collisionPadding = 8,
   onCloseAutoFocus,
   onInteractOutside,
+  children,
   ...props
 }: ComponentProps<typeof PopoverPrimitive.Content> & {
   onCloseAutoFocus?: (event: Event) => void;
@@ -55,7 +57,11 @@ const PopoverContent = ({
         }
         className={cn(className)}
         {...props}
-      />
+      >
+        {/* Content waiting on a chunk (a lazy namespace's translations, a lazy
+            component) waits inside the popover: the page behind it stays */}
+        <Suspense fallback={null}>{children}</Suspense>
+      </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
   );
 };

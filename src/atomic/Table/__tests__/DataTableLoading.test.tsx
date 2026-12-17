@@ -78,18 +78,22 @@ describe('DataTable loading slots', () => {
     );
     const { container, rerender } = render(view(true, []));
 
+    // A table that does not edit opens rows by the row itself: no open cell
+    const openByRow = !editable && navigation === 'open';
+    const utilities = openByRow ? 1 : 2;
     const assertLoading = () => {
       const rows = container.querySelectorAll('tbody tr');
       expect(rows).toHaveLength(3);
       rows.forEach((row, index) => {
         expect(row.classList.contains('dndev-skeleton-row')).toBe(true);
         expect(row.classList.contains('dndev-cursor-pointer')).toBe(false);
+        expect(row.hasAttribute('tabindex')).toBe(false);
         const cells = row.querySelectorAll('td');
-        expect(cells).toHaveLength(columns.length + 2);
-        expect(cells[0].childElementCount).toBe(0);
-        expect(cells[1].querySelector('.dndev-skeleton.dndev-table-skeleton-box')).toBeTruthy();
+        expect(cells).toHaveLength(columns.length + utilities);
+        if (!openByRow) expect(cells[0].childElementCount).toBe(0);
+        expect(cells[utilities - 1].querySelector('.dndev-skeleton.dndev-table-skeleton-box')).toBeTruthy();
         columns.forEach((column, colIndex) => {
-          const cell = cells[colIndex + 2];
+          const cell = cells[colIndex + utilities];
           expect(cell.getAttribute('data-align')).toBe(column.align ?? null);
           expect(cell.hasAttribute('data-editable')).toBe(false);
           const skeleton = cell.querySelector<HTMLElement>('.dndev-skeleton-pulse');
@@ -101,6 +105,7 @@ describe('DataTable loading slots', () => {
           fireEvent.paste(cell, { clipboardData: { getData: () => 'Changed\t42' } });
         });
         fireEvent.click(row);
+        fireEvent.keyDown(row, { key: 'Enter' });
       });
       const header = screen.getByRole('checkbox', { name: 'Select all rows' });
       expect(header.hasAttribute('disabled')).toBe(true);
@@ -145,7 +150,11 @@ describe('DataTable loading slots', () => {
     }
 
     fireEvent.click(screen.getByText('No note: First'));
-    if (editable) expect(onRowClick).not.toHaveBeenCalled();
+    if (openByRow) {
+      expect(onRowOpen).toHaveBeenLastCalledWith(ROWS[0]);
+      expect(onRowClick).not.toHaveBeenCalled();
+      onRowOpen.mockClear();
+    } else if (editable) expect(onRowClick).not.toHaveBeenCalled();
     else expect(onRowClick).toHaveBeenLastCalledWith(ROWS[0]);
     onRowClick.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Inspect Alpha' }));
@@ -153,7 +162,12 @@ describe('DataTable loading slots', () => {
     expect(onRowClick).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
     expect(onSelect).toHaveBeenLastCalledWith([ROWS[0]]);
-    if (navigation === 'open') {
+    if (openByRow) {
+      expect(screen.queryByRole('button', { name: 'Open record' })).toBeNull();
+      fireEvent.keyDown(container.querySelector('tbody tr')!, { key: 'Enter' });
+      expect(onRowOpen).toHaveBeenCalledWith(ROWS[0]);
+      expect(getRowHref).not.toHaveBeenCalled();
+    } else if (navigation === 'open') {
       fireEvent.click(screen.getAllByRole('button', { name: 'Open record' })[0]);
       expect(onRowOpen).toHaveBeenCalledWith(ROWS[0]);
       expect(getRowHref).not.toHaveBeenCalled();
@@ -170,7 +184,7 @@ describe('DataTable loading slots', () => {
     rerender(view(false, []));
     // No rows: the one full-width empty row
     expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
-    expect(container.querySelector('tbody td.dndev-table-empty')?.getAttribute('colspan')).toBe(String(columns.length + 2));
+    expect(container.querySelector('tbody td.dndev-table-empty')?.getAttribute('colspan')).toBe(String(columns.length + utilities));
     expect(container.querySelectorAll('.dndev-skeleton')).toHaveLength(0);
     callbacks.forEach((callback) => expect(callback).not.toHaveBeenCalled());
   });

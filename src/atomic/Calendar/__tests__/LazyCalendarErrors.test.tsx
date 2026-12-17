@@ -43,7 +43,7 @@ describe('LazyCalendar load failure', () => {
     renderHook(() => useIdlePreloadCalendar());
     renderHook(() => useIdlePreloadCalendar());
     expect(idle).toHaveBeenCalledTimes(1);
-    expect(idle).toHaveBeenCalledWith(preloadCalendar);
+    expect(idle).toHaveBeenCalledWith(expect.any(Function));
     vi.unstubAllGlobals();
   });
 });

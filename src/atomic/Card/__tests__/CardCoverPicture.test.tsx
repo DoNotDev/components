@@ -55,13 +55,15 @@ describe('ResponsiveImg with renditions', () => {
 });
 
 describe('Card picture cover', () => {
-  it('uses srcset + sizes on the cover and hover images with coverRenditions', () => {
+  it('uses srcset + sizes on the cover and hover images with renditions', () => {
     const html = renderToStaticMarkup(
       <Card
         title="P"
-        cover={PICTURE}
-        coverHover={{ fullUrl: '/h-full.webp', thumbUrl: '/h-thumb.webp' }}
-        coverRenditions={{ ...RENDITIONS, sizes: '50vw' }}
+        cover={{
+          image: PICTURE,
+          hover: { fullUrl: '/h-full.webp', thumbUrl: '/h-thumb.webp' },
+          renditions: { ...RENDITIONS, sizes: '50vw' },
+        }}
       />
     );
     expect(html).not.toContain('<picture>');
@@ -84,9 +86,9 @@ describe('Card picture cover', () => {
     expect(html).toMatch(/class="dndev-card-cover"[^>]*data-background="transparent"/);
   });
 
-  it('applies coverBackground on the cover element', () => {
+  it('applies the background on the cover element', () => {
     const html = renderToStaticMarkup(
-      <Card title="P" cover="/x.jpg" coverBackground="accent" />
+      <Card title="P" cover={{ image: '/x.jpg', background: 'accent' }} />
     );
     expect(html).toMatch(/class="dndev-card-cover"[^>]*data-background="accent"/);
   });

@@ -75,8 +75,8 @@ export type {
   CardProps,
   CardVariant,
   CardContent,
+  CardCover,
   CardCoverImage,
-  CardCoverMedia,
 } from './Card';
 
 export { default as DualCard } from './DualCard';

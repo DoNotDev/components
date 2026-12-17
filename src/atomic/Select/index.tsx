@@ -75,6 +75,8 @@ export interface SelectProps extends Omit<
   info?: string;
   /** Whether the field is required - shows asterisk indicator */
   required?: boolean;
+  /** Name of the trigger (the focusable control) when the question is said beside it; `label` names it otherwise */
+  'aria-label'?: string;
   /** Invalid state of the trigger (the focusable control), e.g. from `fieldMessageAria` */
   'aria-invalid'?: boolean | 'true' | 'false';
   /** Ids describing the trigger (the focusable control), e.g. a `FieldMessage` slot */
@@ -113,6 +115,7 @@ const Select = ({
   label,
   info,
   required,
+  'aria-label': ariaLabel,
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedBy,
   ...props
@@ -128,6 +131,7 @@ const Select = ({
       className="dndev-input dndev-select-trigger"
       disabled={disabled}
       data-bare={hasLabel || undefined}
+      aria-label={ariaLabel}
       aria-invalid={ariaInvalid}
       aria-describedby={ariaDescribedBy}
     >
@@ -150,6 +154,7 @@ const Select = ({
       asChild
       disabled={disabled}
       className="dndev-input dndev-select-trigger"
+      aria-label={ariaLabel}
       aria-invalid={ariaInvalid}
       aria-describedby={ariaDescribedBy}
     >

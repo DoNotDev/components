@@ -27,3 +27,4 @@ export * from './imageRetry';
 export * from './responsiveImage';
 export * from './renderSafeHtml';
 export * from './tableSort';
+export * from './preloadableLazy';

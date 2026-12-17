@@ -28,6 +28,7 @@ import {
   type TdHTMLAttributes,
   type ThHTMLAttributes,
   type ChangeEvent,
+  type KeyboardEvent,
   type CSSProperties,
   type PointerEvent,
 } from 'react';
@@ -360,12 +361,15 @@ export interface DataTableProps<T = unknown> {
    */
   getRowHref?: (row: T) => string;
   /**
-   * Leading "open" cell as an icon button, for apps that open records in place
-   * (sheet, dialog) instead of navigating. Takes precedence over `getRowHref`.
+   * Opens a row in place (sheet, side panel, dialog) instead of navigating. A table
+   * that does not edit opens the row on a click anywhere on it, or Enter / Space on
+   * the focused row, with no open cell (`onRowClick` is not called). An `editable`
+   * table, where a row click edits, shows a leading "open" icon button instead.
+   * Takes precedence over `getRowHref`.
    * @since 0.2.3
    */
   onRowOpen?: (row: T) => void;
-  /** Accessible label of the open cell (translated by the consumer). Required with `getRowHref` / `onRowOpen`. */
+  /** Accessible label of the open cell (translated by the consumer). Required when the table shows one: `getRowHref`, or `onRowOpen` on an `editable` table. */
   openLabel?: string;
   /**
    * Invalid cells: `cellErrors[rowId][columnKey]` = message (translated by the
@@ -574,6 +578,10 @@ function scrollCurrentEntryIntoView(list: HTMLUListElement | null) {
  *
  * ## Row clicks & native link affordances
  *
+ * `onRowOpen` (a sheet, a side panel) on a table that does not edit: the whole
+ * row opens it (click, or Enter / Space on the focused row), no open cell. On an
+ * `editable` table, where a click edits, it is the leading open icon button.
+ *
  * `onRowClick` is a programmatic click handler. Browsers CANNOT intercept it
  * for Ctrl+Click / Cmd+Click / middle-click / "Open in new tab". If users need
  * to open a row in a new tab, expose a real `<Link>` inside an action cell
@@ -675,7 +683,9 @@ const DataTable = <T = unknown,>({
       'DataTable: `editable` requires `getRowId`, `pendingChanges` and `onPendingChange`.'
     );
   }
-  const showOpen = !!(getRowHref || onRowOpen);
+  // A table that does not edit opens a row by the row itself: no open cell
+  const openByRow = !editable && !!onRowOpen;
+  const showOpen = !openByRow && !!(getRowHref || onRowOpen);
   if (showOpen && !openLabel) {
     throw new Error(
       'DataTable: `getRowHref` / `onRowOpen` require `openLabel`.'
@@ -686,7 +696,7 @@ const DataTable = <T = unknown,>({
   // render and the client, so sorting and number cells hydrate identically
   const { language, translate } = useComponentLocale();
   const showSelection = selectable || editable;
-  const rowClick = editable ? undefined : onRowClick;
+  const rowClick = editable ? undefined : (onRowOpen ?? onRowClick);
   const tableRef = useRef<HTMLDivElement>(null);
   useFillViewport(tableRef, fillViewport);
   // Previous pending states, for Ctrl/Cmd+Z
@@ -1296,6 +1306,19 @@ const DataTable = <T = unknown,>({
                 <TableRow
                   key={index}
                   data-selected={selected || undefined}
+                  {...(openByRow &&
+                    slot.kind === 'data' && {
+                      tabIndex: 0,
+                      onKeyDown: (e: KeyboardEvent<HTMLTableRowElement>) => {
+                        if (
+                          e.target === e.currentTarget &&
+                          (e.key === 'Enter' || e.key === ' ')
+                        ) {
+                          e.preventDefault();
+                          onRowOpen(slot.row);
+                        }
+                      },
+                    })}
                   onClick={(e) => {
                     if (rowClick && slot.kind === 'data') {
                       const target = e.target as HTMLElement;

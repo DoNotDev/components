@@ -16,9 +16,17 @@
   position: relative;
 }
 
+/* A cover and a full overlay are cut to the card's border-radius. `clip`, not `hidden`: a hidden
+   card still scrolls, so focusing a corner's button, whose touch target passes the edge, slid the
+   whole card. The minimums are the ones `hidden` gave. */
+.dndev-card:is([data-has-cover='true'], [data-has-full-overlay='true']) {
+  overflow: clip;
+  min-width: 0;
+  min-height: 0;
+}
+
 .dndev-surface.dndev-card[data-has-cover='true'] {
   padding: 0;
-  overflow: hidden;
   position: relative;
   /* Remove the grid gap — cover and body are stacked vertically via flow and
      must sit flush (cover edges meet body edge with no gutter). */
@@ -155,7 +163,7 @@
   width: 100%;
 }
 
-/* Opt-in fill of the cover region (coverBackground), image or ReactNode cover;
+/* Opt-in fill of the cover region (`background`), image or ReactNode cover;
    transparent paints nothing. */
 .dndev-card-cover[data-background='muted'] {
   background: var(--muted);
@@ -193,7 +201,7 @@
 }
 
 /* Contain: whole image visible at full frame size, no inset (cut-outs;
-   `coverBackground` opts into a fill). */
+   `background` opts into a fill). */
 .dndev-card-cover[data-fit='contain'] > img:not(.dndev-card-cover-hover),
 .dndev-card-cover[data-fit='contain'] > picture > img:not(.dndev-card-cover-hover) {
   object-fit: contain;
@@ -246,10 +254,7 @@
 }
 
 /* Full-card overlay — covers entire card surface, participates in card transform.
-   Enabled via data-has-full-overlay; overflow:hidden clips to card border-radius. */
-.dndev-card[data-has-full-overlay='true'] {
-  overflow: hidden;
-}
+   Enabled via data-has-full-overlay. */
 
 .dndev-card-full-overlay {
   position: absolute;
@@ -258,34 +263,31 @@
   pointer-events: none;
 }
 
-/* Corner overlay — sits above both cover and body slot. */
-.dndev-card-overlay {
+/* Corners (topStart, topEnd): above the cover, the body and the full overlay. Clicks pass
+   through to the card except on controls. An icon alone is placed by patterns.css (icon-only square). */
+.dndev-card-corner {
   position: absolute;
-  z-index: 2;
+  inset-block-start: var(--gap-sm);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
   pointer-events: none;
 }
 
-/* When a full-overlay scrim is present, raise the corner overlay above it. */
-.dndev-card[data-has-full-overlay='true'] > .dndev-card-overlay {
-  z-index: 4;
+.dndev-card-corner[data-corner='top-start'] {
+  inset-inline-start: var(--gap-sm);
+  align-items: flex-start;
 }
 
-.dndev-card[data-overlay-position='top-left'] > .dndev-card-overlay {
-  top: var(--gap-md);
-  inset-inline-start: var(--gap-md);
+.dndev-card-corner[data-corner='top-end'] {
+  inset-inline-end: var(--gap-sm);
+  align-items: flex-end;
 }
 
-.dndev-card[data-overlay-position='top-right'] > .dndev-card-overlay {
-  top: var(--gap-md);
-  inset-inline-end: var(--gap-md);
-}
-
-.dndev-card[data-overlay-position='bottom-left'] > .dndev-card-overlay {
-  bottom: var(--gap-md);
-  inset-inline-start: var(--gap-md);
-}
-
-.dndev-card[data-overlay-position='bottom-right'] > .dndev-card-overlay {
-  bottom: var(--gap-md);
-  inset-inline-end: var(--gap-md);
+/* Disabled controls included: a click on one must not open the card. */
+.dndev-card
+  > .dndev-card-corner
+  :is(a, button, input, select, textarea, label, [role='button']) {
+  pointer-events: auto;
 }

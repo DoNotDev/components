@@ -221,7 +221,7 @@ Give every Slider an accessible name (`aria-label` or `aria-labelledby`): it is 
 | submitText | `string` | - |
 | cancelText | `string` | - |
 | onCancel | `() => void` | - |
-| viewerRole | `string` | `'guest'` |
+| viewerRole | `string` (view as that role, e.g. a preview; the session's caller otherwise, `useCaller()`) | the signed-in caller |
 | fields | `readonly string[]` (render only these, in order: one section of the record) | all |
 | onSaved | `() => void` (after a successful save) | - |
 | stickyActions | `boolean` (`false`: buttons in place, no sticky bar) | `true` |

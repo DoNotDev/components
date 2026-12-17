@@ -98,13 +98,21 @@
 }
 
 /* ========== RIPPLE EFFECT ========== */
-@keyframes dndev-ripple {
-  0% {
+/* Spread and fade are two animations so each keeps its own timing (patterns.css .dndev-ripple) */
+@keyframes dndev-ripple-spread {
+  from {
     transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes dndev-ripple-fade {
+  from {
     opacity: var(--ripple-opacity);
   }
-  100% {
-    transform: scale(1);
+  to {
     opacity: 0;
   }
 }

@@ -58,6 +58,13 @@ export interface SheetProps extends Omit<
    */
   size?: 'default' | 'narrow';
   /**
+   * Body content spans the panel's full width: no inline padding (block padding stays).
+   * For row lists whose rows run edge to edge (a navigation menu); the rows place their
+   * own content. The header keeps its inset.
+   * @default false
+   */
+  bleed?: boolean;
+  /**
    * Accessible name of the close button; pass a translated string
    * (framework key: `t('dndev:sheet.close')`).
    * @default `dndev` `sheet.close`
@@ -98,6 +105,7 @@ const Sheet = ({
   className = '',
   noSwipe = false,
   size = 'default',
+  bleed = false,
   closeLabel: closeLabelProp,
   ...contentProps
 }: SheetProps) => {
@@ -199,7 +207,9 @@ const Sheet = ({
           )}
 
           {/* BODY - Scrollable Area */}
-          <div className="dndev-sheet-body">{children}</div>
+          <div className="dndev-sheet-body" data-bleed={bleed || undefined}>
+            {children}
+          </div>
 
           {/* FOOTER - Pinned (Optional) */}
           {footer && <div className="dndev-sheet-footer">{footer}</div>}

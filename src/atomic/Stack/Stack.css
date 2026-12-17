@@ -104,11 +104,6 @@
     min-width: 0;
   }
 
-  /* Default: hide overflow when nowrap (prevents wrapping) */
-  &[data-direction='row'][data-wrap='nowrap']:not([data-overflow]) > * {
-    overflow: hidden;
-  }
-
   /* Default: show overflow when wrap is enabled (allows wrapping); interactive elements keep their own clipping */
   &[data-direction='row'][data-wrap='wrap']:not([data-overflow])
     > *:not(.dndev-interactive),

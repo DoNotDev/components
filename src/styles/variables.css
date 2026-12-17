@@ -31,16 +31,8 @@
      =========================== */
 
   /**
-   * Gap system — 4 tiers, viewport-safe.
-   *
-   * Each gap uses min(rem, 2vw) so that on extreme narrow viewports
-   * (<400px) all gaps converge to 2% of viewport width instead of
-   * holding fixed rem values that eat into content. On normal+
-   * screens the rem value wins and the 2vw floor is irrelevant.
-   *
-   * Density overrides below follow the same pattern — their clamp()
-   * values are wrapped in min(..., 2vw) so the viewport floor
-   * applies regardless of density tier.
+   * Gap system: --gap-none plus --gap-sm/md/lg and --gap-inline-sm/md/lg, set per density
+   * on the fluid type-and-space scale (DENSITY SYSTEM below).
    */
   --gap-none: 0;
   /* --gap-sm / --gap-md / --gap-lg: see DENSITY SYSTEM below */
@@ -215,6 +207,23 @@
   --chat-panel-border: var(--border-width) solid var(--accent);
   --chat-launcher-shadow: var(--shadow-md);
   --chat-launcher-shadow-hover: var(--shadow-xl);
+
+  /* The bot's own type and sizes (owner 2026-12-13: the bot owns its look, the app gives the
+     colours): small, dense text (shopkb: 14px messages, 12px time and status) so the chat shows
+     content, not three buttons. Plug and play: the bot looks the same in every app, so these are
+     literal rem values (zoom-safe), never derived from --font-size-base, --gap-*, --touch-target
+     or the density; an app's [data-density] and its own --font-size-* overrides do not move
+     the bot. The panel root re-declares the global tokens the framework components inside read
+     (--font-size-base/-sm/-xs, --line-height, --gap-sm/-md, --touch-target, --icon-md) from
+     these. An app changes the bot's sizes only here, through --chat-*. */
+  --chat-text: 0.875rem; /* 14px: messages, buttons, field */
+  --chat-meta: 0.75rem; /* 12px: time, status, badges */
+  --chat-line-height: 1.35;
+  --chat-gap: 0.5rem; /* 8px: between bubbles' parts, buttons, in the bars */
+  --chat-edge: 0.75rem; /* 12px: the transcript's and the bars' side padding */
+  --chat-control: 2.25rem; /* 36px: reply buttons, send button, header icon buttons */
+  --chat-icon: 1.25rem; /* 20px: icons inside those controls */
+  --chat-radius: 0.75rem; /* 12px: bubbles */
   --border-hairline: 1px;
   --border-width: 2px;
   --border-huge: 3px;
@@ -266,6 +275,9 @@
   /* Solid ring: WCAG 2.4.13 AAA needs a 3:1 change against the unfocused
      state (a 50% mix gave 2.37:1 with the default blue on white) */
   --shadow-focus: 0 0 0 3px var(--ring);
+  /* The same ring inside the control: rows that fill a container clipping them (menu rows,
+     nav links, sidebar and phone menu rows), where an outer ring would lose its sides */
+  --shadow-focus-inset: inset 0 0 0 3px var(--ring);
   --shadow-none: none;
 
   /* ===========================
@@ -297,6 +309,8 @@
   --hover-lift: 0; /* translateY on hover (0 = disabled) */
   --click-scale: 0.97; /* scale on click (1 = disabled) */
   --ripple-opacity: 0.2; /* ripple effect opacity (0 = disabled) */
+  --state-hover: 0.08; /* Button hover layer, its own text colour (0 = disabled) */
+  --state-press: 0.12; /* Button pressed layer, its own text colour (0 = disabled) */
 
   /* ===========================
      OPACITY SYSTEM
@@ -355,23 +369,40 @@
    an app :root override wins whatever the stylesheet order.
    =========================== */
 
-/* Base values (standard density), used until a density applies */
-:where(:root) {
-  --gap-sm: min(0.5rem, 2vw); /* 8px or 2vw, whichever is smaller */
-  --gap-md: min(1rem, 2vw); /* 16px or 2vw */
-  --gap-lg: min(2rem, 2vw); /* 32px or 2vw */
-  --font-size-base: 1rem; /* 16px - body text, DEFAULT */
-  --font-size-lg: 1.25rem; /* 20px - base × 1.25¹ - emphasized text */
-  --font-size-xl: 1.563rem; /* 25px - base × 1.25² - headings */
-  --font-size-2xl: 1.953rem; /* 31px - base × 1.25³ - large headings */
-  --font-size-3xl: 2.441rem; /* 39px - base × 1.25⁴ - hero text */
-  /* Line Height - Musical Scale System (matches font scale ratio) */
-  --line-height: 1.25; /* Major Third - Standard density default */
+/* Fluid type and space (Utopia model, utopia.fyi). Each density is two points: body size and
+   type ratio on a 375px phone and at 1440px (the desktop breakpoint). Every text step
+   (--font-size-base × ratio^n) and every gap (a multiple of the body size) slides linearly
+   between the two, and stays fixed outside; spacing keeps growing to 1920px (Large screens
+   below). Values are in rem from the density's own body
+   size, not from --font-size-base: an app that sets its own body text does not move the gaps.
+   Gaps: --gap-sm/md/lg (vertical rhythm, component spacing); --gap-inline-sm/md/lg (page side
+   margins: PageContainer, header, footer, the Section gutter). __tests__/densityGaps.css.test.ts
+   recomputes every value from the two points below. */
+
+/* Standard (Docs/SaaS/shop) - DEFAULT: also on <html> until a density applies.
+   Body 15px × 1.2 at 375px → 16px × 1.25 at 1440px.
+   Gaps × body: sm 0.5, md 1, lg 2; inline sm 0.5, md 0.75 → 1, lg 2. */
+:where(:root),
+:where(:root:has(.dndev-layout[data-density='standard'])),
+[data-density='standard']:where(:not(.dndev-layout)) {
+  --font-size-base: clamp(0.9375rem, 0.9155rem + 0.0939vw, 1rem); /* 15-16px */
+  --font-size-lg: clamp(1.125rem, 1.081rem + 0.1878vw, 1.25rem); /* 18-20px */
+  --font-size-xl: clamp(1.35rem, 1.2752rem + 0.3192vw, 1.5625rem); /* 21.6-25px */
+  --font-size-2xl: clamp(1.62rem, 1.5027rem + 0.5005vw, 1.9531rem); /* 25.9-31.2px */
+  --font-size-3xl: clamp(1.944rem, 1.7689rem + 0.7473vw, 2.4414rem); /* 31.1-39.1px, hero */
+  --gap-sm: clamp(0.4688rem, 0.4577rem + 0.0469vw, 0.5rem); /* 7.5-8px */
+  --gap-md: clamp(0.9375rem, 0.9155rem + 0.0939vw, 1rem); /* 15-16px */
+  --gap-lg: clamp(1.875rem, 1.831rem + 0.1878vw, 2rem); /* 30-32px */
+  --gap-inline-sm: clamp(0.4688rem, 0.4577rem + 0.0469vw, 0.5rem); /* 7.5-8px */
+  --gap-inline-md: clamp(0.7031rem, 0.5986rem + 0.446vw, 1rem); /* 11.2-16px */
+  --gap-inline-lg: clamp(1.875rem, 1.831rem + 0.1878vw, 2rem); /* 30-32px */
+  --line-height: 1.25; /* Major Third - All text */
   --touch-target: 48px; /* Control height (buttons, menu rows, tabs, inputs): touch-friendly */
   --icon-md: 24px; /* Standard standalone icon size */
 }
 
-/* Compact (Admin/Data) - Dense, information-dense layouts - Minor Third (1.2×) */
+/* Compact (Admin/Data) - Dense, information-dense layouts - Minor Third (1.2×).
+   Not on the fluid two-point model yet: body 14-15px; gaps = body × 1.2^3 (lg), /2 (md), /4 (sm). */
 :where(:root:has(.dndev-layout[data-density='compact'])),
 [data-density='compact']:where(:not(.dndev-layout)) {
   /* Base sizes: Fluid responsiveness for all text, zoom-safe */
@@ -397,18 +428,18 @@
     1.625rem
   ); /* 24-26px fluid */
   --font-size-3xl: clamp(1.814rem, 1.625rem + 1vw, 2rem); /* 29-32px fluid */
-  --gap-sm: min(
-    clamp(0.375rem, 0.3125rem + 0.25vw, 0.5rem),
-    2vw
-  ); /* 6-8px fluid, 2vw floor */
-  --gap-md: min(
+  --gap-sm: clamp(0.378rem, 0.351rem + 0.108vw, 0.405rem); /* 6-6.5px */
+  --gap-md: clamp(0.756rem, 0.702rem + 0.216vw, 0.81rem); /* 12-13px */
+  --gap-lg: clamp(1.512rem, 1.404rem + 0.432vw, 1.62rem); /* 24-26px */
+  --gap-inline-sm: clamp(0.378rem, 0.351rem + 0.108vw, 0.405rem); /* 6-6.5px */
+  --gap-inline-md: min(
     clamp(0.75rem, 0.625rem + 0.5vw, 0.875rem),
     2vw
-  ); /* 12-14px fluid, 2vw floor */
-  --gap-lg: min(
+  ); /* 12-14px fluid, capped at 2vw */
+  --gap-inline-lg: min(
     clamp(1.5rem, 1.25rem + 1vw, 1.75rem),
     2vw
-  ); /* 24-28px fluid, 2vw floor */
+  ); /* 24-28px fluid, capped at 2vw */
   --line-height: 1.2; /* Minor Third - All text */
   --touch-target: 48px;
   --icon-md: 24px;
@@ -424,82 +455,52 @@
   }
 }
 
-/* Standard (Docs/SaaS) - DEFAULT, balanced for readability */
-:where(:root:has(.dndev-layout[data-density='standard'])),
-[data-density='standard']:where(:not(.dndev-layout)) {
-  /* Base sizes: Fluid responsiveness for all text, zoom-safe */
-  --font-size-base: clamp(
-    1rem,
-    0.9375rem + 0.25vw,
-    1.0625rem
-  ); /* 16-17px fluid */
-  --font-size-lg: clamp(
-    1.25rem,
-    1.125rem + 0.5vw,
-    1.375rem
-  ); /* 20-22px fluid */
-  --font-size-xl: clamp(
-    1.563rem,
-    1.375rem + 0.75vw,
-    1.75rem
-  ); /* 25-28px fluid */
-  /* Display sizes: Musical scale + fluid responsiveness */
-  --font-size-2xl: clamp(1.953rem, 1.75rem + 1vw, 2.25rem); /* 31-36px fluid */
-  --font-size-3xl: clamp(
-    2.441rem,
-    2rem + 1.5vw,
-    3rem
-  ); /* 39-48px fluid - hero text */
-  --gap-sm: min(
-    clamp(0.5rem, 0.4375rem + 0.25vw, 0.625rem),
-    2vw
-  ); /* 8-10px fluid, 2vw floor */
-  --gap-md: min(
-    clamp(1rem, 0.875rem + 0.5vw, 1.25rem),
-    2vw
-  ); /* 16-20px fluid, 2vw floor */
-  --gap-lg: min(
-    clamp(2rem, 1.75rem + 1vw, 2.5rem),
-    2vw
-  ); /* 32-40px fluid, 2vw floor */
-  --line-height: 1.25; /* Major Third - All text */
+/* Expressive (Marketing, landing pages).
+   Body 16px × 1.28 at 375px → 17px × 1.45 at 1440px.
+   Gaps × body: sm 0.75, md 1 → 1.5, lg 2 → 3; inline sm 0.5 → 0.75, md 0.75 → 1.5, lg 2 → 3. */
+:where(:root:has(.dndev-layout[data-density='expressive'])),
+[data-density='expressive']:where(:not(.dndev-layout)) {
+  --font-size-base: clamp(1rem, 0.978rem + 0.0939vw, 1.0625rem); /* 16-17px */
+  --font-size-lg: clamp(1.28rem, 1.1882rem + 0.3915vw, 1.5406rem); /* 20.5-24.6px */
+  --font-size-xl: clamp(1.6384rem, 1.4287rem + 0.8947vw, 2.2339rem); /* 26.2-35.7px */
+  --font-size-2xl: clamp(2.0972rem, 1.695rem + 1.7157vw, 3.2392rem); /* 33.6-51.8px */
+  --font-size-3xl: clamp(2.6844rem, 1.9758rem + 3.0234vw, 4.6968rem); /* 42.9-75.1px, hero */
+  --gap-sm: clamp(0.75rem, 0.7335rem + 0.0704vw, 0.7969rem); /* 12-12.8px */
+  --gap-md: clamp(1rem, 0.7909rem + 0.892vw, 1.5938rem); /* 16-25.5px */
+  --gap-lg: clamp(2rem, 1.5819rem + 1.784vw, 3.1875rem); /* 32-51px */
+  --gap-inline-sm: clamp(0.5rem, 0.3955rem + 0.446vw, 0.7969rem); /* 8-12.8px */
+  --gap-inline-md: clamp(0.75rem, 0.4529rem + 1.2676vw, 1.5938rem); /* 12-25.5px */
+  --gap-inline-lg: clamp(2rem, 1.5819rem + 1.784vw, 3.1875rem); /* 32-51px */
+  --line-height: 1.33; /* Perfect Fourth - All text */
   --touch-target: 48px;
   --icon-md: 24px;
 }
 
-/* Expressive (Marketing) - Perfect Fourth (1.333×) + Fluid typography (2025 best practice) */
-:where(:root:has(.dndev-layout[data-density='expressive'])),
-[data-density='expressive']:where(:not(.dndev-layout)) {
-  /* Base sizes: Fluid responsiveness for all text, zoom-safe */
-  --font-size-base: clamp(1rem, 0.875rem + 0.5vw, 1.125rem); /* 16-18px fluid */
-  --font-size-lg: clamp(1.25rem, 1rem + 0.75vw, 1.5rem); /* 20-24px fluid */
-  --font-size-xl: clamp(1.5rem, 1rem + 1vw, 2rem); /* 24-32px fluid */
-  /* Display sizes: Musical scale + fluid responsiveness for drama */
-  --font-size-2xl: clamp(
-    2.666rem,
-    2rem + 1.5vw,
-    3.5rem
-  ); /* base × 1.333³ fluid */
-  --font-size-3xl: clamp(
-    3.555rem,
-    2.5rem + 2.5vw,
-    5rem
-  ); /* base × 1.333⁴ fluid */
-  --gap-sm: min(
-    clamp(0.5rem, 0.375rem + 0.25vw, 0.75rem),
-    2vw
-  ); /* 8-12px fluid, 2vw floor */
-  --gap-md: min(
-    clamp(1rem, 0.75rem + 0.5vw, 1.5rem),
-    2vw
-  ); /* 16-24px fluid, 2vw floor */
-  --gap-lg: min(
-    clamp(2rem, 1.5rem + 1vw, 3rem),
-    2vw
-  ); /* 32-48px fluid, 2vw floor */
-  --line-height: 1.33; /* Perfect Fourth - All text */
-  --touch-target: 48px;
-  --icon-md: 24px;
+/* Large screens (1440px to 1920px): text stops at its 1440px size, spacing keeps growing
+   (a full-width page widens, its air grows with it); fixed again from 1920px.
+   Standard: gaps × body (16px) sm 0.5 → 0.75, md 1 → 1.5, lg 2 → 3, inline the same.
+   Expressive: gaps × body (17px) sm 0.75 → 1, md 1.5 → 2, lg 3 → 4, inline the same.
+   Compact keeps its sizes. Not on :where(:root): it would cover the compact tier on <html>. */
+@media (width >= 1440px) {
+  :where(:root:has(.dndev-layout[data-density='standard'])),
+  [data-density='standard']:where(:not(.dndev-layout)) {
+    --gap-sm: clamp(0.5rem, -0.25rem + 0.8333vw, 0.75rem); /* 8-12px */
+    --gap-md: clamp(1rem, -0.5rem + 1.6667vw, 1.5rem); /* 16-24px */
+    --gap-lg: clamp(2rem, -1rem + 3.3333vw, 3rem); /* 32-48px */
+    --gap-inline-sm: clamp(0.5rem, -0.25rem + 0.8333vw, 0.75rem); /* 8-12px */
+    --gap-inline-md: clamp(1rem, -0.5rem + 1.6667vw, 1.5rem); /* 16-24px */
+    --gap-inline-lg: clamp(2rem, -1rem + 3.3333vw, 3rem); /* 32-48px */
+  }
+
+  :where(:root:has(.dndev-layout[data-density='expressive'])),
+  [data-density='expressive']:where(:not(.dndev-layout)) {
+    --gap-sm: clamp(0.7969rem, 0rem + 0.8854vw, 1.0625rem); /* 12.8-17px */
+    --gap-md: clamp(1.5938rem, 0rem + 1.7708vw, 2.125rem); /* 25.5-34px */
+    --gap-lg: clamp(3.1875rem, 0rem + 3.5417vw, 4.25rem); /* 51-68px */
+    --gap-inline-sm: clamp(0.7969rem, 0rem + 0.8854vw, 1.0625rem); /* 12.8-17px */
+    --gap-inline-md: clamp(1.5938rem, 0rem + 1.7708vw, 2.125rem); /* 25.5-34px */
+    --gap-inline-lg: clamp(3.1875rem, 0rem + 3.5417vw, 4.25rem); /* 51-68px */
+  }
 }
 
 /* Form field text: follows density, never below 16px (iOS focus zoom).
@@ -509,15 +510,15 @@
   --font-size-input: max(16px, var(--font-size-base));
 }
 
-/* Section content gutter: --gap-md, --gap-lg from 1024px. Section pads its content with
+/* Section content gutter: --gap-inline-md, --gap-inline-lg from 1024px. Section pads its content with
    it, Floating aligns its controls on it; an app element that must line up with the page
    content (a custom header's logo) reads it too. Declared on nested [data-density] too,
    so it resolves their own gaps. */
 :where(:root),
 [data-density]:where(:not(.dndev-layout)) {
-  --section-gutter: var(--gap-md);
+  --section-gutter: var(--gap-inline-md);
 
   @media (width >= 1024px) {
-    --section-gutter: var(--gap-lg);
+    --section-gutter: var(--gap-inline-lg);
   }
 }

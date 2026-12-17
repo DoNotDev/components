@@ -21,7 +21,7 @@ describe('Card layout', () => {
   });
 
   it('keeps the aspect ratio of a cover-only card', () => {
-    const html = renderToStaticMarkup(<Card cover="/a.jpg" coverAspect="1 / 1" />);
+    const html = renderToStaticMarkup(<Card cover={{ image: '/a.jpg', aspect: '1 / 1' }} />);
     expect(html).toMatch(/aspect-ratio:\s*1 \/ 1/);
   });
 
@@ -40,9 +40,27 @@ describe('Card layout', () => {
     expect(css).toMatch(/\.dndev-card > \.dndev-card-link \{\s*position: absolute;\s*inset: 0;\s*\}/);
   });
 
-  it('fills the cover region of a ReactNode cover with coverBackground', () => {
+  it('puts each corner content in its own corner, with or without a cover', () => {
+    for (const cover of [undefined, '/a.jpg']) {
+      const html = renderToStaticMarkup(
+        <Card title="P" cover={cover} topStart={<i>heart</i>} topEnd={<><b>new</b><b>vegan</b></>} />
+      );
+      expect(html).toContain('<div class="dndev-card-corner" data-corner="top-start"><i>heart</i></div>');
+      expect(html).toContain('<div class="dndev-card-corner" data-corner="top-end"><b>new</b><b>vegan</b></div>');
+    }
+  });
+
+  it('has no cover region without an image, and keeps it for an empty node', () => {
+    const none = renderToStaticMarkup(<Card title="P" cover={{ image: null, aspect: '1 / 1' }} />);
+    expect(none).not.toContain('dndev-card-cover');
+    expect(none).not.toContain('data-has-cover');
+    const empty = renderToStaticMarkup(<Card title="P" cover={{ image: <></>, aspect: '1 / 1' }} />);
+    expect(empty).toMatch(/class="dndev-card-cover"[^>]*aspect-ratio:1 \/ 1/);
+  });
+
+  it('fills the cover region of a ReactNode cover with its background', () => {
     const html = renderToStaticMarkup(
-      <Card title="No picture" cover={<span />} coverBackground="muted" />
+      <Card title="No picture" cover={{ image: <span />, background: 'muted' }} />
     );
     expect(html).toContain('data-background="muted"');
   });

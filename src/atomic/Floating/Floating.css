@@ -2,7 +2,7 @@
 
 /* One small control at a corner of the page content area, on the header layer; as wide as
    its content. --floating-control-gutter is the Section content gutter (--section-gutter:
-   --gap-md, --gap-lg from 1024px). */
+   --gap-inline-md, --gap-inline-lg from 1024px). */
 .dndev-floating-control {
   --floating-control-gutter: var(--section-gutter);
   z-index: var(--z-header);
@@ -21,11 +21,11 @@
   margin-block: var(--gap-md);
 }
 
-/* PageContainer already pads its content --gap-md inline: add only the rest of the gutter
+/* PageContainer already pads its content --gap-inline-md inline: add only the rest of the gutter
    (0 below 1024px), so the control lines up with the Sections' content edge. */
 .dndev-container > .dndev-floating-control[data-placement^='top'] {
   --floating-control-inline-offset: calc(
-    var(--floating-control-gutter) - var(--gap-md)
+    var(--floating-control-gutter) - var(--gap-inline-md)
   );
 }
 

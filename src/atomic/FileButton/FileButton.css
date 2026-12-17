@@ -2,4 +2,10 @@
 
 .dndev-file-button-label {
   cursor: pointer;
+
+  /* a label has no :disabled: as a disabled Button (patterns.css) */
+  &[aria-disabled='true'] {
+    opacity: var(--opacity-muted);
+    pointer-events: none;
+  }
 }

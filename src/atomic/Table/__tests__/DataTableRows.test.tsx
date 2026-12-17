@@ -88,12 +88,41 @@ describe('DataTable open cell', () => {
     ]);
   });
 
-  it('renders a button when the app opens rows in place', () => {
+  it('opens a row of a table that does not edit by the row itself, no open cell', () => {
+    const onRowOpen = vi.fn();
+    const onRowClick = vi.fn();
+    render(
+      <DataTable
+        data={ROWS.slice(0, 2)}
+        columns={COLUMNS}
+        onRowOpen={onRowOpen}
+        onRowClick={onRowClick}
+        searchable={false}
+        pagination={false}
+      />
+    );
+    expect(screen.queryByRole('button', { name: 'Open' })).toBeNull();
+    fireEvent.click(screen.getByText('Row 0'));
+    expect(onRowOpen).toHaveBeenLastCalledWith(ROWS[0]);
+    const row = screen.getByText('Row 1').closest('tr')!;
+    expect(row.getAttribute('tabindex')).toBe('0');
+    fireEvent.keyDown(row, { key: 'Enter' });
+    expect(onRowOpen).toHaveBeenLastCalledWith(ROWS[1]);
+    fireEvent.keyDown(row, { key: ' ' });
+    expect(onRowOpen).toHaveBeenCalledTimes(3);
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it('renders a button when an editable table opens rows in place', () => {
     const onRowOpen = vi.fn();
     render(
       <DataTable
         data={ROWS.slice(0, 1)}
         columns={COLUMNS}
+        editable
+        getRowId={(r) => r.id}
+        pendingChanges={{}}
+        onPendingChange={() => {}}
         onRowOpen={onRowOpen}
         getRowHref={(r) => `/items/${r.id}`}
         openLabel="Open"

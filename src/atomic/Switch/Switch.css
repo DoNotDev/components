@@ -2,6 +2,14 @@
 
 .dndev-switch {
   all: unset;
+  /* Track colours, as .dndev-control's (the switch does not carry that class): without them
+     the track had no background or border and only the thumb showed */
+  --control-bg: color-mix(in oklab, var(--foreground) 20%, var(--background));
+  --control-border: color-mix(
+    in oklab,
+    var(--foreground) 70%,
+    var(--background)
+  );
   width: 2.75rem;
   height: 1.5rem;
   background-color: var(--control-bg);
@@ -16,40 +24,14 @@
   }
 
   /* Variants - use .dndev-control system */
-  &[data-variant='primary'] {
-    --control-border: var(--primary);
-  }
-
-  &[data-variant='secondary'] {
-    --control-border: var(--secondary);
-  }
-
-  &[data-variant='muted'] {
-    --control-border: var(--muted-foreground);
-  }
-
-  &[data-variant='accent'] {
-    --control-border: var(--accent);
-  }
-
-  &[data-variant='success'] {
-    --control-border: var(--success);
-  }
-
-  &[data-variant='warning'] {
-    --control-border: var(--warning);
-  }
-
+  &[data-variant='primary'],
+  &[data-variant='secondary'],
+  &[data-variant='muted'],
+  &[data-variant='accent'],
+  &[data-variant='success'],
+  &[data-variant='warning'],
   &[data-variant='destructive'] {
-    --control-border: var(--destructive);
-  }
-
-  &[data-variant='default'] {
-    --control-border: color-mix(
-      in oklab,
-      var(--foreground) 70%,
-      var(--background)
-    );
+    --control-border: var(--variant-ink);
   }
 
   &:focus-visible {
@@ -73,6 +55,12 @@
   transition: transform var(--dur-normal) var(--ease-in-out);
   transform: translateX(0.125rem);
   will-change: transform;
+}
+
+/* While on, the thumb takes the surface colour (Checkbox's tick): the foreground thumb nearly
+   matched the filled track (70% foreground) */
+.dndev-switch[data-state='checked'] .dndev-switch-thumb {
+  background-color: var(--card-base);
 }
 
 /* Primary while on: thumb in the primary foreground (as Checkbox), readable on the track */

@@ -33,32 +33,14 @@
   background-color: var(--primary);
 }
 
-.dndev-slider[data-variant='primary'] .dndev-slider-range {
-  background-color: var(--primary);
-}
-
-.dndev-slider[data-variant='secondary'] .dndev-slider-range {
-  background-color: var(--secondary);
-}
-
-.dndev-slider[data-variant='muted'] .dndev-slider-range {
-  background-color: var(--muted-foreground);
-}
-
-.dndev-slider[data-variant='accent'] .dndev-slider-range {
-  background-color: var(--accent);
-}
-
-.dndev-slider[data-variant='success'] .dndev-slider-range {
-  background-color: var(--success);
-}
-
-.dndev-slider[data-variant='warning'] .dndev-slider-range {
-  background-color: var(--warning);
-}
-
+.dndev-slider[data-variant='primary'] .dndev-slider-range,
+.dndev-slider[data-variant='secondary'] .dndev-slider-range,
+.dndev-slider[data-variant='muted'] .dndev-slider-range,
+.dndev-slider[data-variant='accent'] .dndev-slider-range,
+.dndev-slider[data-variant='success'] .dndev-slider-range,
+.dndev-slider[data-variant='warning'] .dndev-slider-range,
 .dndev-slider[data-variant='destructive'] .dndev-slider-range {
-  background-color: var(--destructive);
+  background-color: var(--variant-ink);
 }
 
 .dndev-slider-thumb {
@@ -87,33 +69,18 @@
   transform: scale(1.05);
 }
 
-.dndev-slider[data-variant='default'] .dndev-slider-thumb,
-.dndev-slider[data-variant='primary'] .dndev-slider-thumb {
+.dndev-slider[data-variant='default'] .dndev-slider-thumb {
   border-color: var(--primary);
 }
 
-.dndev-slider[data-variant='secondary'] .dndev-slider-thumb {
-  border-color: var(--secondary);
-}
-
-.dndev-slider[data-variant='muted'] .dndev-slider-thumb {
-  border-color: var(--muted-foreground);
-}
-
-.dndev-slider[data-variant='accent'] .dndev-slider-thumb {
-  border-color: var(--accent);
-}
-
-.dndev-slider[data-variant='success'] .dndev-slider-thumb {
-  border-color: var(--success);
-}
-
-.dndev-slider[data-variant='warning'] .dndev-slider-thumb {
-  border-color: var(--warning);
-}
-
+.dndev-slider[data-variant='primary'] .dndev-slider-thumb,
+.dndev-slider[data-variant='secondary'] .dndev-slider-thumb,
+.dndev-slider[data-variant='muted'] .dndev-slider-thumb,
+.dndev-slider[data-variant='accent'] .dndev-slider-thumb,
+.dndev-slider[data-variant='success'] .dndev-slider-thumb,
+.dndev-slider[data-variant='warning'] .dndev-slider-thumb,
 .dndev-slider[data-variant='destructive'] .dndev-slider-thumb {
-  border-color: var(--destructive);
+  border-color: var(--variant-ink);
 }
 
 .dndev-slider-thumb:focus-visible {

@@ -37,80 +37,30 @@
     }
   }
 
-  /* Primary variant */
-  &[data-variant='primary'] {
-    background-color: var(--primary);
-    opacity: var(--opacity-strong);
-
-    /* Context-aware: inside primary surface, use primary-foreground (contrasting) */
-    .dndev-surface[data-variant='primary'] & {
-      background-color: var(--primary-foreground);
-      opacity: 1;
-    }
-
-    /* Context-aware: inside default surface, use accent (contrasting) */
-    .dndev-surface:not([data-variant]) & {
-      background-color: var(--accent);
-    }
-  }
-
-  /* Secondary variant */
-  &[data-variant='secondary'] {
-    background-color: var(--secondary);
-    opacity: var(--opacity-strong);
-
-    /* Context-aware: inside secondary surface, use secondary-foreground (contrasting) */
-    .dndev-surface[data-variant='secondary'] & {
-      background-color: var(--secondary-foreground);
-      opacity: 1;
-    }
-  }
-
-  /* Accent variant */
-  &[data-variant='accent'] {
-    background-color: var(--accent);
-    opacity: var(--opacity-strong);
-
-    /* Context-aware: inside accent surface, use accent-foreground (contrasting) */
-    .dndev-surface[data-variant='accent'] & {
-      background-color: var(--accent-foreground);
-      opacity: 1;
-    }
-  }
-
-  /* Success variant */
-  &[data-variant='success'] {
-    background-color: var(--success);
-    opacity: var(--opacity-strong);
-
-    /* Context-aware: inside success surface, use success-foreground (contrasting) */
-    .dndev-surface[data-variant='success'] & {
-      background-color: var(--success-foreground);
-      opacity: 1;
-    }
-  }
-
-  /* Warning variant */
-  &[data-variant='warning'] {
-    background-color: var(--warning);
-    opacity: var(--opacity-strong);
-
-    /* Context-aware: inside warning surface, use warning-foreground (contrasting) */
-    .dndev-surface[data-variant='warning'] & {
-      background-color: var(--warning-foreground);
-      opacity: 1;
-    }
-  }
-
-  /* Destructive variant */
+  /* Colour variants: the colour, stronger; inside a surface of the same colour, the text
+     colour on it (contrasting) */
+  &[data-variant='primary'],
+  &[data-variant='secondary'],
+  &[data-variant='accent'],
+  &[data-variant='success'],
+  &[data-variant='warning'],
   &[data-variant='destructive'] {
-    background-color: var(--destructive);
+    background-color: var(--variant-fill);
     opacity: var(--opacity-strong);
+  }
 
-    /* Context-aware: inside destructive surface, use destructive-foreground (contrasting) */
-    .dndev-surface[data-variant='destructive'] & {
-      background-color: var(--destructive-foreground);
-      opacity: 1;
-    }
+  .dndev-surface[data-variant='primary'] &[data-variant='primary'],
+  .dndev-surface[data-variant='secondary'] &[data-variant='secondary'],
+  .dndev-surface[data-variant='accent'] &[data-variant='accent'],
+  .dndev-surface[data-variant='success'] &[data-variant='success'],
+  .dndev-surface[data-variant='warning'] &[data-variant='warning'],
+  .dndev-surface[data-variant='destructive'] &[data-variant='destructive'] {
+    background-color: var(--variant-fg);
+    opacity: 1;
+  }
+
+  /* Context-aware: a primary separator inside a default surface uses accent (contrasting) */
+  .dndev-surface:not([data-variant]) &[data-variant='primary'] {
+    background-color: var(--accent);
   }
 }

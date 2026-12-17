@@ -66,7 +66,8 @@ const FileButton = ({
           'dndev-file-button-label'
         )}
         role="button"
-        aria-label={typeof label === 'string' ? label : 'file-button'}
+        aria-label={typeof label === 'string' ? label : undefined}
+        aria-disabled={inputProps.disabled || undefined}
       >
         {label}
       </Comp>

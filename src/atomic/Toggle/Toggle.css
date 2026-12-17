@@ -14,40 +14,20 @@
   background: var(--primary);
   color: var(--primary-foreground);
 
-  &[data-variant='default'],
-  &[data-variant='primary'] {
+  &[data-variant='default'] {
     background: var(--primary);
     color: var(--primary-foreground);
   }
 
-  &[data-variant='secondary'] {
-    background: var(--secondary);
-    color: var(--secondary-foreground);
-  }
-
-  &[data-variant='muted'] {
-    background: var(--muted);
-    color: var(--muted-foreground);
-  }
-
-  &[data-variant='accent'] {
-    background: var(--accent);
-    color: var(--accent-foreground);
-  }
-
-  &[data-variant='success'] {
-    background: var(--success);
-    color: var(--success-foreground);
-  }
-
-  &[data-variant='warning'] {
-    background: var(--warning);
-    color: var(--warning-foreground);
-  }
-
+  &[data-variant='primary'],
+  &[data-variant='secondary'],
+  &[data-variant='muted'],
+  &[data-variant='accent'],
+  &[data-variant='success'],
+  &[data-variant='warning'],
   &[data-variant='destructive'] {
-    background: var(--destructive);
-    color: var(--destructive-foreground);
+    background: var(--variant-fill);
+    color: var(--variant-fg);
   }
 }
 

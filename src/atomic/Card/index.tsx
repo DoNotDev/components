@@ -19,29 +19,20 @@ import type {
   Ref,
 } from 'react';
 
-import type { IconType, MediaBackground } from '../../types';
+import type { IconType } from '../../types';
 import { SURFACE_VARIANT } from '../../utils/constants';
 import { cn, getVariantDataAttrs } from '../../utils/helpers';
 import { useLinkRenderer } from '../../utils/linkComponent';
-import type { ImageRenditions } from '../../utils/responsiveImage';
 import { surfaceVariants } from '../../utils/variants';
 import Icon from '../Icons/Icon';
 import List from '../List';
 import Slot from '../Slot';
 import Stack from '../Stack';
 import Text from '../Text';
-import { renderCardCover } from './cover';
-import type { CardCoverImage, CardCoverMedia } from './cover';
+import { renderCardCover, toCardCover } from './cover';
+import type { CardCover, CardCoverImage } from './cover';
 
-export { renderCardCover } from './cover';
-export type { CardCoverImage, CardCoverMedia } from './cover';
-
-/** Corner anchor for the overlay element layered on the card cover. */
-export type CardOverlayPosition =
-  | 'top-left'
-  | 'top-right'
-  | 'bottom-left'
-  | 'bottom-right';
+export type { CardCover, CardCoverImage } from './cover';
 
 /**
  * Unified content type for all card components.
@@ -224,84 +215,23 @@ export interface CardProps
    */
   elevated?: boolean;
   /**
-   * Optional full-bleed cover.
-   * - `string` → rendered as a safe `<img>` (lazy, async-decoded, no-referrer,
-   *   empty `alt` = decorative). Cover fills the region via `object-fit: cover`.
-   * - `{ fullUrl, thumbUrl }` (a CRUD `Picture`) → same `<img>`; phones
-   *   (below 768px) download the thumbnail, larger screens the full image.
-   * - `ReactNode` → passthrough (consumer supplies `<img alt="...">`, `<video>`,
-   *   `<picture>`, etc.). Child media auto-fills via CSS.
+   * Full-bleed cover: an image (URL or CRUD `Picture`) or a node alone, or a
+   * {@link CardCover} with its settings (`{ image, alt, aspect, fit, … }`).
    *
-   * Sits flush to the card's rounded corners (no padding gutter). When the
-   * card has no body content (title/subtitle/icon/content/footer/children),
-   * the body slot collapses completely and the cover fills the card using
-   * `coverAspect`. When the card does have body content, the cover occupies
-   * a top header region sized by `coverAspect`.
+   * Flush to the card's rounded corners (no padding gutter): a top region when the card
+   * has a body (title/subtitle/icon/content/footer/children), the whole card when it has
+   * none.
    */
-  cover?: CardCoverImage | ReactNode;
+  cover?: CardCover | CardCoverImage | ReactNode;
   /**
-   * Aspect-ratio for the cover region. Any valid CSS aspect-ratio value.
-   * When body content is present, applied to the cover header region.
-   * When body content is absent (cover-only card), applied to the card itself.
-   * @default '4 / 5'
+   * Content of the card's top corners, over the cover and the body (a favourite button,
+   * badges, actions). The card insets it, stacks it from the top and aligns it to its
+   * corner (several elements: a fragment). Controls in it take their own clicks; anything
+   * else lets the click through to the card.
    */
-  coverAspect?: CSSProperties['aspectRatio'];
-  /**
-   * How a string `cover` fits its region: `'cover'` crops to fill (default),
-   * `'contain'` shows the whole image (cut-out packshots).
-   * @default 'cover'
-   */
-  coverFit?: CardCoverMedia['fit'];
-  /**
-   * Opt-in background of the cover region (the `coverAspect` frame), whatever the
-   * cover: visible where an image does not fill the frame (`coverFit="contain"`,
-   * transparent PNG/WebP cut-outs) and behind a ReactNode cover (e.g. an empty
-   * placeholder keeping the image slot of a record without a picture).
-   * `'transparent'` paints nothing; `'muted'`, `'primary'`, `'secondary'` and
-   * `'accent'` fill with the theme token of the same name. The reserved space
-   * (`coverAspect`) is unaffected.
-   * @default 'transparent'
-   */
-  coverBackground?: MediaBackground;
-  /** Alt text for a string `cover`. Omit for a decorative cover. */
-  coverAlt?: string;
-  /**
-   * Second image crossfaded in on hover / keyboard focus (image covers only),
-   * e.g. a lifestyle shot behind a packshot.
-   */
-  coverHover?: CardCoverImage;
-  /**
-   * Pick the rendition of a {@link CardCoverImage} pair cover by displayed size
-   * x pixel ratio (`srcset` + `sizes`) instead of by viewport. Takes the frame
-   * widths of the image field's upload config and the `sizes` string (see
-   * {@link ImageRenditions}; declared, not measured). Applies to the cover and
-   * `coverHover`. Absent: unchanged (thumbnail on phones, full above).
-   */
-  coverRenditions?: ImageRenditions;
-  /**
-   * Load a string `cover` eagerly with high fetch priority. Set on above-the-fold
-   * cards only (hero tiles, first row); others stay lazy.
-   * @default false
-   */
-  coverEager?: boolean;
-  /**
-   * Ref to the `<img>` of an image `cover` (string or {@link CardCoverImage} pair; not the
-   * `coverHover` view, not a ReactNode cover), e.g. the source of a fly-to-cart
-   * ({@link flyTo}) fired from a control in the card's footer.
-   */
-  coverRef?: Ref<HTMLImageElement>;
-  /**
-   * Optional content absolutely positioned on top of the cover.
-   * Anchored by `overlayPosition` with theme-token inset. Overlay sits above
-   * both the cover and the body slot (z-index 2, or z-index 4 when fullOverlay
-   * is also set so it appears above the scrim).
-   */
-  overlay?: ReactNode;
-  /**
-   * Corner anchor for `overlay`.
-   * @default 'top-left'
-   */
-  overlayPosition?: CardOverlayPosition;
+  topStart?: ReactNode;
+  /** See {@link CardProps.topStart}. */
+  topEnd?: ReactNode;
   /**
    * Optional full-card scrim rendered as `position:absolute; inset:0` at the
    * card root level. Participates in the card's CSS transform (hover lift,
@@ -309,8 +239,8 @@ export interface CardProps
    *
    * Use for status overlays (sold, reserved, signed) that must cover the
    * entire card surface. Clipped to the card's border-radius via
-   * `overflow:hidden`. `pointer-events:none` — card click-through is
-   * preserved. z-index 3 (above body, below `overlay` at z-index 4).
+   * `overflow: clip`. `pointer-events:none` — card click-through is
+   * preserved. Below the corners (`topStart`, `topEnd`).
    */
   fullOverlay?: ReactNode;
   /**
@@ -350,34 +280,14 @@ export interface CardProps
  *
  * @example
  * ```tsx
- * // Editorial tile: full-bleed cover + bottom-left overlay, no body.
- * // Body slot collapses — card is pure photo with layered text.
+ * // Product card: cover on top, a favourite button and badges in its corners.
  * <Card
- *   cover="/villa.jpg"
- *   coverAspect="4 / 5"
- *   overlay={
- *     <Stack gap="none">
- *       <Text variant="accent">Settle In</Text>
- *       <Text level="h2">Villa Arrival</Text>
- *     </Stack>
- *   }
- *   overlayPosition="bottom-left"
- *   clickable
- *   onClick={() => navigate('/services?occasion=villa-arrival')}
- * />
- * ```
- *
- * @example
- * ```tsx
- * // Product card: cover as header, body below with solid surface.
- * <Card
- *   cover="/product.jpg"
- *   coverAspect="16 / 9"
- *   title="Sunset Cruise"
- *   subtitle="From €450 / person"
- *   bodyBackground="solid"
- *   clickable
- *   onClick={() => navigate('/services/sunset-cruise')}
+ *   href="/products/serum"
+ *   cover={{ image: product.images[0], alt: product.name, aspect: '1 / 1', fit: 'contain' }}
+ *   topStart={<FavouriteButton />}
+ *   topEnd={<><Badge>New</Badge><Badge>Vegan</Badge></>}
+ *   title="Serum"
+ *   footer="€24"
  * />
  * ```
  *
@@ -402,16 +312,8 @@ const Card = ({
   clickable,
   elevated,
   cover,
-  coverAspect,
-  coverFit,
-  coverBackground = 'transparent',
-  coverAlt,
-  coverHover,
-  coverEager,
-  coverRef,
-  coverRenditions,
-  overlay,
-  overlayPosition = 'top-left',
+  topStart,
+  topEnd,
   fullOverlay,
   bodyBackground = 'transparent',
   style,
@@ -455,15 +357,9 @@ const Card = ({
   const contentNode = renderCardContent(content);
   const hasContent = Boolean(contentNode || children);
   const hasBody = Boolean(header || hasContent || footer);
-  const coverNode = renderCardCover(cover, coverAspect, hasBody, {
-    fit: coverFit,
-    background: coverBackground,
-    alt: coverAlt,
-    hover: coverHover,
-    eager: coverEager,
-    imageRef: coverRef,
-    renditions: coverRenditions,
-  });
+  const resolvedCover = toCardCover(cover);
+  const hasCover = Boolean(resolvedCover.image);
+  const coverNode = renderCardCover(resolvedCover, hasBody);
 
   const cardAttrs = {
     ...variantAttrs,
@@ -473,19 +369,18 @@ const Card = ({
     }),
     ...(isClickable && { 'data-clickable': 'true' }),
     ...(hasLink && { 'data-has-link': 'true' }),
-    ...(cover !== undefined && { 'data-has-cover': 'true' }),
-    ...(cover !== undefined && !hasBody && { 'data-cover-only': 'true' }),
-    ...(overlay !== undefined && { 'data-overlay-position': overlayPosition }),
+    ...(hasCover && { 'data-has-cover': 'true' }),
+    ...(hasCover && !hasBody && { 'data-cover-only': 'true' }),
     ...(fullOverlay !== undefined && { 'data-has-full-overlay': 'true' }),
   };
 
   // When cover-only, the card itself owns the aspectRatio so the cover fills it.
   // No height otherwise: a stretched grid / flex item fills its row (equal-height
   // cards), a parent aligned to the start keeps the card at its content height.
-  const isCoverOnly = Boolean(cover) && !hasBody;
   const rootStyle: CSSProperties = {
     width: '100%',
-    ...(isCoverOnly && { aspectRatio: coverAspect ?? '4 / 5' }),
+    ...(hasCover &&
+      !hasBody && { aspectRatio: resolvedCover.aspect ?? '4 / 5' }),
     ...style,
   };
 
@@ -530,7 +425,16 @@ const Card = ({
       {fullOverlay && (
         <div className="dndev-card-full-overlay">{fullOverlay}</div>
       )}
-      {overlay && <div className="dndev-card-overlay">{overlay}</div>}
+      {topStart && (
+        <div className="dndev-card-corner" data-corner="top-start">
+          {topStart}
+        </div>
+      )}
+      {topEnd && (
+        <div className="dndev-card-corner" data-corner="top-end">
+          {topEnd}
+        </div>
+      )}
       {hasBody && (
         <div className="dndev-card-body" data-body-background={bodyBackground}>
           {header}

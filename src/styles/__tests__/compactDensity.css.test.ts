@@ -27,7 +27,7 @@ describe('compact density', () => {
 
   it('declares the touch sizes per density tier, never on :root', () => {
     expect(ruleBody(':root {')).not.toMatch(/--touch-target:|--icon-md:/);
-    for (const tier of [':where(:root) {', "[data-density='compact']:where", "[data-density='standard']:where", "[data-density='expressive']:where"]) {
+    for (const tier of ["[data-density='compact']:where", "[data-density='standard']:where", "[data-density='expressive']:where"]) {
       const body = ruleBody(tier);
       expect(body).toContain('--touch-target: 48px;');
       expect(body).toContain('--icon-md: 24px;');

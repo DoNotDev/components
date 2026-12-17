@@ -51,32 +51,14 @@
     color: inherit;
   }
 
-  &[data-variant='muted'] {
-    color: var(--muted-foreground);
-  }
-
-  &[data-variant='primary'] {
-    color: var(--primary);
-  }
-
-  &[data-variant='secondary'] {
-    color: var(--secondary);
-  }
-
-  &[data-variant='accent'] {
-    color: var(--accent);
-  }
-
-  &[data-variant='success'] {
-    color: var(--success);
-  }
-
-  &[data-variant='warning'] {
-    color: var(--warning);
-  }
-
+  &[data-variant='primary'],
+  &[data-variant='secondary'],
+  &[data-variant='muted'],
+  &[data-variant='accent'],
+  &[data-variant='success'],
+  &[data-variant='warning'],
   &[data-variant='destructive'] {
-    color: var(--destructive);
+    color: var(--variant-ink);
   }
 
   &[data-variant='code'] {

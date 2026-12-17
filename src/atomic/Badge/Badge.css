@@ -4,8 +4,9 @@
   /* Badge-specific overrides: pill shape and sizing */
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
+  /* Never stretched by a flex or grid parent, whose own alignment places it */
   width: fit-content;
+  height: fit-content;
   border-radius: var(--radius-full); /* Pill shape, not surface rounded */
   padding-inline-start: var(--gap-sm);
   padding-inline-end: var(--gap-sm);

@@ -239,9 +239,9 @@ describe('Floating CSS contract', () => {
     );
   });
 
-  it('top placements line up with the Section content edge inside PageContainer (which pads --gap-md)', () => {
+  it('top placements line up with the Section content edge inside PageContainer (which pads --gap-inline-md)', () => {
     expect(css).toMatch(
-      /\.dndev-container > \.dndev-floating-control\[data-placement\^='top'\] \{\s*--floating-control-inline-offset: calc\(\s*var\(--floating-control-gutter\) - var\(--gap-md\)\s*\);/
+      /\.dndev-container > \.dndev-floating-control\[data-placement\^='top'\] \{\s*--floating-control-inline-offset: calc\(\s*var\(--floating-control-gutter\) - var\(--gap-inline-md\)\s*\);/
     );
     expect(css).toMatch(
       /\[data-placement='top-start'\] \{\s*margin-inline: var\(--floating-control-inline-offset\) auto;/

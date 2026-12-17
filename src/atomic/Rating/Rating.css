@@ -102,39 +102,20 @@
 
 /* Variant colors - override warning default */
 .dndev-rating[data-variant='primary'] .dndev-rating-star[data-state='filled'],
-.dndev-rating[data-variant='primary'] .dndev-rating-star-front {
-  color: var(--primary);
-}
-
+.dndev-rating[data-variant='primary'] .dndev-rating-star-front,
 .dndev-rating[data-variant='secondary'] .dndev-rating-star[data-state='filled'],
-.dndev-rating[data-variant='secondary'] .dndev-rating-star-front {
-  color: var(--secondary);
-}
-
+.dndev-rating[data-variant='secondary'] .dndev-rating-star-front,
 .dndev-rating[data-variant='accent'] .dndev-rating-star[data-state='filled'],
-.dndev-rating[data-variant='accent'] .dndev-rating-star-front {
-  color: var(--accent);
-}
-
+.dndev-rating[data-variant='accent'] .dndev-rating-star-front,
 .dndev-rating[data-variant='success'] .dndev-rating-star[data-state='filled'],
-.dndev-rating[data-variant='success'] .dndev-rating-star-front {
-  color: var(--success);
-}
-
+.dndev-rating[data-variant='success'] .dndev-rating-star-front,
 .dndev-rating[data-variant='warning'] .dndev-rating-star[data-state='filled'],
-.dndev-rating[data-variant='warning'] .dndev-rating-star-front {
-  color: var(--warning);
-}
-
-.dndev-rating[data-variant='destructive']
-  .dndev-rating-star[data-state='filled'],
-.dndev-rating[data-variant='destructive'] .dndev-rating-star-front {
-  color: var(--destructive);
-}
-
+.dndev-rating[data-variant='warning'] .dndev-rating-star-front,
+.dndev-rating[data-variant='destructive'] .dndev-rating-star[data-state='filled'],
+.dndev-rating[data-variant='destructive'] .dndev-rating-star-front,
 .dndev-rating[data-variant='muted'] .dndev-rating-star[data-state='filled'],
 .dndev-rating[data-variant='muted'] .dndev-rating-star-front {
-  color: var(--muted-foreground);
+  color: var(--variant-ink);
 }
 
 /* Numeric value display */
