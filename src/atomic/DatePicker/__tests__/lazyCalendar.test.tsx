@@ -6,7 +6,6 @@ import DatePicker from '../index';
 describe('DatePicker calendar', () => {
   it(
     'loads the calendar when the visitor opens it',
-    { timeout: 20000 },
     async () => {
       render(<DatePicker value="2026-11-19" onChange={() => {}} />);
       expect(screen.queryByRole('grid')).toBeNull();

@@ -6,7 +6,6 @@ import LazyCalendar, { preloadCalendar } from '../LazyCalendar';
 describe('LazyCalendar', () => {
   it(
     'shows the calendar-sized placeholder, then the calendar once its chunk loads',
-    { timeout: 20000 },
     async () => {
       const { container } = render(
         <LazyCalendar
