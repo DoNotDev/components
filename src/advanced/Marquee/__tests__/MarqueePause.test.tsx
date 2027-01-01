@@ -1,5 +1,3 @@
-// packages/components/src/advanced/Marquee/__tests__/MarqueePause.test.tsx
-
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 

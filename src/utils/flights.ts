@@ -1,5 +1,3 @@
-// packages/components/src/utils/flights.ts
-
 /**
  * @fileoverview Running fly-to flights
  * @description Internal registry of the {@link flyTo} flights in the air, per landing

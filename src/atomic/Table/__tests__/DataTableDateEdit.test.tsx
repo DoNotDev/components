@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Table/__tests__/DataTableDateEdit.test.tsx
-
 /**
  * @fileoverview Date and date-time cell editors (owner decision 2026-11-25 C1): the
  * DatePicker / DateTimePicker in place, stored UTC <-> wall time in the app's zone,
@@ -51,7 +49,6 @@ describe('parseCellText: datetime', () => {
       value: '2026-07-01T10:00:00.000Z',
       valid: true,
     });
-    // A date alone: midnight in the app zone
     expect(parseCellText('2026-11-25', DATETIME)).toEqual({
       value: '2026-11-24T23:00:00.000Z',
       valid: true,
@@ -149,7 +146,6 @@ describe('DataTable date editors', () => {
     const editor = open(0, 1);
     expect(editor.getAttribute('role')).toBe('group');
     expect(editor.getAttribute('aria-label')).toBe('Starts');
-    // 23:30 UTC = 25 Nov 00:30 in Paris: the segments read the Paris wall time
     const values = Array.from(editor.querySelectorAll('[role="spinbutton"]')).map(
       (s) => s.getAttribute('aria-valuenow')
     );
@@ -234,7 +230,6 @@ describe('DataTable date editors', () => {
       fireEvent.keyDown(picker, { key: 'Enter' });
     });
     fireEvent.click(await screen.findByRole('option', { name: 'Delivery' }));
-    // The bulk value is the DatePicker: paste a date into its first segment
     const bar = screen.getByRole('group', { name: /select/i });
     const segment = bar.querySelector<HTMLElement>('[role="spinbutton"]')!;
     act(() => {

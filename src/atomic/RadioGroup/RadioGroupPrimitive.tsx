@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/RadioGroup/RadioGroupPrimitive.tsx
 
 /**
  * @fileoverview RadioGroup Primitive

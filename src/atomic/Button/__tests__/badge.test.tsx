@@ -98,7 +98,7 @@ describe('Button badge with a flight heading to it', () => {
     const { container, rerender } = render(cart(2));
     const plane = flight(buttonOf(container));
     rerender(cart(3));
-    rerender(cart(5)); // the count keeps moving while the image flies
+    rerender(cart(5));
     expect(bubbleOf(container)?.textContent).toBe('2');
     expect(animate).not.toHaveBeenCalled();
     await plane.land();
@@ -121,7 +121,7 @@ describe('Button badge with a flight heading to it', () => {
     const { container, rerender } = render(cart(1));
     const plane = flight(buttonOf(container));
     rerender(cart(2));
-    rerender(cart(1)); // the failed write rolls the count back: shown at once
+    rerender(cart(1));
     expect(bubbleOf(container)?.textContent).toBe('1');
     await plane.cancel();
     expect(bubbleOf(container)?.textContent).toBe('1');

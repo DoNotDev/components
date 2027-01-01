@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/ActionBar/ActionBar.css */
-
 /* Fixed to the bottom of the viewport (portalled to <body>), over the page. While shown, the
    component sets its height as --action-bar-height on <html>, and the layout reserves it at
    the bottom (layout-variables.css, @donotdev/ui), so the end of the page scrolls above it.

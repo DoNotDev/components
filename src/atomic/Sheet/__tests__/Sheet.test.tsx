@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Sheet/__tests__/Sheet.test.tsx
-
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -74,7 +72,6 @@ describe('SheetContentPrimitive dismissOnOutside', () => {
   it('default: a press outside closes the sheet (Radix light dismiss)', async () => {
     render(<Docked />);
     await settle();
-    // Radix defers a primary-button press outside to its click.
     fireEvent.pointerDown(screen.getByRole('button', { name: 'page' }));
     fireEvent.click(screen.getByRole('button', { name: 'page' }));
     await settle();

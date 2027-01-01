@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Slider/SliderPrimitive.tsx
 
 /**
  * @fileoverview Slider Primitive

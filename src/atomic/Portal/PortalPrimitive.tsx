@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Portal/PortalPrimitive.tsx
 
 /**
  * @fileoverview Portal Primitive

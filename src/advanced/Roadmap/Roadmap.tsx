@@ -1,5 +1,3 @@
-// packages/components/src/advanced/Roadmap/Roadmap.tsx
-
 /**
  * @fileoverview Roadmap Component
  * @description Timeline component with horizontal (desktop) / vertical (mobile) layout.

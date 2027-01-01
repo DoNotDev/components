@@ -1,5 +1,3 @@
-// packages/components/src/utils/tableSort.ts
-
 /**
  * @fileoverview Table sorting
  * @description The one sort of `DataTable`: every
@@ -181,7 +179,6 @@ function sortValueIn<T>(
   index: number,
   lang: string
 ): TableSortValue {
-  // An explicit sort value goes through the same rules as a raw value
   if (column.sortValue) {
     const value = column.sortValue(row);
     const number = numberOf(value);

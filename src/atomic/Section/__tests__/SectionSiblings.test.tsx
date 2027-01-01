@@ -25,14 +25,12 @@ describe('Consecutive Sections', () => {
     ).not.toBeNull();
   });
 
-  // One shared gap: the previous Section's bottom padding. Both sides must be ghost.
   it('drops the top padding of a ghost Section that follows a ghost Section', () => {
     expect(css).toMatch(
       /\.dndev-section-full-width\[data-tone='ghost'\]\s*\+\s*\.dndev-section-full-width\[data-tone='ghost'\]\s*>\s*\.dndev-section-content\s*\{\s*padding-top:\s*0;\s*\}/
     );
   });
 
-  // A band edge must not touch text: a toned neighbour on either side keeps its padding.
   it('has no sibling rule that touches a toned Section', () => {
     const rules = css.match(/[^{}]*\+[^{}]*\{[^}]*\}/g) ?? [];
     expect(rules.length).toBeGreaterThan(0);

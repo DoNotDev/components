@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/hooks/useSwipeToClose.ts
 
 /**
  * @fileoverview useSwipeToClose Hook - Swipe Gesture Detection
@@ -77,7 +76,7 @@ export interface UseSwipeToCloseReturn {
  *   const closeRef = useRef<HTMLButtonElement>(null);
  *   const { ref, onPointerDown, onPointerMove, onPointerUp, onPointerCancel } =
  *     useSwipeToClose({
- *       direction: side === 'top' ? 'down' : 'up',
+ *       direction: side === 'top' ? 'up' : 'down',
  *       closeButtonRef: closeRef,
  *     });
  *
@@ -152,16 +151,11 @@ export function useSwipeToClose(
         return;
       }
 
-      // Swipe is a touch/pen gesture. A mouse press must never capture the pointer:
-      // capture retargets mouseup/click to the dialog, so labels, text selection and
-      // any click on non-control content inside the dialog stop working.
       if (e.pointerType === 'mouse') return;
 
       const content = contentRef.current;
       if (!content) return;
 
-      // Don't capture pointer events on interactive elements (buttons, links, inputs,
-      // labels, dropdowns, command items, etc.): capture would steal their click.
       const target = e.target as HTMLElement;
       const isInteractive =
         target.tagName === 'BUTTON' ||
@@ -183,10 +177,7 @@ export function useSwipeToClose(
         const scrollableElements = content.querySelectorAll(scrollableSelector);
         const elementCount = scrollableElements.length;
 
-        // Early exit if no scrollable elements
         if (elementCount > 0) {
-          // Batch all DOM reads first to minimize reflows
-          // Read all values in one pass before doing any comparisons
           const scrollData: Array<{
             scrollTop: number;
             scrollLeft: number;
@@ -208,7 +199,6 @@ export function useSwipeToClose(
             });
           }
 
-          // Now do comparisons without forcing additional reflows
           for (const data of scrollData) {
             const isAtTop = data.scrollTop === 0;
             const isAtBottom =
@@ -217,7 +207,6 @@ export function useSwipeToClose(
             const isAtRight =
               data.scrollLeft + data.clientWidth >= data.scrollWidth - 1;
 
-            // If we can scroll in this direction, don't allow swipe-to-close
             if (direction === 'down' && !isAtTop) return;
             if (direction === 'up' && !isAtBottom) return;
             if (direction === 'left' && !isAtRight) return;
@@ -272,10 +261,10 @@ export function useSwipeToClose(
           direction === 'down' || direction === 'up' || direction === 'both';
         const isHorizontal = direction === 'left' || direction === 'right';
         const delta = isVertical ? Math.abs(deltaY) : Math.abs(deltaX);
-        const resistance = Math.min(delta / 300, 0.8);
+        const damping = 1 / (1 + delta / 300);
 
-        const translateX = isHorizontal ? deltaX * (1 - resistance) : 0;
-        const translateY = isVertical ? deltaY * (1 - resistance) : 0;
+        const translateX = isHorizontal ? deltaX * damping : 0;
+        const translateY = isVertical ? deltaY * damping : 0;
 
         if (getTransform) {
           content.style.transform = getTransform(translateX, translateY);

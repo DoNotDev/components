@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/Marquee/MarqueeContent.tsx
 
 /**
  * @fileoverview Marquee Content Component
@@ -15,10 +14,11 @@ import type { ReactNode } from 'react';
 
 import Stack from '../../atomic/Stack';
 import { GAP_VARIANT } from '../../styles/componentConstants';
+import { withCssVars } from '../../utils/cssVars';
 import { addEventListener } from '../../utils/eventListener';
 import { cn } from '../../utils/helpers';
 import { observeElement } from '../../utils/intersectionObserver';
-import { withCssVars } from '../../utils/cssVars';
+import { useComponentTranslate } from '../../utils/translator';
 
 /** Props for the Marquee component -- infinitely scrolling content strip. */
 export type MarqueeProps<T = unknown> = {
@@ -27,12 +27,11 @@ export type MarqueeProps<T = unknown> = {
   className?: string;
   itemClassName?: string;
   gap?: 'none' | 'tight' | 'medium' | 'large';
-  speed?: number; // px per second
+  speed?: number;
   direction?: 'left' | 'right' | 'up' | 'down' | 'auto';
   /** Pause while the pointer is over the strip. @default true */
   pauseOnHover?: boolean;
   ariaLabel?: string;
-  // Framework-quality additions
   reducedMotion?: 'respect' | 'ignore';
   behavior?: 'bounce' | 'infinite' | 'auto';
   /** Pause while focus is inside the strip (keyboard users reading an item). @default true */
@@ -40,19 +39,23 @@ export type MarqueeProps<T = unknown> = {
   easing?: 'linear' | 'ease-in-out' | 'ease-out';
 };
 
-const GAP_VALUES: Record<NonNullable<MarqueeProps['gap']>, number> = {
-  none: 0,
-  tight: 8,
-  medium: 16,
-  large: 32,
-};
-
-const GAP_CLASS: Record<NonNullable<MarqueeProps['gap']>, string> = {
-  none: 'dndev-gap-none',
-  tight: 'dndev-gap-sm',
-  medium: 'dndev-gap-md',
-  large: 'dndev-gap-lg',
-};
+/** Size of the first `count` items along the axis: one copy, whether the track holds one or two. */
+function measureItems(
+  track: HTMLElement,
+  count: number,
+  isVertical: boolean
+): number {
+  const items = Array.from(track.children)
+    .slice(0, count)
+    .filter((child) => child instanceof HTMLElement);
+  const starts = items.map((el) => (isVertical ? el.offsetTop : el.offsetLeft));
+  const ends = items.map((el) =>
+    isVertical
+      ? el.offsetTop + el.offsetHeight
+      : el.offsetLeft + el.offsetWidth
+  );
+  return items.length > 0 ? Math.max(...ends) - Math.min(...starts) : 0;
+}
 
 const EASING_VALUES = {
   linear: 'linear',
@@ -83,12 +86,12 @@ function Marquee<T = unknown>({
   direction = 'auto',
   pauseOnHover = true,
   ariaLabel,
-  // Framework defaults
   reducedMotion = 'respect',
   behavior = 'auto',
   pauseOnFocusWithin = true,
   easing = 'ease-in-out',
 }: MarqueeProps<T>) {
+  const translate = useComponentTranslate();
   const [isRTL, setIsRTL] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
@@ -106,8 +109,6 @@ function Marquee<T = unknown>({
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
-  // Read document.dir reactively after mount (SSR-safe)
-  // Uses MutationObserver to react to runtime dir attribute changes (e.g., language switcher)
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
@@ -122,31 +123,25 @@ function Marquee<T = unknown>({
     return () => observer.disconnect();
   }, []);
 
-  // Determine final direction
   let finalDirection = direction;
   if (direction === 'auto') {
     finalDirection = isRTL ? 'right' : 'left';
   }
 
-  // Check if vertical scrolling
   const isVertical = finalDirection === 'up' || finalDirection === 'down';
 
-  // Smart behavior detection
   const shouldAnimate = reducedMotion === 'ignore' || !prefersReducedMotion;
   let finalBehavior = behavior;
   if (behavior === 'auto') {
-    // Auto-detect: bounce for small item counts, infinite for many items
     finalBehavior = items.length <= 20 ? 'bounce' : 'infinite';
   }
 
-  // State for dynamic calculations
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [cycleMs, setCycleMs] = useState<number>(8000);
   const [scrollDistance, setScrollDistance] = useState<number>(0);
   const [isVisible, setIsVisible] = useState<boolean>(true);
   const [contentOverflows, setContentOverflows] = useState<boolean>(false);
 
-  // Intersection Observer for performance optimization
   useEffect(() => {
     if (!containerRef.current) return;
 
@@ -159,7 +154,6 @@ function Marquee<T = unknown>({
     return cleanup;
   }, []);
 
-  // Content measurement and resize handling
   useEffect(() => {
     if (
       !containerRef.current ||
@@ -178,7 +172,7 @@ function Marquee<T = unknown>({
       const containerSize = isVertical
         ? container.clientHeight
         : container.clientWidth;
-      const contentSize = isVertical ? track.scrollHeight : track.scrollWidth;
+      const contentSize = measureItems(track, items.length, isVertical);
       const overflow = Math.max(0, contentSize - containerSize);
 
       setContentOverflows(overflow > 0);
@@ -187,29 +181,27 @@ function Marquee<T = unknown>({
         const pxPerSec = Math.min(512, Math.max(12, speed));
 
         if (finalBehavior === 'bounce') {
-          // Bounce animation: go to end, then return (2x distance)
           const durationMs = ((overflow * 2) / pxPerSec) * 1000;
           setCycleMs(Math.max(2000, Math.floor(durationMs)));
           setScrollDistance(overflow);
         } else {
-          // Infinite scroll: use full content width for seamless loop
-          const durationMs =
-            ((contentSize + GAP_VALUES[gap]) / pxPerSec) * 1000;
-          setCycleMs(Math.max(2000, Math.floor(durationMs)));
-          setScrollDistance(contentSize + GAP_VALUES[gap]);
+          const { rowGap, columnGap } = getComputedStyle(track);
+          const itemGap = parseFloat(isVertical ? rowGap : columnGap);
+          const distance = contentSize + (Number.isNaN(itemGap) ? 0 : itemGap);
+          setCycleMs(
+            Math.max(2000, Math.floor((distance / pxPerSec) * 1000))
+          );
+          setScrollDistance(distance);
         }
       } else {
-        // Content fits in container - no animation needed
         setCycleMs(0);
         setScrollDistance(0);
       }
     };
 
-    // Initial measurement
     const initialMeasure = () => requestAnimationFrame(measureContent);
     initialMeasure();
 
-    // Responsive resize handling with feature detection
     if (typeof ResizeObserver !== 'undefined') {
       const resizeObserver = new ResizeObserver(() => {
         requestAnimationFrame(measureContent);
@@ -219,32 +211,31 @@ function Marquee<T = unknown>({
 
       return () => resizeObserver.disconnect();
     } else {
-      // Fallback for older browsers
       const handleResize = () => requestAnimationFrame(measureContent);
       return addEventListener(window, 'resize', handleResize);
     }
   }, [items, speed, isVertical, shouldAnimate, finalBehavior, gap]);
 
-  // Determine CSS animation direction
   const getAnimationDirection = () => {
     if (isVertical) {
       return finalDirection === 'up' ? 'normal' : 'reverse';
     } else {
-      return finalDirection === 'left' ? 'normal' : 'reverse';
+      return (finalDirection === 'left') !== isRTL ? 'normal' : 'reverse';
     }
   };
 
-  // Render content - handle both bounce and infinite behaviors
   const renderContent = () => {
     if (finalBehavior === 'infinite' && contentOverflows) {
-      // Infinite scroll: duplicate content for seamless loop
       return [...items, ...items].map((item, idx) => (
-        <div key={idx} className={cn('dndev-flex-shrink-0', itemClassName)}>
+        <div
+          key={idx}
+          className={cn('dndev-flex-shrink-0', itemClassName)}
+          {...(idx >= items.length && { 'aria-hidden': true, inert: true })}
+        >
           {renderItem(item as T, idx % items.length)}
         </div>
       ));
     } else {
-      // Bounce or no-overflow: single set of items
       return items.map((item, idx) => (
         <div key={idx} className={cn('dndev-flex-shrink-0', itemClassName)}>
           {renderItem(item as T, idx)}
@@ -257,14 +248,10 @@ function Marquee<T = unknown>({
     <div
       ref={containerRef}
       className={cn('dndev-relative dndev-overflow-hidden', className)}
-      // Pause hooks read by Marquee.css, one per prop
       data-marquee-pause-hover={pauseOnHover || undefined}
       data-marquee-pause-focus={pauseOnFocusWithin || undefined}
       role="region"
-      aria-label={
-        ariaLabel ||
-        `${finalBehavior === 'infinite' ? 'Scrolling' : 'Bouncing'} content with ${items.length} items`
-      }
+      aria-label={ariaLabel ?? translate('marquee.label')}
       aria-live={shouldAnimate && isVisible ? 'off' : 'polite'}
     >
       <Stack
@@ -282,11 +269,8 @@ function Marquee<T = unknown>({
               ? `${cycleMs}ms`
               : '0ms',
           '--marquee-direction': getAnimationDirection(),
-          '--marquee-distance': isVertical
-            ? `${scrollDistance}px`
-            : `${scrollDistance}px`,
+          '--marquee-distance': `${!isVertical && isRTL ? scrollDistance : -scrollDistance}px`,
           '--marquee-easing': EASING_VALUES[easing],
-          // Pause animation when not visible or reduced motion is preferred
           animationPlayState:
             !shouldAnimate || !isVisible ? 'paused' : 'running',
         })}

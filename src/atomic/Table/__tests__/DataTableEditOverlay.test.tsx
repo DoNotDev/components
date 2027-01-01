@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Table/__tests__/DataTableEditOverlay.test.tsx
-
 /**
  * @fileoverview Editing overlay (owner decision 2026-11-26 T1): while a cell is edited,
  * its text stays in the flow, invisible and hidden from assistive tech, and the editor
@@ -72,7 +70,6 @@ describe('DataTable editing overlay', () => {
       );
       act(() => cell(col).focus());
       const editor = cell(col);
-      // Exactly one element carries the editor position (the copy of the text has none)
       expect(
         document.querySelectorAll(`[data-edit-row="0"][data-edit-col="${col}"]`)
       ).toHaveLength(1);
@@ -81,7 +78,6 @@ describe('DataTable editing overlay', () => {
       const wrapper = editor.closest('.dndev-table-cell-overlay')!;
       expect(wrapper).not.toBeNull();
       expect(wrapper.closest('td')).toBe(td);
-      // The text copy: same wrapper, hidden from assistive tech, nothing focusable or named
       const sizer = wrapper.querySelector<HTMLElement>(
         '.dndev-table-cell-sizer'
       )!;
@@ -91,7 +87,6 @@ describe('DataTable editing overlay', () => {
       expect(sizer.classList.contains('dndev-table-cell-display')).toBe(true);
       if (col !== 3) expect(sizer.textContent).toContain(text);
       expect(sizer.contains(editor)).toBe(false);
-      // The focused editor is the real control; the real display is gone
       expect(td.querySelector('div.dndev-table-cell-display')).toBeNull();
     }
   );

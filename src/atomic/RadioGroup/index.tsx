@@ -1,5 +1,3 @@
-// packages/components/src/atomic/RadioGroup/index.tsx
-
 /**
  * @fileoverview RadioGroup Component - Props-based API
  * @description Accessible radio group component built on Radix UI primitives with semantic color variants.
@@ -14,7 +12,7 @@ import { cva } from 'class-variance-authority';
 import type { ReactNode } from 'react';
 
 import {
-  RadioGroupPrimitive,
+  
   RadioGroupRootPrimitive,
   RadioGroupItemPrimitive,
   RadioGroupIndicatorPrimitive,

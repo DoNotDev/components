@@ -1,5 +1,3 @@
-// packages/components/src/utils/__tests__/zonedDate.test.ts
-
 /**
  * @fileoverview Wall time <-> instant in the app's zone (owner decision 2026-11-25 T1):
  * the same result whatever the machine's zone (process.env.TZ).
@@ -63,7 +61,6 @@ describe('zonedWallTimeToISO', () => {
   });
 
   it('handles daylight-saving changes (Paris: 29 Mar and 25 Oct 2026)', () => {
-    // Clocks forward at 02:00: 02:30 does not exist, it moves forward by the jump
     expect(zonedWallTimeToISO('2026-03-29T02:30', 'Europe/Paris')).toBe(
       '2026-03-29T01:30:00.000Z'
     );
@@ -73,13 +70,17 @@ describe('zonedWallTimeToISO', () => {
     expect(zonedWallTimeToISO('2026-03-29T03:30', 'Europe/Paris')).toBe(
       '2026-03-29T01:30:00.000Z'
     );
-    // Clocks back at 03:00: 02:30 happens twice, the standard-time one is taken
     expect(zonedWallTimeToISO('2026-10-25T02:30', 'Europe/Paris')).toBe(
       '2026-10-25T01:30:00.000Z'
     );
     expect(zonedWallTimeToISO('2026-10-25T01:30', 'Europe/Paris')).toBe(
       '2026-10-24T23:30:00.000Z'
     );
+  });
+
+  it('REGRESSION: west of UTC, a repeated wall time takes the occurrence after the change', () => {
+    expect(zonedWallTimeToISO('2026-11-01T01:30', 'America/New_York')).toBe('2026-11-01T06:30:00.000Z');
+    expect(zonedWallTimeToISO('2026-03-08T02:30', 'America/New_York')).toBe('2026-03-08T07:30:00.000Z');
   });
 
   it('returns null for text that is not a wall time', () => {

@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Icons/Partner/index.ts
-
 /**
  * @fileoverview Partner Icons Barrel Export
  */

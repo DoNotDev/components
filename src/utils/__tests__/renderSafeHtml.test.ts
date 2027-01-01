@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// packages/components/src/utils/__tests__/renderSafeHtml.test.ts
 
 /**
  * @fileoverview renderSafeHtml: attack payloads, benign rich text, both parsers

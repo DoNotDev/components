@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/hooks/useToast.tsx
 
 /**
  * @fileoverview Toast notification store and API
@@ -30,9 +29,6 @@ import type {
   ToastProps as ToastPrimitiveProps,
 } from '../atomic/Toaster/ToastPrimitive';
 
-// ============================================================================
-// CONSTANTS
-// ============================================================================
 
 /**
  * Default life of a toast per type, in ms. Applies when no `duration` is given
@@ -70,9 +66,6 @@ export const ACTION_TOAST_DURATION = 10000;
  */
 export const VISIBLE_TOASTS = 3;
 
-// ============================================================================
-// TYPES
-// ============================================================================
 
 /**
  * Toast options configuration
@@ -228,9 +221,6 @@ interface ToastStore {
   toasters: number;
 }
 
-// ============================================================================
-// STORE (one per page, shared by every chunk through `window`)
-// ============================================================================
 
 declare global {
   interface Window {
@@ -519,9 +509,6 @@ function updateToast(id: string, props: Partial<ToasterToast>) {
   dispatch({ type: 'UPDATE_TOAST', toast: patch });
 }
 
-// ============================================================================
-// TOAST CREATION
-// ============================================================================
 
 let count = 0;
 const genId = (): string => `dndev-toast-${++count}`;
@@ -531,15 +518,12 @@ const normalizeToastProps = (
   message?: string,
   options?: ToastShortcutOptions
 ): ToastInput => {
-  // toast('success', 'message', options?)
   if (typeof input === 'string' && typeof message === 'string') {
     return { ...options, title: message, toastType: input as ToastType };
   }
-  // toast('message')
   if (typeof input === 'string') {
     return { title: input, toastType: 'default' };
   }
-  // toast({ title, toastType, ... })
   return input;
 };
 
@@ -667,9 +651,6 @@ const toast = Object.assign(
   }
 ) as ToastFunction;
 
-// ============================================================================
-// REACT HOOK
-// ============================================================================
 
 const subscribe = (callback: () => void) => {
   const store = getStore();

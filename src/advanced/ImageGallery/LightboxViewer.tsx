@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/ImageGallery/LightboxViewer.tsx
 
 /**
  * @fileoverview Lightbox viewer
@@ -25,16 +24,16 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import type { KeyboardEvent, ReactElement, RefObject, SyntheticEvent } from 'react';
 
-import { handleImageError } from '../../utils/imageRetry';
 import { GalleryArrows } from './GalleryArrows';
 import { attachLightboxGestures } from './lightboxGestures';
 import { blockContextMenu } from './protectImages';
 import {
-  arrowStep,
   isNearSlide,
   scrollToSlide,
   useCurrentSlide,
 } from './snapStrip';
+import { handleImageError } from '../../utils/imageRetry';
+import { arrowStep } from '../../utils/arrowStep';
 
 /**
  * Gives a frame the aspect ratio of `img` (any rendition), once. CSS then sizes the frame
@@ -128,19 +127,14 @@ export function LightboxViewer({
   });
   const close = useEffectEvent(onClose);
 
-  // Open on the gallery's image, before paint, without animation. Focus the viewer so
-  // the arrow keys work at once.
   useLayoutEffect(() => {
     openAtIndex();
     const id = requestAnimationFrame(() => rootRef.current?.focus());
     return () => cancelAnimationFrame(id);
   }, []);
 
-  // Native swipes: the slide that is mostly visible becomes the index.
   useCurrentSlide(stripRef, count, onIndexChange);
 
-  // Close / zoom / pan gestures act on the current slide. Re-attaching on a page turn
-  // is what resets the zoom.
   useEffect(() => {
     const root = rootRef.current;
     const backdrop = backdropRef.current;

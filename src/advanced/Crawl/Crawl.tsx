@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/Crawl/Crawl.tsx
 
 /**
  * @fileoverview Crawl Component - Thin wrapper with lazy loading
@@ -24,7 +23,6 @@ import { parseHtml } from './utils/parseHtml';
 import { cn } from '../../utils/helpers';
 import { useComponentTranslate } from '../../utils/translator';
 
-// Lazy load heavy 3D animation content
 const CrawlContent = lazy(() => import('./CrawlContent'));
 
 /** Props for the Crawl component -- Star Wars-style scrolling text with 3D perspective. */
@@ -74,11 +72,9 @@ const Crawl = ({
   const translate = useComponentTranslate();
   const [showPlayOverlay, setShowPlayOverlay] = useState(true);
 
-  // Parse intro immediately (lightweight)
   const resolvedIntro = useMemo(() => {
     if (intro == null) return null;
     if (typeof intro === 'string') {
-      // Guard against excessively large intro strings that cause jank during parsing
       const MAX_INTRO_LENGTH = 50000;
       const safeIntro =
         intro.length > MAX_INTRO_LENGTH
@@ -121,7 +117,6 @@ const Crawl = ({
       role="region"
       aria-live="polite"
     >
-      {/* EAGER: Intro overlay renders immediately */}
       {showPlayOverlay && (
         <div
           className="dndev-absolute dndev-inset-0 dndev-flex dndev-flex-col dndev-items-center dndev-justify-center"
@@ -185,7 +180,6 @@ const Crawl = ({
         </div>
       )}
 
-      {/* LAZY: Heavy 3D content loads only after user clicks play */}
       {!showPlayOverlay && (
         <Suspense fallback={null}>
           <CrawlContent

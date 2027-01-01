@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Calendar/CalendarPrimitive.tsx
 
 /**
  * @fileoverview Calendar Primitive

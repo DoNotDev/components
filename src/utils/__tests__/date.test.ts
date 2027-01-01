@@ -1,5 +1,3 @@
-// packages/components/src/utils/__tests__/date.test.ts
-
 /**
  * @fileoverview Date segment labels come from the UI locale (audit 2026-11-25 #13:
  * "MM/JJ/AAAA" and "Jour/Mois/Année" showed in an English UI).

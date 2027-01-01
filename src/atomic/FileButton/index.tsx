@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/FileButton/index.tsx
 
 /**
  * @fileoverview File Button Component
@@ -14,6 +13,7 @@ import type { VariantProps } from 'class-variance-authority';
 import { useRef, type InputHTMLAttributes, type ReactNode } from 'react';
 
 import { cn } from '../../utils/helpers';
+import { pressableAttrs } from '../../utils/pressable';
 import { useComponentTranslate } from '../../utils/translator';
 import { buttonVariants } from '../Button';
 import Slot from '../Slot';
@@ -55,27 +55,31 @@ const FileButton = ({
     internalRef.current?.click();
   };
 
-  const Comp = asChild ? Slot : 'label';
+  const buttonProps = {
+    className: cn(buttonVariants({ variant, className }), 'dndev-file-button-label'),
+    'aria-label': typeof label === 'string' ? label : undefined,
+    'aria-disabled': inputProps.disabled || undefined,
+    onClick: handleClick,
+  };
 
   return (
     <div style={{ display: 'inline-flex', alignItems: 'center' }}>
-      <Comp
-        onClick={handleClick}
-        className={cn(
-          buttonVariants({ variant, className }),
-          'dndev-file-button-label'
-        )}
-        role="button"
-        aria-label={typeof label === 'string' ? label : undefined}
-        aria-disabled={inputProps.disabled || undefined}
-      >
-        {label}
-      </Comp>
+      {asChild ? (
+        <Slot {...buttonProps} {...(inputProps.disabled ? { role: 'button' } : pressableAttrs<HTMLElement>(handleClick))}>
+          {label}
+        </Slot>
+      ) : (
+        <button type="button" disabled={inputProps.disabled} {...buttonProps}>
+          {label}
+        </button>
+      )}
       <input
         {...inputProps}
         ref={internalRef}
         type="file"
         className="dndev-sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
         onChange={(event) => {
           onChange?.(event);
         }}

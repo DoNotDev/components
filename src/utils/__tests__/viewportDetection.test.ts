@@ -6,8 +6,6 @@ import {
   createViewportHandler,
 } from '../viewportDetection';
 
-// --- Helpers ---
-
 function mockWindowDimensions(width: number, height: number) {
   Object.defineProperty(window, 'innerWidth', {
     value: width,
@@ -45,8 +43,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
 });
-
-// --- isElementInViewport ---
 
 describe('isElementInViewport', () => {
   it('returns true for element fully in viewport', () => {
@@ -105,9 +101,6 @@ describe('isElementInViewport', () => {
   });
 
   it('returns true for element partially visible with default threshold', () => {
-    // Element overlaps viewport sufficiently
-    // threshold=0.1, window 1024x768
-    // verticalVisible: top < 768*0.9=691.2 AND bottom > 768*0.1=76.8
     const el = createMockElement({
       top: 600,
       bottom: 800,
@@ -119,8 +112,6 @@ describe('isElementInViewport', () => {
   });
 
   it('respects custom threshold', () => {
-    // With threshold=0.5, window 768 height
-    // verticalVisible: top < 768*0.5=384 AND bottom > 768*0.5=384
     const el = createMockElement({
       top: 400,
       bottom: 600,
@@ -128,12 +119,10 @@ describe('isElementInViewport', () => {
       right: 400,
     });
 
-    // top(400) < 384 is false, so element is NOT visible at 0.5 threshold
     expect(isElementInViewport(el, 0.5)).toBe(false);
   });
 
   it('handles threshold of 0 (any overlap counts)', () => {
-    // threshold=0: top < 768*1=768 AND bottom > 768*0=0
     const el = createMockElement({
       top: 760,
       bottom: 770,
@@ -152,12 +141,9 @@ describe('isElementInViewport', () => {
       right: 0,
     });
 
-    // bottom(0) > 768*0.1(76.8) is false
     expect(isElementInViewport(el)).toBe(false);
   });
 });
-
-// --- getVisibleItems ---
 
 describe('getVisibleItems', () => {
   it('returns empty set when no items match selector', () => {
@@ -169,11 +155,9 @@ describe('getVisibleItems', () => {
   it('returns indices of visible items', () => {
     const container = document.createElement('div');
 
-    // Add 3 items, make the second one visible
     for (let i = 0; i < 3; i++) {
       const item = document.createElement('div');
       item.classList.add('dndev-reveal-item');
-      // Mock getBoundingClientRect per item
       if (i === 1) {
         item.getBoundingClientRect = () => ({
           top: 100,
@@ -230,8 +214,6 @@ describe('getVisibleItems', () => {
   });
 });
 
-// --- createViewportHandler ---
-
 describe('createViewportHandler', () => {
   it('returns handler with expected methods', () => {
     const handler = createViewportHandler();
@@ -263,12 +245,10 @@ describe('createViewportHandler', () => {
   it('clears visibility on non-intersecting entry (once=false)', () => {
     const handler = createViewportHandler({ trackItems: false });
 
-    // First make visible
     handler.handleIntersection({
       isIntersecting: true,
     } as IntersectionObserverEntry);
 
-    // Then make not visible
     const result = handler.handleIntersection({
       isIntersecting: false,
     } as IntersectionObserverEntry);
@@ -284,7 +264,6 @@ describe('createViewportHandler', () => {
       isIntersecting: true,
     } as IntersectionObserverEntry);
 
-    // Non-intersecting should not clear when once=true
     const result = handler.handleIntersection({
       isIntersecting: false,
     } as IntersectionObserverEntry);
@@ -300,7 +279,6 @@ describe('createViewportHandler', () => {
       isIntersecting: true,
     } as IntersectionObserverEntry);
 
-    // Second intersection should be ignored
     const result = handler.handleIntersection({
       isIntersecting: true,
     } as IntersectionObserverEntry);

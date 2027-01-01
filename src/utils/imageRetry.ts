@@ -1,5 +1,3 @@
-// packages/components/src/utils/imageRetry.ts
-
 /**
  * @fileoverview Image retry utility for failed loads
  * @description Ref-based retry handler for <img> elements. When an image fails
@@ -42,11 +40,9 @@ export function handleImageError(e: SyntheticEvent<HTMLImageElement>): void {
 
   const nextRetry = retry + 1;
   setTimeout(() => {
-    // Guard: element may have been removed from DOM during the delay
     if (!img.isConnected) return;
 
     img.dataset.retry = String(nextRetry);
-    // Build clean base URL, then append cache-bust param
     const url = new URL(img.src);
     url.searchParams.set('_r', String(nextRetry));
     img.src = url.toString();

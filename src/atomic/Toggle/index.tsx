@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Toggle/index.tsx
-
 /**
  * @fileoverview Toggle component
  * @description Accessible toggle component built on Radix UI primitives

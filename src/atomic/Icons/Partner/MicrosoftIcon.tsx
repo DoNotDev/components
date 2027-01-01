@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Icons/Partner/MicrosoftIcon.tsx
-
 /**
  * @fileoverview Microsoft Icon Component
  * @description React component for rendering the Microsoft icon. SVG-based icon component for authentication providers.
@@ -23,9 +21,7 @@ const MicrosoftIcon: IconComponent = ({
     className={className}
     aria-hidden="true"
   >
-    {/* White background circle for visibility */}
     <circle cx="12" cy="12" r="12" fill="white" />
-    {/* Microsoft logo colors */}
     <path fill="#F25022" d="M0 0h11.5v11.5H0z" />
     <path fill="#00A4EF" d="M0 12.5h11.5V24H0z" />
     <path fill="#7FBA00" d="M12.5 0H24v11.5H12.5z" />

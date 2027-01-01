@@ -1,5 +1,3 @@
-// packages/components/src/advanced/ImageGallery/__tests__/ImageGallery.test.tsx
-
 import {
   act,
   fireEvent,
@@ -108,7 +106,6 @@ describe('ImageGallery', () => {
           .querySelector('.image-gallery__slide-img:not(.image-gallery__slide-placeholder)')!
           .getAttribute('loading')
     );
-    // Current (0), next (1) and previous by wrap-around (4) load now
     expect(loading).toEqual(['eager', 'eager', 'lazy', 'lazy', 'eager']);
   });
 
@@ -209,7 +206,6 @@ describe('ImageGallery', () => {
       await waitFor(() => expect(states).toHaveLength(2));
       expect(states[1]).toEqual({ old: 'frame', next: 'slide' });
       expect(document.querySelector('.image-gallery__lightbox-stage')).toBeNull();
-      // Cleared once the transition finished: one name at a time, none at rest
       await waitFor(() => expect(named()).toBe('none'));
     } finally {
       Reflect.deleteProperty(document, 'startViewTransition');
@@ -341,7 +337,6 @@ describe('ImageGallery', () => {
     const row = container.querySelector<HTMLElement>('.image-gallery__thumbnails')!;
     const rect = (left: number, width: number) =>
       ({ left, right: left + width, top: 0, bottom: 60, width, height: 60 }) as DOMRect;
-    // Row 0-200 px; thumbnails 80 px wide, 12 px apart: the third ends past the row.
     vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(rect(0, 200));
     [...row.children].forEach((thumb, index) =>
       vi.spyOn(thumb, 'getBoundingClientRect').mockReturnValue(rect(index * 92, 80))
@@ -411,7 +406,6 @@ describe('ImageGallery', () => {
     expect(screen.getByRole('tab', { name: 'Voir 2' })).toBeTruthy();
     expect(screen.queryByRole('tab', { name: 'T:gallery.viewImage' })).toBeNull();
 
-    // The lightbox arrows take the same labels.
     openLightbox(container);
     expect(
       document.querySelectorAll('.image-gallery__lightbox-nav[aria-label="Précédente"]')
@@ -461,7 +455,6 @@ describe('ImageGallery orientation-aware fit', () => {
     loadAs(coverFull!, 300, 400);
     expect(coverFull!.getAttribute('data-fit')).toBe('cover');
     const contained = slideImgs(container, 1);
-    // A cut-out: no placeholder under it, inset (no data-auto)
     expect(contained).toHaveLength(1);
     expect(contained[0]!.getAttribute('data-fit')).toBe('contain');
     expect(contained[0]!.hasAttribute('data-auto')).toBe(false);
@@ -483,5 +476,21 @@ describe('ImageGallery main frame rendition', () => {
     const [placeholder, full] = slide.querySelectorAll('img');
     expect(placeholder!.getAttribute('src')).toBe('/a-thumb.jpg');
     expect(full!.getAttribute('src')).toBe('/a-full.jpg');
+  });
+});
+
+describe('ImageGallery from the keyboard', () => {
+  it('REGRESSION: a button opens the lightbox and gets the focus back', async () => {
+    render(<ImageGallery images={IMAGES} />);
+    const open = screen.getByRole('button', { name: 'gallery.openFullSize' });
+    open.focus();
+    fireEvent.click(open);
+    fireEvent.click(await screen.findByRole('button', { name: 'actions.close' }));
+    await waitFor(() => expect(document.activeElement).toBe(open));
+  });
+
+  it('has no such button without a lightbox', () => {
+    render(<ImageGallery images={IMAGES} nobox />);
+    expect(screen.queryByRole('button', { name: 'gallery.openFullSize' })).toBeNull();
   });
 });

@@ -1,5 +1,3 @@
-// packages/components/src/advanced/ImageGallery/protectImages.ts
-
 /**
  * @fileoverview Image protection for the gallery and its lightbox
  * @description Gallery pictures are always protected: no context menu (right-click

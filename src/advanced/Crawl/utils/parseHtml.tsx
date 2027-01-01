@@ -1,5 +1,3 @@
-// packages/components/src/advanced/Crawl/utils/parseHtml.tsx
-
 /**
  * @fileoverview HTML Parser Utility
  * @description Parse simple HTML tags into React components. Provides safe HTML parsing with configurable allowed tags and line break preservation.
@@ -9,12 +7,7 @@
  * @author AMBROISE PARK Consulting
  */
 
-import {
-  createElement,
-  type JSX,
-  type ReactNode,
-  type ReactElement,
-} from 'react';
+import { createElement, type ReactNode } from 'react';
 
 /**
  * Supported HTML tags for parsing
@@ -42,7 +35,8 @@ export interface ParseHtmlOptions {
 }
 
 /**
- * Parse HTML string into React components
+ * Parse HTML string into React components. Tags nest; a tag that is not allowed is left out and
+ * its text kept; a tag never closed ends with its parent.
  *
  * @param html - HTML string to parse
  * @param options - Parsing options
@@ -73,86 +67,41 @@ export function parseHtml(
     return [];
   }
 
-  // Handle line breaks first if enabled
-  let processedHtml = html;
-  if (preserveLineBreaks) {
-    processedHtml = processedHtml.replace(/\n/g, '<br/>');
-  }
-
-  // Split by opening tags
-  const parts = processedHtml.split(/(<[^>]+>)/);
-  const result: ReactNode[] = [];
+  const source = preserveLineBreaks ? html.replace(/\n/g, '<br/>') : html;
+  const parts = source.split(/(<[^>]+>)/);
+  const root: ReactNode[] = [];
+  const open: { tagName: SupportedHtmlTag; children: ReactNode[] }[] = [];
   let key = 0;
 
-  for (let i = 0; i < parts.length; i++) {
-    const part = parts[i];
+  const add = (node: ReactNode) => (open.at(-1)?.children ?? root).push(node);
+  const closeLast = () => {
+    const element = open.pop();
+    if (element) add(createHtmlElement(element.tagName, element.children, className, key++));
+  };
 
-    if (!part) continue;
-
-    // Check if it's a self-closing tag (like <br/> or <br />)
-    const selfClosingMatch = part.match(/^<(\w+)(?:\s[^>]*)?\s*\/>$/);
-    if (selfClosingMatch && selfClosingMatch[1]) {
-      const tagName = selfClosingMatch[1].toLowerCase();
-
-      if (isAllowedTag(tagName, allowedTags)) {
-        // Create the React element for self-closing tags
-        const element = createHtmlElement(tagName, '', className, key++);
-        if (element) {
-          result.push(element);
-        }
-        continue;
-      }
+  parts.forEach((part, i) => {
+    if (i % 2 === 0) {
+      if (part) add(part);
+      return;
     }
+    const tag = part.match(/^<(\/?)(\w+)[^>]*?(\/?)>$/);
+    const tagName = tag?.[2]?.toLowerCase();
+    if (!tag || !tagName || !isAllowedTag(tagName, allowedTags)) return;
 
-    // Check if it's an opening tag
-    const openingTagMatch = part.match(/^<(\w+)(?:\s[^>]*)?>$/);
-    if (openingTagMatch && openingTagMatch[1]) {
-      const tagName = openingTagMatch[1].toLowerCase();
-
-      if (isAllowedTag(tagName, allowedTags)) {
-        // Find the corresponding closing tag using depth tracking
-        // to handle nested identical tags (e.g., <b>outer <b>inner</b> outer</b>)
-        const openingTag = `<${tagName}>`;
-        const closingTag = `</${tagName}>`;
-        let content = '';
-        let j = i + 1;
-        let depth = 1;
-
-        while (j < parts.length && parts[j]) {
-          if (parts[j] === openingTag) {
-            depth++;
-          } else if (parts[j] === closingTag) {
-            depth--;
-            if (depth === 0) {
-              break;
-            }
-          }
-          content += parts[j]!;
-          j++;
-        }
-
-        // Skip past the closing tag part (don't append it to content)
-        // Fall through if j >= parts.length (unclosed tag — render content as-is)
-
-        // Create the React element
-        const element = createHtmlElement(tagName, content, className, key++);
-        if (element) {
-          result.push(element);
-        }
-
-        // Skip processed parts
-        i = j;
-        continue;
-      }
+    if (tag[1]) {
+      const depth = open
+        .map((element) => element.tagName)
+        .lastIndexOf(tagName);
+      while (depth >= 0 && open.length > depth) closeLast();
+    } else if (tagName === 'br' || tag[3]) {
+      add(createHtmlElement(tagName, [], className, key++));
+    } else {
+      open.push({ tagName, children: [] });
     }
+  });
+  while (open.length > 0) closeLast();
 
-    // Regular text content
-    if (part && !part.startsWith('<')) {
-      result.push(part);
-    }
-  }
-
-  return result;
+  return root;
 }
 
 /**
@@ -171,7 +120,7 @@ function isAllowedTag(
  */
 function createHtmlElement(
   tagName: SupportedHtmlTag,
-  content: string,
+  children: ReactNode[],
   className?: string,
   key?: number
 ): ReactNode {
@@ -182,48 +131,18 @@ function createHtmlElement(
 
   switch (tagName) {
     case 'p':
-      return createElement('p', props, content);
+      return createElement('p', props, ...children);
     case 'br':
       return createElement('br', props);
     case 'u':
-      return createElement('u', props, content);
+      return createElement('u', props, ...children);
     case 'i':
     case 'em':
-      return createElement('em', props, content);
+      return createElement('em', props, ...children);
     case 'strong':
     case 'b':
-      return createElement('strong', props, content);
+      return createElement('strong', props, ...children);
     default:
-      return content;
+      return children;
   }
-}
-
-/**
- * Parse HTML and wrap in a single React element
- *
- * @param html - HTML string to parse
- * @param wrapper - Wrapper element type (default: 'div')
- * @param options - Parsing options
- * @returns React element containing parsed HTML
- *
- * @example
- * ```tsx
- * const html = "Hello <u>world</u>";
- * const element = parseHtmlElement(html, 'p');
- * // Returns: <p>Hello <u>world</u></p>
- * ```
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- */
-export function parseHtmlElement(
-  html: string,
-  wrapper: keyof JSX.IntrinsicElements = 'div',
-  options: ParseHtmlOptions = {}
-): ReactElement {
-  const parsed = parseHtml(html, options);
-  const { className } = options;
-
-  return createElement(wrapper, className ? { className } : {}, ...parsed);
 }

@@ -1,5 +1,3 @@
-// packages/components/src/utils/initRipple.ts
-
 /**
  * @fileoverview Ripple effect initialization
  * @description Event delegation for ripple effect on all .dndev-interactive elements.
@@ -45,12 +43,10 @@ function handleRipple(event: PointerEvent): void {
 
   if (!target) return;
 
-  // Check if ripple is disabled via CSS variable
   const styles = getComputedStyle(target);
   const rippleOpacity = parseFloat(styles.getPropertyValue('--ripple-opacity'));
   if (!(rippleOpacity > 0)) return;
 
-  // Get click position relative to the target's padding box (the ripple's containing block)
   const rect = target.getBoundingClientRect();
   const paddingBoxStart = rect.left + target.clientLeft;
   const inlineOffset =
@@ -59,16 +55,12 @@ function handleRipple(event: PointerEvent): void {
       : event.clientX - paddingBoxStart;
   const blockOffset = event.clientY - rect.top - target.clientTop;
 
-  // Diameter = twice the distance to the padding box's farthest corner, so at
-  // scale 1 the circle just covers the element and the wave travels the whole
-  // animation, whatever the element's width (a full-width row included)
   const radius = Math.hypot(
     Math.max(inlineOffset, target.clientWidth - inlineOffset),
     Math.max(blockOffset, target.clientHeight - blockOffset)
   );
   const size = radius * 2;
 
-  // Create ripple element
   const ripple = document.createElement('span');
   ripple.className = 'dndev-ripple';
   ripple.style.cssText = `
@@ -78,15 +70,12 @@ function handleRipple(event: PointerEvent): void {
     inset-block-start: ${blockOffset - radius}px;
   `;
 
-  // Clip inside a dedicated layer: layout rules can override the target's overflow
   const clip = document.createElement('span');
   clip.className = 'dndev-ripple-clip';
   clip.appendChild(ripple);
 
-  // Add to target
   target.appendChild(clip);
 
-  // Remove after animation completes
   ripple.addEventListener(
     'animationend',
     () => {

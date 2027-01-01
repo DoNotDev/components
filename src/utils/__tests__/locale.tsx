@@ -1,5 +1,3 @@
-// packages/components/src/utils/__tests__/locale.tsx
-
 /**
  * @fileoverview Test locale
  * @description `ComponentLocaleProvider` values built from the framework's real `dndev`

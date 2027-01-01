@@ -1,5 +1,3 @@
-// packages/components/src/utils/index.ts
-
 /**
  * @fileoverview Component Utilities Barrel Exports
  * @description Barrel exports for component utility functions.

@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/Reveal/Reveal.tsx
 
 /**
  * @fileoverview Reveal Component
@@ -13,8 +12,8 @@
 import type { ReactNode, ComponentType } from 'react';
 
 import { useViewportVisibility } from '../../hooks/useViewportVisibility';
-import { cn } from '../../utils/helpers';
 import { withCssVars } from '../../utils/cssVars';
+import { cn } from '../../utils/helpers';
 
 /** Props for the Reveal component -- scroll-triggered entrance animations. */
 export interface RevealProps {
@@ -25,14 +24,14 @@ export interface RevealProps {
     | 'top'
     | 'bottom'
     | 'fade-in'
-    | 'alternate-h' // horizontal alternating (left/right)
-    | 'alternate-v'; // vertical alternating (top/bottom)
-  stagger?: number; // milliseconds between items
+    | 'alternate-h'
+    | 'alternate-v';
+  stagger?: number;
   threshold?: number;
-  distance?: number; // animation distance in pixels
-  duration?: number; // animation duration in milliseconds
-  once?: boolean; // if true, only animate once
-  viewport?: boolean; // if true, only animate items in viewport
+  distance?: number;
+  duration?: number;
+  once?: boolean;
+  viewport?: boolean;
   overrides?: Array<{
     index: number;
     direction: 'left' | 'right' | 'top' | 'bottom' | 'fade-in';
@@ -59,8 +58,8 @@ const Reveal: ComponentType<RevealProps> = ({
   threshold,
   distance,
   duration,
-  once = false, // Default to false for re-triggering
-  viewport = true, // Default to true for viewport-based animation
+  once = false,
+  viewport = true,
   overrides = [],
   className,
   children,
@@ -68,23 +67,17 @@ const Reveal: ComponentType<RevealProps> = ({
   const {
     ref: containerRef,
     isVisible,
-    hasTriggered,
-    visibleItems,
     isItemVisible,
   } = useViewportVisibility({
     threshold,
     once,
     trackItems: viewport,
-    enableScrollListener: viewport,
   });
 
-  // Calculate direction for each item
   const getItemDirection = (index: number): string => {
-    // Check for override first
     const override = overrides.find((o) => o.index === index);
     if (override) return override.direction;
 
-    // Apply pattern-based direction
     switch (direction) {
       case 'alternate-h':
         return index % 2 === 0 ? 'left' : 'right';
@@ -95,8 +88,6 @@ const Reveal: ComponentType<RevealProps> = ({
     }
   };
 
-  // Render items with proper stagger timing
-  // Always wrap in div - no cloneElement needed (React 19 compatible)
   const renderItems = () =>
     items.map((item, index) => {
       const itemDirection = getItemDirection(index);
@@ -105,8 +96,6 @@ const Reveal: ComponentType<RevealProps> = ({
 
       return (
         <div
-          // Index keys are intentional — items don't have stable IDs and the list
-          // order is fixed for animation stagger purposes.
           key={index}
           className="dndev-reveal-item"
           data-direction={itemDirection}
@@ -122,7 +111,7 @@ const Reveal: ComponentType<RevealProps> = ({
             }),
           })}
         >
-          {item}
+          <div className="dndev-reveal-content">{item}</div>
         </div>
       );
     });

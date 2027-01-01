@@ -1,5 +1,3 @@
-// packages/components/src/atomic/List/index.tsx
-
 /**
  * @fileoverview List component
  * @description Simple list component for bullet points, numbered lists, and feature lists
@@ -112,7 +110,6 @@ const List = ({
       {...props}
     >
       {items.map((item, index) => {
-        // Handle string/number - apply container icon if provided
         if (typeof item === 'string' || typeof item === 'number') {
           if (icon) {
             return (
@@ -129,7 +126,6 @@ const List = ({
           );
         }
 
-        // Handle ReactNode (JSX elements)
         if (!item || typeof item !== 'object' || !('content' in item)) {
           return (
             <li key={index} className="dndev-list-item" data-plain="true">
@@ -138,7 +134,6 @@ const List = ({
           );
         }
 
-        // Handle ListItem object - item icon takes precedence over container icon
         const listItem = item as ListItem;
         const itemIcon = listItem.icon ?? icon;
         return (

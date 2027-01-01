@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Collapsible/__tests__/CollapsibleClosedContent.test.tsx
-
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -10,12 +8,10 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import Collapsible from '../index';
 
-// DOM from the vitest environment (happy-dom); act() without testing-library needs the flag.
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: ReturnType<typeof createRoot>[] = [];
 
 beforeAll(() => {
-  // The real stylesheet: closed content is hidden by CSS, not unmounted.
   const style = document.createElement('style');
   style.textContent = readFileSync(resolve(__dirname, '../Collapsible.css'), 'utf-8');
   document.head.append(style);

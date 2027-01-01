@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Badge/index.tsx
-
 /**
  * @fileoverview Badge component
  * @description Status indicator component with semantic variants.

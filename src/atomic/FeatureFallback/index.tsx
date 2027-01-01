@@ -1,5 +1,3 @@
-// packages/components/src/atomic/FeatureFallback/index.tsx
-
 /**
  * @fileoverview Feature fallback component for unavailable features
  * @description Generic fallback component that displays when features are not available, providing consistent UX across all feature packages. Includes a higher-order component wrapper for conditional feature rendering.
@@ -44,8 +42,6 @@ function FeatureFallback({
   className = '',
   helpText,
 }: FeatureFallbackProps) {
-  // App text as is; else the translated default (a client text node: this component
-  // stays server-safe)
   const values = { featureName };
   const defaultMessage = message || (
     <ComponentLabelText labelKey="featureFallback.message" values={values} />

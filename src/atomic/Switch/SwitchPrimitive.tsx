@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Switch/SwitchPrimitive.tsx
 
 /**
  * @fileoverview Switch Primitive

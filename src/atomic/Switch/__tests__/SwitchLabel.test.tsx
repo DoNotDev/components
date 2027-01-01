@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Switch/__tests__/SwitchLabel.test.tsx
-
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
@@ -18,7 +16,6 @@ describe('Switch label', () => {
     );
     const control = screen.getByRole('switch', { name: 'Remettre en stock' });
     const label = screen.getByText('Remettre en stock');
-    // Switch first, label after
     expect(
       control.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();

@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Tag/index.tsx
 
 /**
  * @fileoverview Tag component
@@ -15,6 +14,7 @@ import { X } from 'lucide-react';
 import type { HTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '../../utils/helpers';
+import { pressableAttrs } from '../../utils/pressable';
 import { componentLabel, useComponentTranslate } from '../../utils/translator';
 import Icon from '../Icons/Icon';
 import './Tag.css';
@@ -80,6 +80,7 @@ const Tag = ({
   size,
   interactive,
   onClick,
+  onKeyDown,
   onRemove,
   removeLabel: removeLabelProp,
   disabled,
@@ -100,7 +101,10 @@ const Tag = ({
       )}
       onClick={!disabled && isInteractive ? onClick : undefined}
       role={isInteractive ? 'button' : undefined}
-      tabIndex={isInteractive && !disabled ? 0 : undefined}
+      onKeyDown={onKeyDown}
+      {...(isInteractive && !disabled
+        ? pressableAttrs<HTMLSpanElement>(() => onClick?.(), onKeyDown)
+        : undefined)}
       aria-disabled={disabled}
       {...props}
     >

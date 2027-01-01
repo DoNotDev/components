@@ -1,5 +1,3 @@
-// packages/components/src/atomic/VisuallyHidden/index.tsx
-
 /**
  * @fileoverview VisuallyHidden component
  * @description Visually hidden component for accessibility (screen reader only)

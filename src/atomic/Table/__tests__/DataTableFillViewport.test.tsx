@@ -1,14 +1,9 @@
-// packages/components/src/atomic/Table/__tests__/DataTableFillViewport.test.tsx
-
 import { describe, it, expect } from 'vitest';
 
 import { render } from '../../../utils/__tests__/locale';
 import { fillBlockSize } from '../fillViewport';
 import { DataTable } from '../index';
 
-// `fillViewport`: the table's scroll area takes the height the page leaves it (the scroll
-// container's visible height minus what is above the table and under it), applied by
-// Table.css from 1024px. happy-dom has no layout: element boxes are set by hand.
 
 function box(element: Element, top: number, height: number) {
   element.getBoundingClientRect = () =>
@@ -32,8 +27,6 @@ function page(scrollTop: number) {
   section.append(root);
   main.append(section);
   document.body.append(main);
-  // main's top at 64 (app header); the table starts 150px into the page, 500px high,
-  // 40px of pagination under it inside the DataTable.
   box(main, 64, 800);
   box(wrapper, 64 + 150 - scrollTop, 500);
   box(root, 64 + 100 - scrollTop, 50 + 500 + 40);
@@ -43,7 +36,6 @@ function page(scrollTop: number) {
 describe('DataTable fillViewport', () => {
   it('leaves the visible height minus what is above and under the table', () => {
     const { main, wrapper, root } = page(0);
-    // 800 - 150 above - (40 pagination + 24 section + 8 main padding)
     expect(fillBlockSize(wrapper, root)).toBe(578);
     main.remove();
   });

@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Avatar/index.tsx
-
 /**
  * @fileoverview Avatar component
  * @description Accessible avatar component built on Radix UI primitives. Provides image and fallback support.

@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Alert/index.tsx
-
 /**
  * @fileoverview Alert component
  * @description Attention-grabbing alert component with semantic variants and icons
@@ -23,11 +21,11 @@ import Stack from '../Stack';
  * Maps: ERROR -> destructive, INFO -> accent
  */
 export const ALERT_VARIANT = {
-  DEFAULT: THEME_VARIANT.MUTED, // default alert uses muted
-  ERROR: 'error', // maps to destructive
+  DEFAULT: THEME_VARIANT.MUTED,
+  ERROR: 'error',
   WARNING: THEME_VARIANT.WARNING,
   SUCCESS: THEME_VARIANT.SUCCESS,
-  INFO: 'info', // maps to accent
+  INFO: 'info',
 } as const;
 
 const alertVariants = cva('dndev-surface', {
@@ -102,13 +100,12 @@ const Alert = ({
 
   const IconComponent = iconMap[variant || ALERT_VARIANT.DEFAULT];
 
-  // Map Alert semantic variants to theme variants for data-variant
   const getThemeVariant = (alertVariant?: AlertVariant) => {
     if (!alertVariant || alertVariant === ALERT_VARIANT.DEFAULT)
       return THEME_VARIANT.MUTED;
     if (alertVariant === ALERT_VARIANT.ERROR) return THEME_VARIANT.DESTRUCTIVE;
     if (alertVariant === ALERT_VARIANT.INFO) return THEME_VARIANT.ACCENT;
-    return alertVariant; // SUCCESS, WARNING are already theme variants
+    return alertVariant;
   };
 
   const variantAttrs = getVariantDataAttrs({

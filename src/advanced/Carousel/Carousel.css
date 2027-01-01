@@ -1,5 +1,3 @@
-/* packages/components/src/advanced/Carousel/Carousel.css */
-
 /* Horizontal drags belong to the swipe handler, vertical pans still scroll the page.
    Declared in CSS because React's touchmove listener is passive (no preventDefault). */
 .dndev-carousel-track {

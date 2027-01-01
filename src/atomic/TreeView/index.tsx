@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/TreeView/index.tsx
 
 /**
  * @fileoverview TreeView component
@@ -15,7 +14,7 @@
 
 import { ChevronRight } from 'lucide-react';
 import type { LucideProps } from 'lucide-react';
-import { forwardRef, memo, useCallback, useRef, useState } from 'react';
+import { forwardRef, useRef, useState } from 'react';
 import type {
   ComponentType,
   HTMLAttributes,
@@ -99,28 +98,28 @@ export interface TreeViewProps extends Omit<
   className?: string;
 }
 
-/** Flatten visible nodes for keyboard navigation */
+/** A node on screen, with the node it belongs to. */
+interface VisibleNode {
+  node: TreeNode;
+  parent?: TreeNode;
+}
+
+/** The nodes on screen, from top to bottom. */
 function getVisibleNodes(
   nodes: TreeNode[],
-  expandedSet: Set<string>
-): TreeNode[] {
-  const result: TreeNode[] = [];
-  function walk(items: TreeNode[]) {
-    for (const node of items) {
-      result.push(node);
-      if (node.children && expandedSet.has(node.id)) {
-        walk(node.children);
-      }
-    }
-  }
-  walk(nodes);
-  return result;
+  expandedSet: Set<string>,
+  parent?: TreeNode
+): VisibleNode[] {
+  return nodes.flatMap((node) => [
+    { node, parent },
+    ...(node.children && expandedSet.has(node.id)
+      ? getVisibleNodes(node.children, expandedSet, node)
+      : []),
+  ]);
 }
 
 /** Type-ahead search timeout */
 const TYPE_AHEAD_TIMEOUT = 500;
-
-// --- TreeViewNode (recursive, memoized) ---
 
 interface TreeViewNodeProps {
   node: TreeNode;
@@ -138,7 +137,7 @@ interface TreeViewNodeProps {
   onFocus: (id: string) => void;
 }
 
-const TreeViewNode = memo(function TreeViewNode({
+function TreeViewNode({
   node,
   level,
   posInSet,
@@ -182,10 +181,11 @@ const TreeViewNode = memo(function TreeViewNode({
       aria-disabled={node.disabled || undefined}
       tabIndex={isFocused ? 0 : -1}
       data-id={node.id}
-      onFocus={() => onFocus(node.id)}
+      onFocus={(e) => {
+        if (e.target === e.currentTarget) onFocus(node.id);
+      }}
     >
       <span className="dndev-tree-node-content" onClick={handleClick}>
-        {/* Expand chevron or leaf spacer */}
         <span
           className="dndev-tree-node-expand"
           data-leaf={!isBranch || undefined}
@@ -194,20 +194,17 @@ const TreeViewNode = memo(function TreeViewNode({
           {isBranch && <ChevronRight />}
         </span>
 
-        {/* Node icon */}
         {nodeIcon && (
           <span className="dndev-tree-node-icon" aria-hidden="true">
             <Icon icon={nodeIcon} />
           </span>
         )}
 
-        {/* Label */}
         <span className="dndev-tree-node-label">{node.label}</span>
       </span>
 
-      {/* Children group */}
-      {isBranch && node.children!.length > 0 && (
-        <ul role="group" data-state={isExpanded ? 'open' : 'closed'}>
+      {isExpanded && node.children!.length > 0 && (
+        <ul role="group">
           {node.children!.map((child, i) => (
             <TreeViewNode
               key={child.id}
@@ -230,9 +227,7 @@ const TreeViewNode = memo(function TreeViewNode({
       )}
     </li>
   );
-});
-
-// --- TreeView (root) ---
+}
 
 /**
  * Accessible hierarchical tree component following the WAI-ARIA TreeView pattern.
@@ -305,7 +300,6 @@ const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function TreeView(
   },
   ref
 ) {
-  // --- Expanded state ---
   const [internalExpanded, setInternalExpanded] = useState<Set<string>>(
     () => new Set(defaultExpanded ?? [])
   );
@@ -316,7 +310,6 @@ const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function TreeView(
       : new Set(expanded)
     : internalExpanded;
 
-  // --- Selected state ---
   const [internalSelected, setInternalSelected] = useState<Set<string>>(
     () => new Set(defaultSelected ?? [])
   );
@@ -327,203 +320,150 @@ const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function TreeView(
       : new Set(selected)
     : internalSelected;
 
-  // --- Focus state (ref-based, no re-render) ---
-  const [focusedId, setFocusedId] = useState<string | null>(
-    nodes[0]?.id ?? null
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const visible = getVisibleNodes(nodes, expandedSet);
+  const currentIndex = Math.max(
+    visible.findIndex(({ node }) => node.id === focusedId),
+    0
   );
+  const currentItem = visible[currentIndex];
 
-  // --- Type-ahead ---
   const typeAheadRef = useRef('');
   const typeAheadTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // --- Node map for O(1) lookups ---
-  const nodeMapRef = useRef<Map<string, TreeNode>>(new Map());
-  const parentMapRef = useRef<Map<string, string | null>>(new Map());
+  const toggleExpand = (node: TreeNode) => {
+    const next = new Set(expandedSet);
+    if (next.has(node.id)) {
+      next.delete(node.id);
+    } else {
+      next.add(node.id);
+    }
+    if (!isExpandedControlled) setInternalExpanded(next);
+    onExpand?.(next, node);
+  };
 
-  // Rebuild maps when nodes change
-  const buildMaps = useCallback(
-    (items: TreeNode[], parentId: string | null = null) => {
-      for (const node of items) {
-        nodeMapRef.current.set(node.id, node);
-        parentMapRef.current.set(node.id, parentId);
-        if (node.children) buildMaps(node.children, node.id);
-      }
-    },
-    []
-  );
-
-  // Rebuild on every render (cheap for <1000 nodes)
-  nodeMapRef.current.clear();
-  parentMapRef.current.clear();
-  buildMaps(nodes);
-
-  // --- Actions ---
-  const toggleExpand = useCallback(
-    (node: TreeNode) => {
-      const next = new Set(expandedSet);
+  const toggleSelect = (node: TreeNode) => {
+    if (node.disabled) return;
+    let next: Set<string>;
+    if (selectionMode === 'single') {
+      next = new Set(selectedSet.has(node.id) ? [] : [node.id]);
+    } else {
+      next = new Set(selectedSet);
       if (next.has(node.id)) {
         next.delete(node.id);
       } else {
         next.add(node.id);
       }
-      if (!isExpandedControlled) setInternalExpanded(next);
-      onExpand?.(next, node);
-    },
-    [expandedSet, isExpandedControlled, onExpand]
-  );
+    }
+    if (!isSelectedControlled) setInternalSelected(next);
+    onSelect?.(next, node);
+  };
 
-  const toggleSelect = useCallback(
-    (node: TreeNode) => {
-      if (node.disabled) return;
-      let next: Set<string>;
-      if (selectionMode === 'single') {
-        next = new Set(selectedSet.has(node.id) ? [] : [node.id]);
-      } else {
-        next = new Set(selectedSet);
-        if (next.has(node.id)) {
-          next.delete(node.id);
+  const handleKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
+    if (!currentItem) return;
+    const { node: current, parent } = currentItem;
+
+    const focusNode = (id: string) => {
+      setFocusedId(id);
+      const el = e.currentTarget.querySelector<HTMLElement>(
+        `[data-id="${CSS.escape(id)}"]`
+      );
+      el?.focus();
+    };
+
+    switch (e.key) {
+      case 'ArrowDown': {
+        e.preventDefault();
+        const next = visible[currentIndex + 1]?.node;
+        if (next) focusNode(next.id);
+        break;
+      }
+      case 'ArrowUp': {
+        e.preventDefault();
+        const prev = visible[currentIndex - 1]?.node;
+        if (prev) focusNode(prev.id);
+        break;
+      }
+      case 'ArrowRight': {
+        e.preventDefault();
+        if (current.children !== undefined) {
+          if (!expandedSet.has(current.id)) {
+            toggleExpand(current);
+          } else if (current.children.length > 0 && current.children[0]) {
+            focusNode(current.children[0].id);
+          }
+        }
+        break;
+      }
+      case 'ArrowLeft': {
+        e.preventDefault();
+        if (current.children !== undefined && expandedSet.has(current.id)) {
+          toggleExpand(current);
         } else {
-          next.add(node.id);
+          if (parent) focusNode(parent.id);
         }
+        break;
       }
-      if (!isSelectedControlled) setInternalSelected(next);
-      onSelect?.(next, node);
-    },
-    [selectionMode, selectedSet, isSelectedControlled, onSelect]
-  );
-
-  // --- Keyboard handler (WAI-ARIA TreeView pattern) ---
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLUListElement>) => {
-      const visible = getVisibleNodes(nodes, expandedSet);
-      const currentIndex = visible.findIndex((n) => n.id === focusedId);
-
-      const focusNode = (id: string) => {
-        setFocusedId(id);
-        // Focus the DOM element
-        const el = e.currentTarget.querySelector<HTMLElement>(
-          `[data-id="${CSS.escape(id)}"]`
-        );
-        el?.focus();
-      };
-
-      const current = visible[currentIndex] ?? visible[0];
-      if (!current) return;
-
-      switch (e.key) {
-        case 'ArrowDown': {
-          e.preventDefault();
-          const next = visible[currentIndex + 1];
-          if (next) focusNode(next.id);
-          break;
-        }
-        case 'ArrowUp': {
-          e.preventDefault();
-          const prev = visible[currentIndex - 1];
-          if (prev) focusNode(prev.id);
-          break;
-        }
-        case 'ArrowRight': {
-          e.preventDefault();
-          if (current.children !== undefined) {
-            if (!expandedSet.has(current.id)) {
-              // Expand
-              toggleExpand(current);
-            } else if (current.children.length > 0 && current.children[0]) {
-              // Move to first child
-              focusNode(current.children[0].id);
-            }
-          }
-          break;
-        }
-        case 'ArrowLeft': {
-          e.preventDefault();
-          if (current.children !== undefined && expandedSet.has(current.id)) {
-            // Collapse
-            toggleExpand(current);
-          } else {
-            // Move to parent
-            const parentId = parentMapRef.current.get(current.id);
-            if (parentId) focusNode(parentId);
-          }
-          break;
-        }
-        case 'Home': {
-          e.preventDefault();
-          const first = visible[0];
-          if (first) focusNode(first.id);
-          break;
-        }
-        case 'End': {
-          e.preventDefault();
-          const last = visible[visible.length - 1];
-          if (last) focusNode(last.id);
-          break;
-        }
-        case 'Enter':
-        case ' ': {
-          e.preventDefault();
-          if (current.disabled) break;
-          if (selectionMode === 'none' && current.children !== undefined) {
-            toggleExpand(current);
-          } else if (selectionMode !== 'none') {
-            toggleSelect(current);
-          }
-          break;
-        }
-        case '*': {
-          // Expand all siblings at current level
-          e.preventDefault();
-          const parentId = parentMapRef.current.get(current.id);
-          const siblings = parentId
-            ? (nodeMapRef.current.get(parentId)?.children ?? [])
-            : nodes;
-          const next = new Set(expandedSet);
-          let changed = false;
-          for (const sib of siblings) {
-            if (sib.children !== undefined && !next.has(sib.id)) {
-              next.add(sib.id);
-              changed = true;
-            }
-          }
-          if (changed) {
-            if (!isExpandedControlled) setInternalExpanded(next);
-            onExpand?.(next, current);
-          }
-          break;
-        }
-        default: {
-          // Type-ahead: single printable character
-          if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
-            e.preventDefault();
-            clearTimeout(typeAheadTimerRef.current);
-            typeAheadRef.current += e.key.toLowerCase();
-            typeAheadTimerRef.current = setTimeout(() => {
-              typeAheadRef.current = '';
-            }, TYPE_AHEAD_TIMEOUT);
-
-            const search = typeAheadRef.current;
-            const match = visible.find((n) => {
-              const label = typeof n.label === 'string' ? n.label : '';
-              return label.toLowerCase().startsWith(search);
-            });
-            if (match) focusNode(match.id);
-          }
-          break;
-        }
+      case 'Home': {
+        e.preventDefault();
+        const first = visible[0]?.node;
+        if (first) focusNode(first.id);
+        break;
       }
-    },
-    [
-      nodes,
-      expandedSet,
-      focusedId,
-      selectionMode,
-      toggleExpand,
-      toggleSelect,
-      isExpandedControlled,
-      onExpand,
-    ]
-  );
+      case 'End': {
+        e.preventDefault();
+        const last = visible[visible.length - 1]?.node;
+        if (last) focusNode(last.id);
+        break;
+      }
+      case 'Enter':
+      case ' ': {
+        e.preventDefault();
+        if (current.disabled) break;
+        if (selectionMode === 'none' && current.children !== undefined) {
+          toggleExpand(current);
+        } else if (selectionMode !== 'none') {
+          toggleSelect(current);
+        }
+        break;
+      }
+      case '*': {
+        e.preventDefault();
+        const siblings = parent?.children ?? nodes;
+        const next = new Set(expandedSet);
+        let changed = false;
+        for (const sib of siblings) {
+          if (sib.children !== undefined && !next.has(sib.id)) {
+            next.add(sib.id);
+            changed = true;
+          }
+        }
+        if (changed) {
+          if (!isExpandedControlled) setInternalExpanded(next);
+          onExpand?.(next, current);
+        }
+        break;
+      }
+      default: {
+        if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+          e.preventDefault();
+          clearTimeout(typeAheadTimerRef.current);
+          typeAheadRef.current += e.key.toLowerCase();
+          typeAheadTimerRef.current = setTimeout(() => {
+            typeAheadRef.current = '';
+          }, TYPE_AHEAD_TIMEOUT);
+
+          const search = typeAheadRef.current;
+          const match = visible.find(({ node }) => {
+            const label = typeof node.label === 'string' ? node.label : '';
+            return label.toLowerCase().startsWith(search);
+          });
+          if (match) focusNode(match.node.id);
+        }
+        break;
+      }
+    }
+  };
 
   return (
     <ul
@@ -545,7 +485,7 @@ const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function TreeView(
           setSize={nodes.length}
           expandedSet={expandedSet}
           selectedSet={selectedSet}
-          focusedId={focusedId}
+          focusedId={currentItem?.node.id ?? null}
           selectionMode={selectionMode}
           branchIcon={branchIcon}
           leafIcon={leafIcon}

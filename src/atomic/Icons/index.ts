@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Icons/index.ts
-
 /**
  * @fileoverview Icons Barrel Export
  * @description Exports all Icon components including generic Icon, IconBox, and Partner icons.

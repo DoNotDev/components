@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// packages/components/src/atomic/Card/__tests__/CardOnClick.test.tsx
 
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';

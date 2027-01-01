@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/hooks/useClickOutside.ts
 
 /**
  * @fileoverview useClickOutside Hook - Click Outside Detection
@@ -105,7 +104,6 @@ export function useClickOutside<T extends HTMLElement>(
 ): void {
   const handlerRef = useRef(handler);
 
-  // Update handler ref when handler changes
   useEffect(() => {
     handlerRef.current = handler;
   }, [handler]);
@@ -115,24 +113,20 @@ export function useClickOutside<T extends HTMLElement>(
       return;
     }
 
-    // CSR/SSR safe check
     if (typeof window === 'undefined') {
       return;
     }
 
     const handleClickOutside = (event: MouseEvent | TouchEvent) => {
       if (!event.target) return;
-      // Check if ref exists and if the click is outside
       if (ref.current && !ref.current.contains(event.target as Node)) {
         handlerRef.current(event);
       }
     };
 
-    // Add event listeners
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('touchstart', handleClickOutside);
 
-    // Cleanup function
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);

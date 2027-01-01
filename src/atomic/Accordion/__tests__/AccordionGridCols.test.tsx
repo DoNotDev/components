@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Accordion/__tests__/AccordionGridCols.test.tsx
-
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 

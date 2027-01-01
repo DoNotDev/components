@@ -1,5 +1,3 @@
-// packages/components/src/utils/variants.ts
-
 /**
  * @fileoverview Shared variant utilities
  * @description DRY variant functions used across multiple components

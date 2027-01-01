@@ -1,5 +1,3 @@
-// packages/components/src/utils/helpers.ts
-
 /**
  * @fileoverview Component Helper Utilities
  * @description Provides utility functions for component styling and class name management.

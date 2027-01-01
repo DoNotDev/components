@@ -23,7 +23,6 @@ describe('List ordered', () => {
     expect(container.querySelector('ul')?.hasAttribute('data-ordered')).toBe(false);
   });
 
-  // Items are display:flex, which suppresses ::marker: the numbers must come from a counter.
   it('draws the numbers with a counter, since flex items have no ::marker', () => {
     expect(css).toMatch(/&\[data-ordered='true'\]:not\(\[data-marker='none'\]\)\s*\{[^}]*counter-reset:\s*dndev-list-item;/);
     expect(css).toMatch(/counter-increment:\s*dndev-list-item;/);

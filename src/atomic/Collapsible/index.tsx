@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Collapsible/index.tsx
 
 /**
  * @fileoverview Collapsible component
@@ -132,8 +131,6 @@ function Collapsible({
       );
     }
 
-    // asChild needs one element to merge props into; a string or fragment
-    // has none, so it gets Radix's default <button> instead.
     if (isValidElement(trigger) && trigger.type !== Fragment) {
       return <CollapsibleTrigger asChild>{trigger}</CollapsibleTrigger>;
     }

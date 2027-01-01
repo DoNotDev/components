@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Table/fillViewport.ts
-
 /**
  * @fileoverview DataTable `fillViewport`
  * @description The table's scroll area takes the height its page leaves it: the visible
@@ -58,7 +56,6 @@ export function fillBlockSize(wrapper: HTMLElement, root: HTMLElement): number {
     const parent = node.parentElement;
     const parentStyle = getComputedStyle(parent);
     below += px(getComputedStyle(node).marginBlockEnd) + px(parentStyle.paddingBlockEnd);
-    // The container's border is outside its clientHeight.
     if (parent !== container) below += px(parentStyle.borderBlockEndWidth);
   }
   return Math.floor(container.clientHeight - top - below);
@@ -87,8 +84,6 @@ export function useFillViewport(
         wrapper.style.setProperty(FILL_BLOCK_SIZE_VAR, size);
     };
     const container = scrollContainerOf(wrapper);
-    // Next frame: the new size resizes the observed DataTable, never within the callback
-    // (no ResizeObserver loop error).
     let frame = 0;
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);

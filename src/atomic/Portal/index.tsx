@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Portal/index.tsx
-
 /**
  * @fileoverview Portal component
  * @description Portal component for rendering content outside the DOM hierarchy

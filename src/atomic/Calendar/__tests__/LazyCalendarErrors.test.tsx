@@ -1,7 +1,6 @@
 import { render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// The calendar chunk fails to load
 vi.mock('../index', () => {
   throw new Error('chunk load failed');
 });

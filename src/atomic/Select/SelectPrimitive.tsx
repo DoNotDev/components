@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Select/SelectPrimitive.tsx
 
 /**
  * @fileoverview Select Primitive
@@ -13,9 +12,13 @@
 import * as SelectPrimitive from '@radix-ui/react-select';
 import type { ComponentProps } from 'react';
 
+import { useOverlayOpen } from '../../hooks/useCloseOnBack';
 import { cn } from '../../utils/helpers';
 
-const SelectRootPrimitive = SelectPrimitive.Root;
+/** Select root (Radix `Root`). The phone's Back closes its list. */
+const SelectRootPrimitive = (
+  props: ComponentProps<typeof SelectPrimitive.Root>
+) => <SelectPrimitive.Root {...props} {...useOverlayOpen(props)} />;
 
 const SelectGroupPrimitive = ({
   className,

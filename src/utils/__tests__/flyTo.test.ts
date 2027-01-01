@@ -68,7 +68,6 @@ describe('flyTo', () => {
     for (const frame of keyframes) {
       expect(Object.keys(frame).filter((key) => key !== 'offset').sort()).toEqual(['opacity', 'transform']);
     }
-    // Centre (200, 500) to centre (920, 30), landing at the target's size (40 / 200).
     expect(keyframes.at(-1)?.transform).toBe('translate(720px, -470px) scale(0.2)');
 
     for (const listener of listeners.finish) listener();
@@ -115,14 +114,11 @@ describe('flyTo', () => {
 
   it('flies an off-screen source from its box clamped just beyond the nearest viewport edge(s)', () => {
     const target = box('button', rect(900, 10, 40, 40));
-    // Below the fold (viewport 1000 × 800): enters from the bottom edge.
     expect(flyTo(box('div', rect(100, 2000, 100, 100)), target)).not.toBeNull();
-    // Above and beyond the end: enters from the top-right corner.
     expect(flyTo(box('div', rect(1500, -600, 100, 100)), target)).not.toBeNull();
     const [below, corner] = animations.map(({ element }) => (element as HTMLElement).style);
     expect([below.top, below.left]).toEqual(['800px', '100px']);
     expect([corner.top, corner.left]).toEqual(['-100px', '1000px']);
-    // Centre (150, 850) to centre (920, 30); centre (1050, -50) to centre (920, 30).
     expect(animations[0].keyframes.at(-1)?.transform).toBe('translate(770px, -820px) scale(0.4)');
     expect(animations[1].keyframes.at(-1)?.transform).toBe('translate(-130px, 80px) scale(0.4)');
   });

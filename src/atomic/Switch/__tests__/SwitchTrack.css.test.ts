@@ -1,9 +1,3 @@
-// packages/components/src/atomic/Switch/__tests__/SwitchTrack.css.test.ts
-// The switch's track is visible without a variant (2026-12-14): `.dndev-switch` sets its own
-// --control-bg / --control-border (it does not carry `.dndev-control`, which defines them); before,
-// a Switch without `variant` had no track background or border, only its thumb showed. While on,
-// the thumb takes the surface colour, readable on the filled track.
-
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 

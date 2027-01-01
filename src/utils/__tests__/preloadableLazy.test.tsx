@@ -27,7 +27,6 @@ describe('preloadableLazy', () => {
     const Lazy = preloadableLazy(async () => ({ default: Hello }));
     await Lazy.preload();
 
-    // No Suspense boundary and no await: a component that suspended would throw here
     const { container } = render(<Lazy name="Ada" />);
 
     expect(container.textContent).toBe('Hello Ada');

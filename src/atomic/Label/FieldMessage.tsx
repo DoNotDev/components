@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Label/FieldMessage.tsx
-
 /**
  * @fileoverview FieldMessage component
  * @description The one message slot under a form control: helper text, or the
@@ -31,9 +29,9 @@
 
 import './Label.css';
 
+import { CircleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { CircleAlert } from 'lucide-react';
 
 import { cn } from '../../utils/helpers';
 import Icon from '../Icons/Icon';

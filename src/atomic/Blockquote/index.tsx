@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Blockquote/index.tsx
-
 /**
  * @fileoverview Blockquote component
  * @description Semantic blockquote component for quotes and testimonials
@@ -13,7 +11,6 @@ import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '../../utils/helpers';
-import Stack from '../Stack';
 import Text, { TEXT_VARIANT } from '../Text';
 
 /**

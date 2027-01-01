@@ -1,5 +1,3 @@
-/* packages/components/src/styles/variables.css */
-
 :root {
   /* Breakpoints: no tokens. The one source is BREAKPOINT_THRESHOLDS
      (core/types/src/layout/breakpoint.ts: 768 tablet, 1024 laptop, 1440 desktop); CSS

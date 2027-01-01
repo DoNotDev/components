@@ -1,12 +1,10 @@
-// packages/components/src/atomic/Table/__tests__/DataTableLoading.test.tsx
-
 import { act, fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { render } from '../../../utils/__tests__/locale';
+import type { TablePendingChanges } from '../editing';
 import { DataTable } from '../index';
 import type { TableColumn } from '../index';
-import type { TablePendingChanges } from '../editing';
 
 type Row = {
   name: string;
@@ -21,7 +19,6 @@ const ROWS: Row[] = [
   { name: 'Beta', missing: [], meta: { id: 'b', label: 'Second' }, price: 20, note: 'Ready' },
 ];
 
-// Like a business price helper, this deliberately requires a real number.
 const toCents = (price: number) => Math.round(Number(price.toFixed(2)) * 100);
 
 const MODES = [
@@ -78,7 +75,6 @@ describe('DataTable loading slots', () => {
     );
     const { container, rerender } = render(view(true, []));
 
-    // A table that does not edit opens rows by the row itself: no open cell
     const openByRow = !editable && navigation === 'open';
     const utilities = openByRow ? 1 : 2;
     const assertLoading = () => {
@@ -138,7 +134,6 @@ describe('DataTable loading slots', () => {
         expect(callback.mock.calls[index][0]).toBe(value);
       }
     }
-    // Editable cells show `render` of their value too (the editor opens on focus)
     expect(nameRender).toHaveBeenCalledWith(ROWS[0].name, ROWS[0], 0);
     if (editable) {
       const display = container.querySelector<HTMLElement>('[data-edit-row="0"][data-edit-col="0"]')!;
@@ -176,13 +171,11 @@ describe('DataTable loading slots', () => {
       expect(getRowHref).toHaveBeenCalledWith(ROWS[0]);
     }
 
-    // Refetch retains stale records and selection, but neither can reach callbacks.
     callbacks.forEach((callback) => callback.mockClear());
     rerender(view(true, ROWS));
     assertLoading();
 
     rerender(view(false, []));
-    // No rows: the one full-width empty row
     expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
     expect(container.querySelector('tbody td.dndev-table-empty')?.getAttribute('colspan')).toBe(String(columns.length + utilities));
     expect(container.querySelectorAll('.dndev-skeleton')).toHaveLength(0);

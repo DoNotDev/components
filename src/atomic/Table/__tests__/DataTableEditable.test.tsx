@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Table/__tests__/DataTableEditable.test.tsx
-
 import { act, fireEvent, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, it, expect } from 'vitest';
@@ -126,16 +124,13 @@ describe('DataTable editable', () => {
     const brand = cell(0, 2);
     expect(brand.tagName).toBe('DIV');
     expect(brand.textContent).toBe('Brand One');
-    // No editor until focused (the texts carry the editor's role and name)
     expect(document.querySelector('.dndev-table-cell-editor')).toBeNull();
     const price = edit(0, 1);
     expect(price.tagName).toBe('INPUT');
     expect(document.activeElement).toBe(price);
     expect(price.value).toBe('10');
-    // Text selected: typing replaces it, like a spreadsheet
     expect(price.selectionStart).toBe(0);
     expect(price.selectionEnd).toBe(2);
-    // Same cell, no own box: the editor sits where the text was
     expect(price.closest('td')?.getAttribute('data-editable')).toBe('true');
     fireEvent.blur(price);
     expect(cell(0, 1).tagName).toBe('DIV');
@@ -143,7 +138,6 @@ describe('DataTable editable', () => {
 
   it('names the focusable text after its column, with the role of its editor', () => {
     render(<Harness />);
-    // Keyboard / screen-reader users hear which column the focus reached
     const prices = screen.getAllByRole('textbox', { name: 'Price' });
     expect(prices).toHaveLength(ROWS.length);
     expect(prices[0]).toBe(cell(0, 1));
@@ -152,7 +146,6 @@ describe('DataTable editable', () => {
     const brand = screen.getAllByRole('combobox', { name: 'Brand' })[0]!;
     expect(brand).toBe(cell(0, 2));
     expect(brand.getAttribute('aria-expanded')).toBe('false');
-    // Focus still opens the editor, same role and name
     const editor = edit(0, 1);
     expect(editor.tagName).toBe('INPUT');
     expect(screen.getAllByRole('textbox', { name: 'Price' })[0]).toBe(editor);
@@ -199,7 +192,6 @@ describe('DataTable editable', () => {
     const next = cell(1, 0);
     expect(next.tagName).toBe('INPUT');
     expect(document.activeElement).toBe(next);
-    // ArrowUp goes back
     act(() => {
       fireEvent.keyDown(next, { key: 'ArrowUp' });
     });
@@ -256,7 +248,6 @@ describe('DataTable editable', () => {
     fireEvent.blur(price);
     expect(latest).toEqual({ a: { price: 'abc' } });
     expect(cell(0, 1).closest('td')?.getAttribute('data-invalid')).toBe('true');
-    // Shown as typed (what the save will reject)
     expect(cell(0, 1).textContent).toBe('abc');
   });
 
@@ -273,18 +264,15 @@ describe('DataTable editable', () => {
     const { container } = render(<Harness />);
     const before = container.querySelector('table')!.previousElementSibling;
     const boxes = screen.getAllByRole('checkbox');
-    // [0] = select all, [1..] = rows
     fireEvent.click(boxes[1]!);
     fireEvent.click(boxes[3]!);
     const bar = screen.getByRole('group', { name: '2 selected' });
     expect(bar.closest('.dndev-action-bar')).toBeTruthy();
     expect(container.contains(bar)).toBe(false);
     expect(container.querySelector('table')!.previousElementSibling).toBe(before);
-    // Apply is a labelled button (not an empty square)
     expect(screen.getByRole('button', { name: 'Apply to selected' }).textContent).toContain(
       'Apply to selected'
     );
-    // Clear unchecks every row and hides the bar
     fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
     expect(screen.queryByRole('group')).toBeNull();
   });
@@ -294,7 +282,6 @@ describe('DataTable editable', () => {
     const boxes = screen.getAllByRole('checkbox');
     fireEvent.click(boxes[1]!);
     fireEvent.click(boxes[3]!);
-    // Framework Select (Radix): open the field picker, pick "Price"
     const picker = screen.getByRole('combobox', { name: 'Field' });
     act(() => {
       fireEvent.keyDown(picker, { key: 'Enter' });
@@ -311,7 +298,6 @@ describe('DataTable editable', () => {
     render(<Harness />);
     const name = edit(0, 0);
     fireEvent.change(name, { target: { value: 'Alpha 2' } });
-    // Enter + the blur that follows store one change (one undo step)
     act(() => {
       fireEvent.keyDown(name, { key: 'Enter' });
     });

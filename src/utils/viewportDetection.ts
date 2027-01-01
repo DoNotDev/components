@@ -1,5 +1,3 @@
-// packages/components/src/utils/viewportDetection.ts
-
 /**
  * @fileoverview Viewport Detection Utilities
  * @description Viewport detection utilities for scroll-based animations and visibility. Provides reusable functions for checking if elements are in viewport, tracking multiple elements' visibility, and performance-optimized scroll handling.
@@ -72,6 +70,7 @@ export interface ViewportDetectionResult {
  * @version 0.1.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
+ * @deprecated Nothing in the framework uses it: use `useViewportVisibility`.
  */
 export function isElementInViewport(
   element: Element,
@@ -99,6 +98,7 @@ export function isElementInViewport(
  * @version 0.1.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
+ * @deprecated Nothing in the framework uses it: use `useViewportVisibility`.
  */
 export function getVisibleItems(
   container: Element,
@@ -118,16 +118,17 @@ export function getVisibleItems(
 }
 
 /**
- * Create a viewport detection handler
+ * Create a viewport detection handler. `visibleItems` keeps its identity while its content
+ * does not change; with `once`, an item that was seen stays visible.
  *
  * @version 0.1.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
+ * @deprecated Nothing in the framework uses it: use `useViewportVisibility`.
  */
 export function createViewportHandler(options: ViewportDetectionOptions = {}) {
   const {
     threshold = 0.1,
-    rootMargin = '50px',
     once = false,
     trackItems = true,
   } = options;
@@ -135,6 +136,15 @@ export function createViewportHandler(options: ViewportDetectionOptions = {}) {
   let isVisible = false;
   let hasTriggered = false;
   let visibleItems = new Set<number>();
+
+  const updateVisibleItems = (container: Element) => {
+    const next = getVisibleItems(container, '.dndev-reveal-item', threshold);
+    if (once) visibleItems.forEach((index) => next.add(index));
+    const isUnchanged =
+      next.size === visibleItems.size &&
+      [...next].every((index) => visibleItems.has(index));
+    if (!isUnchanged) visibleItems = next;
+  };
 
   return {
     /**
@@ -150,19 +160,12 @@ export function createViewportHandler(options: ViewportDetectionOptions = {}) {
         isVisible = true;
         hasTriggered = true;
 
-        // Check individual item visibility if tracking items
         if (trackItems && container) {
-          visibleItems = getVisibleItems(
-            container,
-            '.dndev-reveal-item',
-            threshold
-          );
+          updateVisibleItems(container);
         }
       } else if (!isIntersecting && !once) {
         isVisible = false;
-        if (trackItems) {
-          visibleItems.clear();
-        }
+        if (visibleItems.size > 0) visibleItems = new Set();
       }
 
       return { isVisible, hasTriggered, visibleItems };
@@ -173,11 +176,7 @@ export function createViewportHandler(options: ViewportDetectionOptions = {}) {
      */
     handleScroll: (container: Element) => {
       if (isVisible && trackItems) {
-        visibleItems = getVisibleItems(
-          container,
-          '.dndev-reveal-item',
-          threshold
-        );
+        updateVisibleItems(container);
       }
 
       return { isVisible, hasTriggered, visibleItems };

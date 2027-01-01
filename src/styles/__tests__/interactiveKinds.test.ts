@@ -1,8 +1,3 @@
-// packages/components/src/styles/__tests__/interactiveKinds.test.ts
-// One root definition of `.dndev-interactive` (owner 2026-12-01): three kinds (Button, nav link,
-// menu row) defined once in patterns.css; containers change layout only (STYLING_SYSTEM.md,
-// "Interactive Controls").
-
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -32,7 +27,6 @@ describe('nav link: one kind for every link to a page', () => {
     );
   });
 
-  // Owner 2026-12-01: "we need to know it's a clickable button when we hover on it"
   it('gives ghost no label-only hover', () => {
     expect(css).not.toMatch(/&\[data-variant='ghost'\] \{\s*&:hover \{\s*background: transparent;/);
   });
@@ -51,9 +45,6 @@ describe('nav link: one kind for every link to a page', () => {
   });
 });
 
-// Owner 2026-12-13 (docs/decisions/2026-12-13-ripple-ring-mockup.html)
-// Owner 2026-12-13 (WCAG 2.4.13 AAA): keyboard focus on a menu row or nav link adds the solid
-// ring, inside (the rows fill clipped containers); the pointer highlight stays tint-only.
 describe('menu row and nav link focus', () => {
   it('rings keyboard focus inside the row, not the pointer highlight', () => {
     expect(css).toMatch(
@@ -98,7 +89,6 @@ describe('disabled: one neutral look for every control', () => {
   it('never fades a control', () => {
     const start = css.indexOf('\n.dndev-interactive {');
     const block = css.slice(start, css.indexOf('\n}\n', start));
-    // `:not(:disabled)` selectors (the Button state layer) are enabled-only, not a fade
     expect(block).not.toMatch(/(?<!not\():disabled[^{]*\{[^}]*opacity/);
   });
 
@@ -110,8 +100,6 @@ describe('disabled: one neutral look for every control', () => {
   });
 });
 
-// A rule restyling `.dndev-interactive` outside patterns.css is an exception to the root
-// definition. The count may only go down: lower CEILING when one is removed.
 describe('interactive exceptions ratchet', () => {
   const CEILING = 80;
 

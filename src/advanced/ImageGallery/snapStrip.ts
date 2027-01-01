@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/ImageGallery/snapStrip.ts
 
 /**
  * @fileoverview Scroll-snap strip helpers
@@ -13,7 +12,7 @@
  */
 
 import { useEffect, useEffectEvent } from 'react';
-import type { KeyboardEvent, RefObject } from 'react';
+import type { RefObject } from 'react';
 
 /** Share of a slide that must be visible in its strip for it to become current. */
 const CURRENT_SLIDE_THRESHOLD = 0.6;
@@ -67,16 +66,6 @@ export function revealInStrip(strip: HTMLElement, index: number): void {
         ? box.right - view.right
         : 0;
   if (delta !== 0) strip.scrollBy({ left: delta, behavior: 'auto' });
-}
-
-/**
- * Logical paging step of a physical arrow key: `1` (next) or `-1` (previous), `0` for
- * any other key. In RTL, ArrowLeft is next.
- */
-export function arrowStep(e: KeyboardEvent<HTMLElement>): number {
-  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return 0;
-  const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
-  return (e.key === 'ArrowRight') === rtl ? -1 : 1;
 }
 
 /**

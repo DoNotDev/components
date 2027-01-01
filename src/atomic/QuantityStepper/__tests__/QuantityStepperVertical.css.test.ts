@@ -1,5 +1,3 @@
-// packages/components/src/atomic/QuantityStepper/__tests__/QuantityStepperVertical.css.test.ts
-
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -7,8 +5,6 @@ import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(resolve(__dirname, '../QuantityStepper.css'), 'utf8');
 
-// Owner 2026-12-01: the vertical stepper is one touch-target square in every state, no gap:
-// the quantity in the start half, + over − in the end half; at zero one big +.
 describe('QuantityStepper vertical square', () => {
   const block = css.slice(css.indexOf('&[data-vertical] {'), css.indexOf('&[data-collapsed] {'));
 

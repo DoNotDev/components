@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Toaster/Toast.types.ts
-
 /**
  * @fileoverview Toast Types
  * @description Type definitions for toast notifications

@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Card/__tests__/CardCoverPicture.test.tsx
-
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
 
@@ -36,7 +34,7 @@ describe('ResponsiveImg with renditions', () => {
       <ResponsiveImg image={PICTURE} renditions={RENDITIONS} alt="" loading="lazy" />
     );
     expect(html).toBe(
-      '<img alt="" loading="lazy" src="/p-full.webp" srcSet="/p-thumb.webp 960w, /p-full.webp 2400w" sizes="3.75rem"/>'
+      '<img loading="lazy" alt="" src="/p-full.webp" srcSet="/p-thumb.webp 960w, /p-full.webp 2400w" sizes="3.75rem"/>'
     );
     expect(html).not.toContain('<picture>');
   });

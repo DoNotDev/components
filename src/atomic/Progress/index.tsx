@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Progress/index.tsx
-
 /**
  * @fileoverview Progress component
  * @description Accessible progress component built on Radix UI primitives

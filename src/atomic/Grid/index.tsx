@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Grid/index.tsx
-
 /**
  * @fileoverview Grid component
  * @description Polymorphic CSS Grid layout primitive with responsive columns.
@@ -52,8 +50,8 @@ import {
 
 import { GAP_VARIANT } from '../../styles/componentConstants';
 import type { TextAlign } from '../../utils/constants';
-import { cn } from '../../utils/helpers';
 import type { CSSPropertiesWithVars } from '../../utils/cssVars';
+import { cn } from '../../utils/helpers';
 import './Grid.css';
 
 /**

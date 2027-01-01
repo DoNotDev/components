@@ -1,5 +1,3 @@
-// packages/components/src/styles/__tests__/componentStyles.test.ts
-
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 

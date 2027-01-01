@@ -1,5 +1,3 @@
-// packages/components/src/atomic/CallToAction/index.tsx
-
 /**
  * @fileoverview Call To Action Component
  * @description Simple, conversion-focused CTA section with title, subtitle, and actions.
@@ -66,7 +64,7 @@ import {
 import { ComponentLabelText } from '../../utils/ComponentLabelText';
 import { TONE, type Tone, type TextAlign } from '../../utils/constants';
 import { cn } from '../../utils/helpers';
-import Text, { TEXT_VARIANT } from '../Text';
+import Text from '../Text';
 
 import './CallToAction.css';
 
@@ -160,14 +158,13 @@ const CallToAction = forwardRef<HTMLElement, CallToActionProps>(
       backgroundImage,
       children,
       className,
+      style,
       ...props
     },
     ref
   ) {
     const Component = as;
     const labelId = useId();
-    // Name: the app's aria-label as is; else `dndev:callToAction.label` in the UI
-    // language, as hidden text (aria-labelledby)
     const appLabel = props['aria-label'];
 
     return createElement(
@@ -184,9 +181,9 @@ const CallToAction = forwardRef<HTMLElement, CallToActionProps>(
         'data-tone': tone,
         style: {
           ...(backgroundImage
-            ? { backgroundImage: `url(${backgroundImage})` }
+            ? { backgroundImage: `url("${backgroundImage.replace(/["\\]/g, '\\$&')}")` }
             : {}),
-          ...props.style,
+          ...style,
         },
         ...props,
       },

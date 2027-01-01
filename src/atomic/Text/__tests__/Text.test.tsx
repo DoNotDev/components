@@ -72,7 +72,6 @@ describe('Text links', () => {
     );
   });
 
-  // A heading-level Text (Card title at h3) wraps a Link that is a title, not running text.
   it('CSS leaves a link inside a heading level (h1-h6) without underline', () => {
     const css = readFileSync(resolve(__dirname, '../Text.css'), 'utf8');
     expect(css).not.toMatch(/^\s*&\s+a:not\(\.dndev-interactive\)/m);

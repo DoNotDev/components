@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/utils/isDark.ts
 
 /**
  * @fileoverview Dark Mode Detection Utilities
@@ -24,13 +23,12 @@ import { useEffect, useState } from 'react';
  */
 export function isDark(): boolean {
   if (typeof window === 'undefined') {
-    return false; // SSR safe default
+    return false;
   }
 
   try {
     const root = document.documentElement;
 
-    // First try to read the CSS custom property set by the framework
     const isDarkValue = getComputedStyle(root)
       .getPropertyValue('--theme-is-dark')
       .trim();
@@ -42,10 +40,8 @@ export function isDark(): boolean {
       return false;
     }
 
-    // Fallback to checking for 'dark' class
     return root.classList.contains('dark');
   } catch {
-    // Fallback to checking for 'dark' class if CSS custom property fails
     return document.documentElement.classList.contains('dark');
   }
 }
@@ -62,10 +58,8 @@ export function useIsDark(): boolean {
   const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
-    // Set initial state
     setDarkMode(isDark());
 
-    // Watch for theme changes
     const observer = new MutationObserver(() => {
       setDarkMode(isDark());
     });

@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Icons/Partner/XIcon.tsx
-
 /**
  * @fileoverview X (Twitter) Icon Component
  * @description React component for rendering the X icon. SVG-based icon component for authentication providers.
@@ -23,9 +21,7 @@ const XIcon: IconComponent = ({
     className={className}
     aria-hidden="true"
   >
-    {/* White background circle for visibility */}
     <circle cx="12" cy="12" r="12" fill="white" />
-    {/* X logo */}
     <path
       fill="#000000"
       d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"

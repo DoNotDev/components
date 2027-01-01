@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Label/FieldInfo.tsx
 
 /**
  * @fileoverview FieldInfo component
@@ -11,9 +10,9 @@
  * @author AMBROISE PARK Consulting
  */
 
+import { Info } from 'lucide-react';
 import { useState } from 'react';
 
-import { Info } from 'lucide-react';
 
 import Icon from '../Icons/Icon';
 import Tooltip from '../Tooltip';

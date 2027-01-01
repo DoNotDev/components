@@ -1,5 +1,3 @@
-// packages/components/src/atomic/DatePicker/__tests__/segmentLabels.test.tsx
-
 /**
  * @fileoverview Segment placeholders and names follow the `locale` prop (the UI
  * language), not a hard-coded French set.

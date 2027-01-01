@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/Stepper/Stepper.css */
-
 .dndev-stepper-container {
   &:focus,
   &:focus-visible {
@@ -13,6 +11,11 @@
   justify-content: center;
   gap: var(--gap-sm);
   flex-wrap: wrap;
+}
+
+/* The previous / next arrows point along the reading direction. */
+.dndev-stepper-nav > [data-role='stepper-nav-arrow']:dir(rtl) svg {
+  transform: scaleX(-1);
 }
 
 .dndev-stepper-nav-item {

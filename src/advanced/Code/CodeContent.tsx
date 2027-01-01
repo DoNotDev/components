@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/Code/CodeContent.tsx
 
 /**
  * @fileoverview Code Display Component
@@ -19,13 +18,74 @@ import CopyToClipboard from '../../atomic/CopyToClipboard';
 import ScrollArea from '../../atomic/ScrollArea';
 import Stack from '../../atomic/Stack';
 import Text from '../../atomic/Text';
+import { cn } from '../../utils/helpers';
 import { useIsDark } from '../../utils/isDark';
 
-// Optional peer dependency - graceful degradation if not installed
 /** Minimal shape of Shiki's HighlighterGeneric — avoids hard dependency on shiki types */
 interface Highlighter {
   getLoadedLanguages(): string[];
   codeToHtml(code: string, options: { lang: string; theme: string }): string;
+}
+
+let highlighterPromise: Promise<Highlighter | null> | null = null;
+
+/** Builds the Shiki highlighter; null when it is not installed or fails to load. */
+async function createHighlighter(): Promise<Highlighter | null> {
+  try {
+    const [
+      { createHighlighterCore },
+      { createJavaScriptRegexEngine },
+      darkThemeModule,
+      lightThemeModule,
+      ...langModules
+    ] = await Promise.all([
+      import('shiki/core'),
+      import('shiki/engine/javascript'),
+      import('shiki/themes/github-dark.mjs'),
+      import('shiki/themes/github-light.mjs'),
+      import('shiki/langs/typescript.mjs'),
+      import('shiki/langs/tsx.mjs'),
+      import('shiki/langs/javascript.mjs'),
+      import('shiki/langs/jsx.mjs'),
+      import('shiki/langs/json.mjs'),
+      import('shiki/langs/css.mjs'),
+      import('shiki/langs/html.mjs'),
+      import('shiki/langs/bash.mjs'),
+      import('shiki/langs/sql.mjs'),
+      import('shiki/langs/yaml.mjs'),
+      import('shiki/langs/markdown.mjs'),
+    ]);
+
+    return await createHighlighterCore({
+      themes: [darkThemeModule.default, lightThemeModule.default],
+      langs: langModules.map((m) => m.default),
+      engine: createJavaScriptRegexEngine(),
+    });
+  } catch (error) {
+    if (process.env.NODE_ENV === 'development') {
+      if (
+        error instanceof Error &&
+        (error.message.includes("Cannot find module 'shiki'") ||
+          error.message.includes('Failed to fetch dynamically imported module'))
+      ) {
+        console.info(
+          '[Code] Shiki not available. Using Text code variant fallback. To enable syntax highlighting: npm install shiki'
+        );
+      } else {
+        console.warn('[Code] Failed to initialize Shiki:', error);
+      }
+    }
+    return null;
+  }
+}
+
+/** The one highlighter shared by every code block of the page; a failed load is retried by the next block. */
+function loadHighlighter(): Promise<Highlighter | null> {
+  highlighterPromise ??= createHighlighter().then((shiki) => {
+    if (!shiki) highlighterPromise = null;
+    return shiki;
+  });
+  return highlighterPromise;
 }
 
 /** Props for the Code component -- syntax-highlighted code block. */
@@ -104,131 +164,43 @@ function Code({
 }: CodeProps) {
   const [isClient, setIsClient] = useState(false);
   const [highlighter, setHighlighter] = useState<Highlighter | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [shikiFailed, setShikiFailed] = useState(false);
 
-  // Use the framework's theme system via utility
   const isDarkMode = useIsDark();
 
-  const lines = children.trim().split('\n');
+  const code = children.trim();
+  const lines = code.split('\n');
 
-  // Initialize Shiki highlighter (lazy-loaded, optional peer dependency)
   useEffect(() => {
-    if (!isClient) return;
-
     let mounted = true;
-
-    const initHighlighter = async () => {
-      try {
-        // Dynamic import - gracefully fails if shiki not installed
-        // Use shiki/core + explicit imports — only bundled langs/themes end up in dist
-        // Use JavaScript RegExp engine (no WASM) for best performance and Lighthouse scores
-        // All imports use shiki/* subpaths so the existing optional-dep
-        // aliasing (matches shiki + shiki/...) catches them when shiki is missing.
-        // Wildcard export ./* → ./dist/* requires the .mjs extension.
-        const [
-          { createHighlighterCore },
-          { createJavaScriptRegexEngine },
-          darkThemeModule,
-          lightThemeModule,
-          ...langModules
-        ] = await Promise.all([
-          import('shiki/core'),
-          import('shiki/engine/javascript'),
-          import('shiki/themes/github-dark.mjs'),
-          import('shiki/themes/github-light.mjs'),
-          import('shiki/langs/typescript.mjs'),
-          import('shiki/langs/tsx.mjs'),
-          import('shiki/langs/javascript.mjs'),
-          import('shiki/langs/jsx.mjs'),
-          import('shiki/langs/json.mjs'),
-          import('shiki/langs/css.mjs'),
-          import('shiki/langs/html.mjs'),
-          import('shiki/langs/bash.mjs'),
-          import('shiki/langs/sql.mjs'),
-          import('shiki/langs/yaml.mjs'),
-          import('shiki/langs/markdown.mjs'),
-        ]);
-
-        const themes = [darkThemeModule.default, lightThemeModule.default];
-        const langs = langModules.map((m) => m.default);
-
-        const shiki = await createHighlighterCore({
-          themes,
-          langs,
-          engine: createJavaScriptRegexEngine(),
-        });
-
-        if (mounted) {
-          setHighlighter(shiki);
-          setIsLoading(false);
-        }
-      } catch (error) {
-        // Shiki not installed or failed to load - use Text code variant fallback
-        if (
-          error instanceof Error &&
-          (error.message.includes("Cannot find module 'shiki'") ||
-            error.message.includes(
-              'Failed to fetch dynamically imported module'
-            ))
-        ) {
-          if (process.env.NODE_ENV === 'development') {
-            console.info(
-              '[Code] Shiki not available. Using Text code variant fallback. To enable syntax highlighting: npm install shiki'
-            );
-          }
-        } else if (process.env.NODE_ENV === 'development') {
-          console.warn('[Code] Failed to initialize Shiki:', error);
-        }
-        if (mounted) {
-          setShikiFailed(true);
-          setIsLoading(false);
-        }
-      }
-    };
-
-    initHighlighter();
-
+    void loadHighlighter().then((shiki) => {
+      if (mounted) setHighlighter(shiki);
+    });
     return () => {
       mounted = false;
     };
-  }, [isClient]);
+  }, []);
 
-  // Memoize highlighted code using Shiki
-  // Returns null when fallback should be used (rendered separately)
   const highlightedCode = useMemo(() => {
-    if (!isClient || !children || shikiFailed || !highlighter || isLoading) {
-      return null; // Use Text code variant fallback
+    if (!code || !highlighter) {
+      return null;
     }
 
     try {
       const theme = isDarkMode ? 'github-dark' : 'github-light';
       const lang = language || 'text';
 
-      // Check if language is supported
       if (!highlighter.getLoadedLanguages().includes(lang)) {
         if (process.env.NODE_ENV === 'development') {
           console.warn(`[Code] Language '${language}' not supported by Shiki`);
         }
-        return null; // Use Text code variant fallback
+        return null;
       }
 
-      const html = highlighter.codeToHtml(children, {
+      const html = highlighter.codeToHtml(code, {
         lang,
         theme,
       });
 
-      // Strip Shiki's outer <pre><code>...</code></pre> wrapper.
-      // We already render our own <pre> and <code> — nesting them
-      // creates conflicting line-height/font-size and breaks sync
-      // between line numbers and content.
-      // Also strip \n between </span> and <span — the .line spans
-      // are display:block, so newlines would create double line breaks
-      // under white-space:pre.
-      //
-      // Safety: This HTML is trusted — produced by Shiki's codeToHtml()
-      // from the `children` string prop. Shiki only emits <span> tags
-      // with class/style attributes. No user-provided HTML reaches here.
       const inner = html
         .replace(/^<pre[^>]*><code[^>]*>/, '')
         .replace(/<\/code><\/pre>$/, '')
@@ -242,17 +214,9 @@ function Code({
           error
         );
       }
-      return null; // Use Text code variant fallback
+      return null;
     }
-  }, [
-    children,
-    language,
-    isClient,
-    highlighter,
-    isLoading,
-    isDarkMode,
-    shikiFailed,
-  ]);
+  }, [code, language, highlighter, isDarkMode]);
 
   useEffect(() => {
     setIsClient(true);
@@ -261,11 +225,10 @@ function Code({
   return (
     <Stack
       gap="none"
-      className="dndev-code dndev-surface"
+      className={cn('dndev-code dndev-surface', className)}
       data-glow="blank"
       data-compact={compact}
     >
-      {/* Header */}
       {!compact && (
         <div className="dndev-code-header">
           <Stack direction="row" align="center" justify="between">
@@ -289,20 +252,19 @@ function Code({
         </div>
       )}
 
-      {/* Code Content - Scrollable */}
       <ScrollArea
         className="dndev-code-content"
         showHorizontal={!wrapLines}
         showVertical={true}
       >
         <pre
+          dir="ltr"
           className="dndev-code-pre"
           data-wrap={wrapLines}
           data-compact={compact}
         >
           {showLineNumbers ? (
             <Stack direction="row" gap="none">
-              {/* Line numbers */}
               <div className="dndev-code-line-numbers">
                 {lines.map((_, index) => (
                   <div key={index} className="dndev-code-line-number">
@@ -310,7 +272,6 @@ function Code({
                   </div>
                 ))}
               </div>
-              {/* Code content */}
               {highlightedCode ? (
                 <code
                   className="dndev-code-code"

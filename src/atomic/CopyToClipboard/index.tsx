@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/CopyToClipboard/index.tsx
 
 /**
  * @fileoverview Copy to clipboard component with visual feedback
@@ -65,7 +64,6 @@ export const CopyToClipboard: React.ComponentType<CopyToClipboardProps> = ({
   const [copied, setCopied] = useState(false);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Clear the reset timer on unmount to avoid setState on unmounted component
   useEffect(() => {
     return () => {
       if (resetTimerRef.current !== null) {
@@ -96,7 +94,6 @@ export const CopyToClipboard: React.ComponentType<CopyToClipboardProps> = ({
       if (process.env.NODE_ENV === 'development') {
         console.error('Failed to copy to clipboard:', error);
       }
-      // No fallback - modern browsers should support clipboard API
     }
   };
 

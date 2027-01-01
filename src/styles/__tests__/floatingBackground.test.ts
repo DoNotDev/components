@@ -34,11 +34,7 @@ describe('coloured variants never paint the neutral background token', () => {
   });
 });
 
-// Item 9 (UAT 2026-12-01, chat result cards): `.dndev-floating .dndev-interactive` stretches menu
-// rows to the full width; it reached the buttons of a Card inside the chat panel (full-width
-// "Add to cart"). A surface inside a floating container keeps its buttons' own width.
 describe('floating menu-row stretch', () => {
-  // Menu panels only: a date picker's or a chat panel's controls keep their own width
   it('stretches the controls of menu panels, not of every floating surface', () => {
     expect(css).toMatch(/^\.dndev-menu-content \.dndev-interactive,$/m);
     expect(css).not.toContain('.dndev-floating .dndev-interactive:where(');

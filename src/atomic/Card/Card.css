@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/Card/Card.css */
-
 /* Card root — when a cover is present, move padding off the root so the cover
    sits flush to the rounded corners. Padding is re-applied inside the body
    slot (which is the only thing that needs it). Non-cover cards keep the

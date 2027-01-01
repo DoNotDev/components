@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/DropdownMenu/index.tsx
 
 /**
  * @fileoverview Dropdown Menu Component - Props-based API
@@ -13,7 +12,7 @@
  */
 
 import { ChevronRight, Check } from 'lucide-react';
-import { Children, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
 import {
@@ -97,13 +96,29 @@ export type DropdownMenuItemData =
   | DropdownMenuSeparatorItem
   | DropdownMenuSubmenuItem;
 
+/**
+ * Attributes of an item with a `checked` state: announced as checked or not. An item
+ * without one stays a plain menu item.
+ */
+const checkedAttrs = (checked: boolean | undefined) =>
+  checked === undefined
+    ? undefined
+    : {
+        role: 'menuitemcheckbox',
+        'aria-checked': checked,
+        ...(checked && { 'data-state': 'checked' }),
+      };
+
 /** Props for the DropdownMenu component. */
 export interface DropdownMenuProps {
   /** The element that opens the menu */
   trigger?: ReactNode;
   /** List of menu items (alternative to children) */
   items?: DropdownMenuItemData[];
-  /** Custom content to render in menu (for complex layouts) */
+  /**
+   * Custom content of the menu, rendered as it is. A menu only gives the keyboard to its
+   * items: put buttons, links or a form in a `Popover`.
+   */
   children?: ReactNode;
   /** Custom width for the content */
   contentWidth?: string;
@@ -150,7 +165,6 @@ const DropdownMenu = ({
 }: DropdownMenuProps) => {
   const translate = useComponentTranslate();
   const triggerRef = useRef<HTMLButtonElement>(null);
-  // Opened from a row of another menu panel (a burger panel): aligned on the panel's edge.
   const [offsets, setOffsets] = useState<MenuOffsets | null>(null);
   if (!trigger) return null;
 
@@ -159,22 +173,11 @@ const DropdownMenu = ({
     onOpenChange?.(next);
   };
 
-  const normalizedChildren = children ? Children.toArray(children) : [];
-
-  // Wrap children in DropdownMenuItemPrimitive (without asChild).
-  // Radix renders its own wrapper element with proper onSelect → auto-close.
-  // asChild doesn't work here because components (GoTo, ThemeToggle, etc.)
-  // don't forward Radix's merged event handlers to the DOM.
-  const wrappedChildren = normalizedChildren.map((child, index) => (
-    <DropdownMenuItemPrimitive key={index}>{child}</DropdownMenuItemPrimitive>
-  ));
-
   const content = (
     <>
-      {wrappedChildren}
+      {children}
       {items.length > 0 &&
         items.map((item, index) => {
-          // Label item
           if (item.type === 'label') {
             return (
               <DropdownMenuLabelPrimitive
@@ -186,7 +189,6 @@ const DropdownMenu = ({
             );
           }
 
-          // Separator item
           if (item.type === 'separator') {
             return (
               <DropdownMenuSeparatorPrimitive
@@ -196,7 +198,6 @@ const DropdownMenu = ({
             );
           }
 
-          // Sub-menu item
           if (item.type === 'submenu') {
             const submenuItem = item as DropdownMenuSubmenuItem;
             const Icon = submenuItem.icon;
@@ -232,7 +233,6 @@ const DropdownMenu = ({
                   >
                     {submenuItem.subContent ||
                       submenuItem.subItems?.map((subItem, subIndex) => {
-                        // Handle label/separator in submenu
                         if (subItem.type === 'label') {
                           return (
                             <DropdownMenuLabelPrimitive
@@ -287,9 +287,7 @@ const DropdownMenu = ({
                             {...(normalSubItem.variant && {
                               'data-variant': normalSubItem.variant,
                             })}
-                            {...(normalSubItem.checked && {
-                              'data-state': 'checked',
-                            })}
+                            {...checkedAttrs(normalSubItem.checked)}
                           >
                             {normalSubItem.children || (
                               <>
@@ -309,11 +307,9 @@ const DropdownMenu = ({
             );
           }
 
-          // Regular item (type === 'item' or no type)
           const normalItem = item as DropdownMenuNormalItem;
           const Icon = normalItem.icon;
 
-          // If asChild and children provided, render children directly (for Links)
           if (normalItem.asChild && normalItem.children) {
             return (
               <DropdownMenuItemPrimitive
@@ -326,9 +322,7 @@ const DropdownMenu = ({
                 {...(normalItem.variant && {
                   'data-variant': normalItem.variant,
                 })}
-                {...(normalItem.checked && {
-                  'data-state': 'checked',
-                })}
+                {...checkedAttrs(normalItem.checked)}
               >
                 {normalItem.children}
               </DropdownMenuItemPrimitive>
@@ -357,9 +351,7 @@ const DropdownMenu = ({
               {...(normalItem.variant && {
                 'data-variant': normalItem.variant,
               })}
-              {...(normalItem.checked && {
-                'data-state': 'checked',
-              })}
+              {...checkedAttrs(normalItem.checked)}
             >
               {normalItem.children ? (
                 <>

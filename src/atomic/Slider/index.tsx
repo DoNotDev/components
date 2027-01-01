@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Slider/index.tsx
 
 /**
  * @fileoverview Slider component
@@ -12,6 +11,7 @@
 
 import * as SliderRadix from '@radix-ui/react-slider';
 import { cva } from 'class-variance-authority';
+import { useState } from 'react';
 import type { ComponentProps } from 'react';
 
 import { SliderPrimitive } from './SliderPrimitive';
@@ -79,6 +79,7 @@ const Slider = ({
   showValue,
   value,
   defaultValue,
+  onValueChange,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
   'aria-invalid': ariaInvalid,
@@ -86,13 +87,11 @@ const Slider = ({
   ...props
 }: SliderProps) => {
   const variantAttrs = getVariantDataAttrs({ variant });
-  const currentValue = value ?? defaultValue;
-  // Handle array values (for range sliders) or single values
+  const [innerValue, setInnerValue] = useState(defaultValue ?? [props.min ?? 0]);
+  const currentValue = value ?? innerValue;
   const values = Array.isArray(currentValue)
     ? currentValue
-    : currentValue !== undefined
-      ? [currentValue]
-      : [];
+    : [currentValue];
 
   return (
     <div className="dndev-slider-container">
@@ -100,6 +99,10 @@ const Slider = ({
         className={cn(sliderVariants({ variant }), className)}
         value={value}
         defaultValue={defaultValue}
+        onValueChange={(next) => {
+          setInnerValue(next);
+          onValueChange?.(next);
+        }}
         {...variantAttrs}
         {...props}
       >

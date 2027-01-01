@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Sheet/index.tsx
 
 /**
  * @fileoverview Sheet component
@@ -12,14 +11,15 @@
 
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import { useRef, useId } from 'react';
-import type { ComponentProps, ReactNode, RefObject } from 'react';
+import { useRef } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { useSwipeToClose } from '../../hooks';
 import { SURFACE_VARIANT, type SurfaceVariant } from '../../utils/constants';
 import { cn, getVariantDataAttrs } from '../../utils/helpers';
 import { componentLabel, useComponentTranslate } from '../../utils/translator';
 import Button, { BUTTON_VARIANT } from '../Button';
+import { Dialog as DialogRoot } from '../Dialog/DialogPrimitive';
 
 /** Props for the Sheet component -- slide-out panel for sidebars and editing. */
 export interface SheetProps extends Omit<
@@ -72,6 +72,14 @@ export interface SheetProps extends Omit<
   closeLabel?: string;
 }
 
+/** A sheet closes toward the edge it came from. */
+const SWIPE_DIRECTION = {
+  top: 'up',
+  bottom: 'down',
+  left: 'left',
+  right: 'right',
+} as const;
+
 /**
  * Accessible sheet (slide-out) component built on Radix UI Dialog.
  * Used for sidebars, mobile navigation, or complex editing panels.
@@ -113,24 +121,9 @@ const Sheet = ({
   const closeLabel = componentLabel(translate, closeLabelProp, 'sheet.close');
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  const getSwipeDirection = () => {
-    switch (side) {
-      case 'top':
-        return 'down';
-      case 'bottom':
-        return 'up';
-      case 'left':
-        return 'right';
-      case 'right':
-        return 'left';
-      default:
-        return 'down';
-    }
-  };
-
   const { ref, onPointerDown, onPointerMove, onPointerUp, onPointerCancel } =
     useSwipeToClose({
-      direction: getSwipeDirection(),
+      direction: SWIPE_DIRECTION[side],
       closeButtonRef: closeButtonRef || undefined,
       onClose: onOpenChange ? () => onOpenChange(false) : undefined,
       enabled: !noSwipe,
@@ -142,7 +135,7 @@ const Sheet = ({
   });
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+    <DialogRoot open={open} onOpenChange={onOpenChange}>
       {trigger && (
         <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
       )}
@@ -160,12 +153,10 @@ const Sheet = ({
           {...variantAttrs}
           {...contentProps}
         >
-          {/* DRAG HANDLE PILL - Shows sheet is draggable (for bottom/top sheets) */}
           {(side === 'bottom' || side === 'top') && !noSwipe && (
             <div className="dndev-sheet-drag-handle" aria-hidden="true" />
           )}
 
-          {/* HEADER - Always Pinned */}
           {title ? (
             <div className="dndev-sheet-header">
               <DialogPrimitive.Title className="dndev-sheet-title">
@@ -206,16 +197,14 @@ const Sheet = ({
             </>
           )}
 
-          {/* BODY - Scrollable Area */}
           <div className="dndev-sheet-body" data-bleed={bleed || undefined}>
             {children}
           </div>
 
-          {/* FOOTER - Pinned (Optional) */}
           {footer && <div className="dndev-sheet-footer">{footer}</div>}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+    </DialogRoot>
   );
 };
 

@@ -1,5 +1,47 @@
 # @donotdev/components
 
+## 0.5.3
+
+### Patch Changes
+
+- **Fix:** the phone's Back closes the open overlay (sheet, dialog, menu, popover, select or combobox list), the newest first, instead of leaving the page. On an `AlertDialog` it cancels (`onCancel`). The chatbot's full-screen window closes too; docked beside the page it leaves Back alone. Needs a browser with `CloseWatcher`; the others are unchanged
+- **Fix:** `Reveal` shows each item when that item comes on screen, as documented; all of them appeared as soon as the container did. Set `viewport={false}` to keep them together. The animated element is now `.dndev-reveal-content`, inside `.dndev-reveal-item`.
+- **Fix:** `useViewportVisibility` watches each direct child itself, with no scroll listener: a list far taller than the screen counts as visible, and resizing, added and removed children are seen. `threshold` is the share of the element that shows or, for an element larger than the screen, the share of the screen it fills. `enableScrollListener` has no effect any more, and the viewport helpers (`createViewportHandler`, `getVisibleItems`, `isElementInViewport`) are deprecated. It tracked only children with the class of `Reveal`.
+- **Fix:** `Command`: Enter on a button inside an item (or the close button) activates that button, not the highlighted item.
+
+- **Fix:** `CommandDialog` driven by `open` gives the focus back to the element that opened it.
+
+- **Fix:** `Combobox`: screen readers hear the highlighted option, the list closes when the focus moves to another field, `onOpenChange` fires once per change, and arrows on an empty list do nothing.
+
+- **Fix:** `TreeView`: the focused item stays the current one, one item is always reachable with Tab, and closed branches are not rendered.
+
+- **Fix:** `Progress` measures against `max`; `Slider`, `QuantityStepper`, `Skeleton`, `Section` and `Tabs` (`center`, `minColWidth`) follow their props; `VideoPlayer` without `url` shows nothing.
+
+- **Fix:** `DataTable` keeps its pager after "all"; `Pagination` counts right when every row is shown.
+
+- **Fix:** `Sheet` closes toward its own edge only and never moves back under the finger; `SwipeAction` lets a vertical wheel scroll the page.
+
+- **Fix:** Dates: a pasted numeric date follows the language's order, a day that does not exist is refused, and times around a clock change are right west of UTC.
+
+- **Fix:** Content revealed on scroll appears when a container scrolls, not only the window; two scroll containers never share an observer.
+
+- **Fix:** Keyboard: `FileButton`, `Tag` and the show buttons of `PasswordInput` and `PinInput` are reachable; `Stepper` leaves the arrows typed in a field alone; `Rating` and `Stepper` follow right-to-left.
+
+- **Fix:** `NavigationMenu`: one sub-menu panel instead of two, it closes when a link is chosen, icon-only triggers have a name.
+
+- **Fix:** `InfiniteScroll`: a failed load stops and offers Retry instead of asking again and again; its texts are translated.
+
+- **Fix:** `Select`: a group label no longer crashes the list and names its options; an option with custom `content` shows its label once chosen.
+
+- **Fix:** the clickable cards, `Command`, `Calendar`, `ColorPicker`, `DropdownMenu`, `CommandDialog` and `ContextMenu` work with the keyboard, in right-to-left and in the language of the page. A disabled or loading `Button` with `render` is really off. `CallToAction` keeps its image next to a `style`. `DropdownMenu` items with `checked` have the role `menuitemcheckbox`, and custom children are rendered as they are. `AuthHeader` with several providers opens a `Popover`.
+
+- **Keyboard, focus and right-to-left in the advanced components:** `Crawl` has a pause button, `ImageGallery` a button to its full-size view, `JsonViewer` nodes and clickable `StackedCards` answer the keyboard, and `StackedCards` items follow `href`. A `Dialog` or `AlertDialog` opened without `trigger` gives the focus back when it closes. `Marquee` loops without a jump, moves along its own axis and the right way in right-to-left, and reads its items once. Code and JSON stay left-to-right.
+- **Crawl, JsonViewer, Code, ActionButton say and do what is asked:** `Crawl` keeps the text after `<br>`, nested tags and React elements in an array. `JsonViewer` closes nodes open by default, "Expand all" opens every level, dates, `undefined` and bigint are shown. The code blocks of a page share one highlighter, and `className` works. `ActionButton` shows a toast when the action fails without `onActionError`, no longer stays loading in StrictMode, and a throwing `onSuccess` is not reported as a failed action.
+
+- **DataTable: values, pages, search and export are right:** a column without `render` shows `0` and `false` (they were empty cells). A table that keeps its own page returns to page 1 on a search and never stays on a page that no longer exists (it showed no rows). Empty cells no longer match a search for "null" or "undefined". The CSV export quotes titles and values with a line break or a separator. Selecting rows without `getRowId` no longer slows down with the square of the row count. Migration: none; a column that must hide a zero or `false` says so in `render`.
+- **Carousel: it no longer locks, and swipes are lighter:** it stopped answering after one move with reduced motion, after a click on the dot of the slide already shown (`infinite`), and when the layout changed during a move. A transition inside a slide no longer ends the carousel's own move. In RTL the track moves the right way (it showed an empty area). With `infinite` and `keyExtractor`, clones have their own keys. A finger move no longer renders every slide again, and a touch the browser takes over puts the slide back. Migration: none.
+- **DatePicker, DateTimePicker: one field behind both, and typing is right:** erasing one part (Backspace) no longer empties the whole date. Typing the same digits over a value no longer leaves a half number on screen, and a half-typed number is kept when an arrow leaves the part. A year waits for its four digits (`2040` gave `204`). A date held back by `min` or `max` is shown as it is emitted, from the calendar too. DateTimePicker accepts a `min`/`max` string with a time (it was an invalid date) and shows only the native input on touch screens (it showed both). Migration: none.
+
 ## 0.5.0
 
 ### Minor Changes

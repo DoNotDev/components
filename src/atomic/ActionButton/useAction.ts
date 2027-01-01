@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/ActionButton/useAction.ts
 
 /**
  * @fileoverview useAction Hook
@@ -59,6 +58,7 @@ export function useAction<T>({
   const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
       mountedRef.current = false;
     };
@@ -71,10 +71,9 @@ export function useAction<T>({
     setLoading(true);
     setError(null);
 
+    let result: T;
     try {
-      const result = await action();
-      onSuccess?.(result);
-      return result;
+      result = await action();
     } catch (err) {
       const error = err instanceof Error ? err : new Error(String(err));
       if (mountedRef.current) {
@@ -88,6 +87,8 @@ export function useAction<T>({
         setLoading(false);
       }
     }
+    onSuccess?.(result);
+    return result;
   }, [action, onSuccess, onError]);
 
   return { execute, loading, error };

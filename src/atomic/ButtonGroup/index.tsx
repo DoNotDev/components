@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/ButtonGroup/index.tsx
 
 /**
  * @fileoverview ButtonGroup component
@@ -39,7 +38,6 @@ export interface ButtonGroupItem {
   'aria-label'?: string;
 }
 
-// Re-use Button's icon type
 type ButtonProps = React.ComponentProps<typeof Button>;
 
 /** Props for the ButtonGroup component -- visual grouping of buttons with joined borders. */

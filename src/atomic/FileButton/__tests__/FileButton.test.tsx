@@ -1,5 +1,3 @@
-// packages/components/src/atomic/FileButton/__tests__/FileButton.test.tsx
-
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 

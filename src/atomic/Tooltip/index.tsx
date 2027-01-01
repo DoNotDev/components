@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Tooltip/index.tsx
 
 /**
  * @fileoverview Tooltip component
@@ -83,10 +82,8 @@ function Tooltip({
   const [open, setOpen] = useState(false);
   const triggerElement = useRef<HTMLElement | null>(null);
 
-  // forceOpen overrides internal state
   const isOpen = forceOpen ?? open;
 
-  // Callback ref - fires when element mounts, reads CSS var immediately
   const triggerRef = (node: HTMLElement | null) => {
     triggerElement.current = node;
     if (node) {
@@ -98,23 +95,19 @@ function Tooltip({
     }
   };
 
-  // Handle open change - skip if label is visible
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen && hasVisibleLabel(triggerElement.current)) {
-      return; // Label visible, don't show tooltip
+      return;
     }
     setOpen(nextOpen);
   };
 
-  // Priority: prop > CSS > 'bottom'
   const finalSide = side ?? cssSide ?? 'bottom';
 
   const variantAttrs = getVariantDataAttrs({
     variant: variant !== FLOATING_VARIANT.DEFAULT ? variant : undefined,
   });
 
-  // Always pass open/onOpenChange to avoid controlled/uncontrolled switch
-  // During SSR (!mounted), open=false keeps it controlled but closed
   return (
     <TooltipProvider>
       <TooltipPrimitive

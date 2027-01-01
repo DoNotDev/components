@@ -1,7 +1,3 @@
-// packages/components/src/styles/__tests__/variantColours.test.ts
-// Variant colours are defined once (patterns.css, VARIANT COLOURS); a component lists its colour
-// variants in one rule that reads --variant-fill / -fg / -ink / -line (2026-12-13).
-
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -38,7 +34,6 @@ describe('variant colours: one definition', () => {
 
   it('never spells three or more colour variants with their own colour in one file', () => {
     for (const file of cssFiles(SRC)) {
-      // Drop the shared definition: a selector that starts with the attribute
       const css = readFileSync(file, 'utf8').replace(/\n\[data-variant='\w+'\] \{[^}]*\}/g, '');
       const spelled = COLOURS.filter((c) =>
         new RegExp(`\\[data-variant='${c}'\\][^{]*\\{[^{}]*var\\(--${c}\\)`).test(css)

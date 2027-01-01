@@ -1,5 +1,3 @@
-// packages/components/src/utils/flyTo.ts
-
 /**
  * @fileoverview Fly-to animation
  * @description Flies a copy of an element (e.g. a product image) onto a named target
@@ -71,7 +69,6 @@ function resolveTarget(name: string): Element | undefined {
   const registered = targets.get(name);
   if (!registered) return undefined;
   for (const element of registered) {
-    // A ref composed by a library without React 19 cleanup support leaves detached nodes.
     if (!element.isConnected) registered.delete(element);
     else if (onScreen(element.getBoundingClientRect())) return element;
   }
@@ -138,14 +135,12 @@ export function flyTo(
     clone.removeAttribute('loading');
     clone.src = source.currentSrc || source.src;
     clone.alt = '';
-    // The source's classes may position it against its own container: style the clone alone.
     clone.removeAttribute('class');
     clone.style.objectFit = getComputedStyle(source).objectFit;
   }
   clone.removeAttribute('id');
   clone.setAttribute('aria-hidden', 'true');
   Object.assign(clone.style, {
-    // Viewport coordinates from getBoundingClientRect are physical, in RTL too.
     position: 'fixed',
     top: `${start.top}px`,
     left: `${start.left}px`,
@@ -160,7 +155,6 @@ export function flyTo(
   });
   document.body.append(clone);
 
-  // Centre to centre, landing at about the target's size.
   const dx = end.left + end.width / 2 - (start.left + from.width / 2);
   const dy = end.top + end.height / 2 - (start.top + from.height / 2);
   const scale = Math.min(end.width / from.width, end.height / from.height);

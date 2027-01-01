@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Popover/PopoverPrimitive.tsx
 
 /**
  * @fileoverview Popover Primitive
@@ -14,9 +13,13 @@ import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { Suspense } from 'react';
 import type { ComponentProps } from 'react';
 
+import { useOverlayOpen } from '../../hooks/useCloseOnBack';
 import { cn } from '../../utils/helpers';
 
-const Popover = PopoverPrimitive.Root;
+/** Popover root (Radix `Root`). The phone's Back closes it. */
+const Popover = (
+  props: ComponentProps<typeof PopoverPrimitive.Root>
+) => <PopoverPrimitive.Root {...props} {...useOverlayOpen(props)} />;
 
 const PopoverTrigger = PopoverPrimitive.Trigger;
 
@@ -58,8 +61,6 @@ const PopoverContent = ({
         className={cn(className)}
         {...props}
       >
-        {/* Content waiting on a chunk (a lazy namespace's translations, a lazy
-            component) waits inside the popover: the page behind it stays */}
         <Suspense fallback={null}>{children}</Suspense>
       </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>

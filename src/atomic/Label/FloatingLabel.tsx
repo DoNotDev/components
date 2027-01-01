@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Label/FloatingLabel.tsx
-
 /**
  * @fileoverview FloatingLabel component
  * @description Fieldset/legend wrapper for native border-cutting floating labels.
@@ -83,8 +81,6 @@ export function FloatingLabel({
           {label}
           {required && ' *'}
         </label>
-        {/* In the legend, outside the label: not part of the input's name, and the
-            first legend of a disabled fieldset stays enabled */}
         {info && <FieldInfo text={info} />}
       </legend>
       {children}

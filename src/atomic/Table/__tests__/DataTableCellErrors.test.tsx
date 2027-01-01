@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Table/__tests__/DataTableCellErrors.test.tsx
-
 import { act, fireEvent, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, it, expect } from 'vitest';
@@ -8,9 +6,6 @@ import { render } from '../../../utils/__tests__/locale';
 import { DataTable } from '../index';
 import type { TableColumn, TablePendingChanges } from '../index';
 
-// cellErrors: cells breaking a rule are marked invalid with their message, which is
-// never printed in the row (Tooltip + visually hidden text). An invalid typed value
-// keeps its editor open (AG Grid block mode); Esc restores the value it had.
 
 type Row = { id: string; name: string; price: number | null; note: string };
 
@@ -42,11 +37,9 @@ describe('DataTable cellErrors', () => {
     );
     const cell = (row: number, col: number) =>
       document.querySelector<HTMLElement>(`[data-edit-row="${row}"][data-edit-col="${col}"]`)!;
-    // Shown as text: the invalid mark and the message are on the cell already
     expect(cell(0, 1).getAttribute('aria-invalid')).toBe('true');
     expect(document.getElementById(cell(0, 1).getAttribute('aria-describedby')!)?.textContent).toBe('Price is required');
     expect(cell(0, 1).closest('td')?.getAttribute('data-invalid')).toBe('true');
-    // The editor (on focus) keeps them
     act(() => cell(0, 1).focus());
     const price = cell(0, 1);
     expect(price.tagName).toBe('INPUT');
@@ -54,13 +47,10 @@ describe('DataTable cellErrors', () => {
     expect(price.getAttribute('aria-invalid')).toBe('true');
     const describedBy = price.getAttribute('aria-describedby');
     expect(document.getElementById(describedBy!)?.textContent).toBe('Price is required');
-    // Other rows / cells untouched
     expect(cell(1, 1).getAttribute('aria-invalid')).toBeNull();
     expect(cell(0, 0).getAttribute('aria-invalid')).toBeNull();
-    // A cell without an editor has the message too
     const note = screen.getByText('Note is not valid');
     expect(note.closest('td')?.getAttribute('data-invalid')).toBe('true');
-    // Nothing printed in a row: every message is visually hidden text in its cell
     expect(note.classList.contains('dndev-sr-only')).toBe(true);
     expect(document.getElementById(describedBy!)?.classList.contains('dndev-sr-only')).toBe(true);
     expect(document.querySelector('.dndev-table-cell-error')).toBeNull();
@@ -152,19 +142,16 @@ describe('DataTable invalid value (block mode)', () => {
     render(<PriceHarness />);
     const price = open(0);
     type(price, 'abc', 'Enter');
-    // Stored (the save stays blocked on it), the editor stays open and focused
     expect(pendingNow).toEqual({ a: { price: 'abc' } });
     expect(cell(0, 0)).toBe(price);
     expect(document.activeElement).toBe(price);
     expect(price.closest('td')?.getAttribute('data-invalid')).toBe('true');
     expect((await screen.findByRole('tooltip')).textContent).toBe('Invalid value');
-    // Announced once, politely, with its row and column
     const live = Array.from(document.querySelectorAll('[aria-live="polite"]')).map(
       (region) => region.textContent
     );
     expect(live).toContain('Row 1 · Price: Invalid value');
     expect(live).toContain('1 error');
-    // Esc: the value it had when the editor opened, editor closed, cell focused
     act(() => {
       fireEvent.keyDown(price, { key: 'Escape' });
     });
@@ -180,10 +167,8 @@ describe('DataTable invalid value (block mode)', () => {
     const price = open(0);
     type(price, '-5', 'Enter');
     expect(document.activeElement).toBe(price);
-    // Tab does not leave either
     expect(type(price, '-5', 'Tab')).toBe(false);
     expect(document.activeElement).toBe(price);
-    // Fixed: Enter moves on
     type(price, '5', 'Enter');
     expect(pendingNow).toEqual({ a: { price: 5 } });
     expect(document.activeElement).toBe(cell(1, 0));
@@ -195,7 +180,6 @@ describe('DataTable invalid value (block mode)', () => {
     act(() => {
       fireEvent.blur(cell(0, 0));
     });
-    // Back on the invalid cell, nothing typed: Enter moves on
     const again = open(0);
     type(again, '-5', 'Enter');
     expect(document.activeElement).toBe(cell(1, 0));

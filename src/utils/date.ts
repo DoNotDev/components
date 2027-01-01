@@ -1,5 +1,3 @@
-// packages/components/src/utils/date.ts
-
 /**
  * @fileoverview Shared date utilities
  * @description Pure helper functions for date segment components (DatePicker, DateTimePicker).
@@ -9,9 +7,6 @@
  * @author AMBROISE PARK Consulting
  */
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
 
 export type DateSegmentType = 'day' | 'month' | 'year';
 
@@ -30,9 +25,6 @@ export interface DateSegmentValues {
   year: number | null;
 }
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
 
 /** Segment bounds; the placeholder and aria label come from the locale ({@link getSegmentLabels}). */
 export const DATE_SEGMENT_BASE: Record<
@@ -44,9 +36,6 @@ export const DATE_SEGMENT_BASE: Record<
   year: { type: 'year', min: 1, digits: 4 },
 };
 
-// ---------------------------------------------------------------------------
-// Locale
-// ---------------------------------------------------------------------------
 
 /** Cache locale info to avoid repeated Intl calls. */
 const localeCache = new Map<
@@ -157,9 +146,6 @@ export function getSegmentLabels(
   return labels;
 }
 
-// ---------------------------------------------------------------------------
-// Date math
-// ---------------------------------------------------------------------------
 
 /** Get the number of days in a given month/year. */
 export function getDaysInMonth(
@@ -167,7 +153,7 @@ export function getDaysInMonth(
   year: number | null
 ): number {
   if (month == null) return 31;
-  const y = year ?? 2000; // Leap year default to be permissive
+  const y = year ?? 2000;
   return new Date(y, month, 0).getDate();
 }
 
@@ -180,13 +166,11 @@ export function clampDay(
   return Math.min(day, getDaysInMonth(month, year));
 }
 
-// ---------------------------------------------------------------------------
-// Conversion
-// ---------------------------------------------------------------------------
 
 /** Normalize string or Date to Date object. */
 export function toDate(input: string | Date): Date {
-  return input instanceof Date ? input : new Date(input + 'T00:00:00');
+  if (input instanceof Date) return input;
+  return new Date(input.includes('T') ? input : `${input}T00:00:00`);
 }
 
 /** Format Date as ISO date string (YYYY-MM-DD). */
@@ -210,50 +194,61 @@ export function parseISODate(iso: string): DateSegmentValues {
   return { year: y!, month: m!, day: d! };
 }
 
-/** Parse any common date format from pasted text. */
-export function parseAnyDate(text: string): Date | null {
+/** The local date of typed parts, or `null` when they name no real day or time (31/02). */
+function exactDate(
+  year: string,
+  month: string,
+  day: string,
+  hour = '0',
+  minute = '0'
+): Date | null {
+  const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
+  const isReal =
+    date.getMonth() === Number(month) - 1 &&
+    date.getDate() === Number(day) &&
+    Number(hour) < 24 &&
+    Number(minute) < 60;
+  return isReal ? date : null;
+}
+
+/**
+ * Parse any common date format from pasted text.
+ *
+ * @param text - The pasted text
+ * @param locale - Decides day/month or month/day for numeric dates (day/month without it);
+ *   when that order names no real day, the other one is read (`12/25/2026`)
+ * @returns The date, or `null` when the text names no real day
+ */
+export function parseAnyDate(text: string, locale?: string): Date | null {
   const trimmed = text.trim();
 
-  // ISO: YYYY-MM-DD or YYYY-MM-DDTHH:MM
   const isoMatch = trimmed.match(
     /^(\d{4})-(\d{1,2})-(\d{1,2})(?:T(\d{1,2}):(\d{1,2}))?/
   );
   if (isoMatch) {
-    const d = new Date(
-      Number(isoMatch[1]),
-      Number(isoMatch[2]) - 1,
-      Number(isoMatch[3]),
-      Number(isoMatch[4] ?? 0),
-      Number(isoMatch[5] ?? 0)
-    );
-    if (!isNaN(d.getTime())) return d;
+    const [, year, month, day, hour, minute] = isoMatch;
+    return exactDate(year!, month!, day!, hour, minute);
   }
 
-  // European: DD/MM/YYYY or DD.MM.YYYY or DD-MM-YYYY (optionally with HH:MM)
-  const euMatch = trimmed.match(
+  const numericMatch = trimmed.match(
     /^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?:\s+(\d{1,2}):(\d{1,2}))?$/
   );
-  if (euMatch) {
-    const d = new Date(
-      Number(euMatch[3]),
-      Number(euMatch[2]) - 1,
-      Number(euMatch[1]),
-      Number(euMatch[4] ?? 0),
-      Number(euMatch[5] ?? 0)
-    );
-    if (!isNaN(d.getTime())) return d;
+  if (numericMatch) {
+    const [, first, second, year, hour, minute] = numericMatch;
+    const dayFirst = exactDate(year!, second!, first!, hour, minute);
+    const monthFirst = exactDate(year!, first!, second!, hour, minute);
+    const order = locale ? getLocaleInfo(locale).order : [];
+    return order.indexOf('month') < order.indexOf('day')
+      ? (monthFirst ?? dayFirst)
+      : (dayFirst ?? monthFirst);
   }
 
-  // Last resort: Date.parse
   const parsed = new Date(trimmed);
   if (!isNaN(parsed.getTime()) && parsed.getFullYear() > 1900) return parsed;
 
   return null;
 }
 
-// ---------------------------------------------------------------------------
-// Time zone (the app's zone: ComponentLocale `timeZone`)
-// ---------------------------------------------------------------------------
 
 /** Wall-clock parts of a date or date-time (month 1-12). */
 export interface WallTimeParts {
@@ -266,6 +261,9 @@ export interface WallTimeParts {
 
 /** `Intl.DateTimeFormat` reading wall-clock parts in one zone (one per zone: construction is costly). */
 const ZONE_PARTS_FORMATS = new Map<string, Intl.DateTimeFormat>();
+
+/** `Intl.DateTimeFormat` of {@link formatWallTime}, one per locale and options. */
+const WALL_TIME_FORMATS = new Map<string, Intl.DateTimeFormat>();
 
 /** Wall-clock parts of `instant` in `timeZone`. */
 function zonedParts(instant: Date, timeZone: string): Required<WallTimeParts> {
@@ -295,6 +293,8 @@ function zonedParts(instant: Date, timeZone: string): Required<WallTimeParts> {
     minute: parts.minute!,
   };
 }
+
+const DAY_MS = 86_400_000;
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
@@ -347,17 +347,18 @@ export function zonedWallTimeToISO(wall: string, timeZone: string): string | nul
   const [, y, mo, d, h = '0', mi = '0'] = match;
   const asUtc = Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi));
   if (isNaN(asUtc)) return null;
-  // Offset of the zone at an instant: its wall time read as UTC, minus the instant
   const offsetAt = (t: number) => {
     const p = zonedParts(new Date(t), timeZone);
     return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t;
   };
-  const before = offsetAt(asUtc);
-  const first = asUtc - before;
-  const after = offsetAt(first);
-  // Same offset: the wall time exists once (or twice: this is the occurrence after the change)
-  // Else the wall time is in a spring-forward gap or across the change: the offset before it
-  return new Date(after === before ? first : asUtc - after).toISOString();
+  const dayBefore = offsetAt(asUtc - DAY_MS);
+  const dayAfter = offsetAt(asUtc + DAY_MS);
+  const matches = [asUtc - dayBefore, asUtc - dayAfter].filter(
+    (instant) => instant + offsetAt(instant) === asUtc
+  );
+  return new Date(
+    matches.length > 0 ? Math.max(...matches) : asUtc - dayBefore
+  ).toISOString();
 }
 
 /**
@@ -406,7 +407,11 @@ export function formatWallTime(
     parts.hour ?? 0,
     parts.minute ?? 0
   );
-  return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(
-    instant
-  );
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let format = WALL_TIME_FORMATS.get(key);
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });
+    WALL_TIME_FORMATS.set(key, format);
+  }
+  return format.format(instant);
 }

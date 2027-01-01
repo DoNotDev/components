@@ -1,5 +1,3 @@
-// packages/components/src/hooks/index.ts
-
 /**
  * @fileoverview Component Hooks Barrel Exports
  * @description Barrel exports for component hooks. Provides centralized access to all component hooks.

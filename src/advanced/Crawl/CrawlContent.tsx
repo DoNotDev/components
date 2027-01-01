@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/Crawl/CrawlContent.tsx
 
 /**
  * @fileoverview CrawlContent - Heavy 3D animation content (lazy loaded)
@@ -12,6 +11,7 @@
  */
 
 import {
+  Fragment,
   useEffect,
   useRef,
   useState,
@@ -61,7 +61,6 @@ const CrawlContent = ({
   const textRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
 
-  // Normalize title/content to ReactNodes
   const renderStringAsParagraphs = (value: string) => {
     if (!value || typeof value !== 'string') return null;
     const blocks = value
@@ -93,16 +92,18 @@ const CrawlContent = ({
   const resolvedContent = useMemo(() => {
     if (isValidElement(content)) return content;
     if (Array.isArray(content)) {
-      const items = (content as unknown[])
-        .map((item) => (typeof item === 'string' ? item.trim() : ''))
-        .filter((s) => s && s.length > 0);
-      return items.map((item, idx) => (
-        <p key={`c-${idx}`}>
-          {parseHtml(item, {
-            allowedTags: ['u', 'br', 'i', 'em', 'strong', 'b'],
-          })}
-        </p>
-      ));
+      return (content as ReactNode[]).map((item, idx) => {
+        if (typeof item !== 'string')
+          return <Fragment key={`c-${idx}`}>{item}</Fragment>;
+        const text = item.trim();
+        return text ? (
+          <p key={`c-${idx}`}>
+            {parseHtml(text, {
+              allowedTags: ['u', 'br', 'i', 'em', 'strong', 'b'],
+            })}
+          </p>
+        ) : null;
+      });
     }
     if (typeof content === 'string') {
       return renderStringAsParagraphs(content);
@@ -110,7 +111,6 @@ const CrawlContent = ({
     return content as ReactNode;
   }, [content]);
 
-  // Animation style
   const animationStyle = useMemo(() => {
     const style: CSSProperties & { [key: string]: string } = {
       '--crawl-content-height': contentHeight,
@@ -129,7 +129,6 @@ const CrawlContent = ({
     return style;
   }, [isPaused, duration, contentHeight, tiltAngle]);
 
-  // Handle reduced motion preference
   useEffect(() => {
     if (!isClient() || !textRef.current) return;
 
@@ -145,7 +144,6 @@ const CrawlContent = ({
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
-  // Handle click to pause
   const handleClick = () => {
     if (isPaused) {
       setIsPaused(false);
@@ -158,7 +156,6 @@ const CrawlContent = ({
 
   return (
     <>
-      {/* 3D Crawl Content */}
       <div className="dndev-crawl-3d-container" onClick={handleClick}>
         <div
           ref={textRef}
@@ -175,41 +172,21 @@ const CrawlContent = ({
         </div>
       </div>
 
-      {/* Pause overlay */}
-      {isPaused && (
-        <div
-          className="dndev-absolute dndev-inset-0 dndev-flex dndev-items-center dndev-justify-center"
-          style={{
-            zIndex: 30,
-            backgroundColor: 'rgba(0, 0, 0, 0.3)',
-            backdropFilter: 'blur(2px)',
-          }}
-          onClick={handleClick}
+      <div
+        className="dndev-crawl-control"
+        data-paused={isPaused}
+        onClick={handleClick}
+      >
+        <button
+          type="button"
+          aria-label={translate(isPaused ? 'crawl.resume' : 'crawl.pause')}
         >
-          <button
-            style={{
-              width: '96px',
-              height: '96px',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: 'rgba(255, 255, 255, 0.2)',
-              border: '4px solid rgba(255, 255, 255, 0.4)',
-              backdropFilter: 'blur(4px)',
-              cursor: 'pointer',
-              transition: 'all var(--dur-normal) var(--ease-in-out)',
-            }}
-            aria-label={translate('crawl.resume')}
-          >
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="white">
-              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
-            </svg>
-          </button>
-        </div>
-      )}
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="white">
+            <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
+          </svg>
+        </button>
+      </div>
 
-      {/* Starfield */}
       <div className="dndev-crawl-stars">
         <div className="dndev-crawl-stars-layer-1" />
         <div className="dndev-crawl-stars-layer-2" />

@@ -27,7 +27,6 @@ export default function SwipeAction({
   function reveal(next: boolean) {
     const element = viewport.current;
     if (!element) return;
-    // Instant programmatic scrolling, independent of motion preferences and native snap animations.
     element.scrollLeft = next
       ? (getComputedStyle(element).direction === 'rtl' ? -1 : 1) * (element.scrollWidth - element.clientWidth)
       : 0;
@@ -37,10 +36,9 @@ export default function SwipeAction({
   useEffect(() => {
     const element = viewport.current;
     if (!element) return;
-    // Trackpads/wheels are not a touch swipe, including on hybrid computers.
-    // Vertical wheel scrolling and browser zoom remain native.
     const excludeWheel = (event: WheelEvent) => {
-      if (!event.ctrlKey && (event.deltaX !== 0 || event.shiftKey) && event.cancelable) event.preventDefault();
+      const sideways = event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      if (!event.ctrlKey && sideways && event.cancelable) event.preventDefault();
     };
     element.addEventListener('wheel', excludeWheel, { passive: false });
     return () => element.removeEventListener('wheel', excludeWheel);
@@ -71,8 +69,6 @@ export default function SwipeAction({
         ref={viewport}
         className="dndev-swipe-action-viewport"
         onPointerDown={(event) => {
-          // Native mouse selection must not turn into a drag-to-reveal. Pen
-          // panning is excluded too; actual touch still works on hybrid devices.
           event.currentTarget.toggleAttribute('data-input-blocked', event.pointerType !== 'touch');
         }}
         onScroll={(event) => {

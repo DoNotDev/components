@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Progress/ProgressPrimitive.tsx
 
 /**
  * @fileoverview Progress Primitive
@@ -42,17 +41,19 @@ const ProgressPrimitiveComponent = ({
   className,
   value,
   variant = 'default',
+  max,
   ...props
 }: ProgressPrimitiveProps) => {
+  const percent = typeof value === 'number' ? (value / (max ?? 100)) * 100 : null;
   const variantAttrs = getVariantDataAttrs({ variant });
 
   return (
-    <ProgressPrimitive.Root value={value} className={cn(className)} {...props}>
+    <ProgressPrimitive.Root value={value} max={max} className={cn(className)} {...props}>
       <ProgressPrimitive.Indicator
         {...variantAttrs}
         style={
-          typeof value === 'number'
-            ? { transform: `translateX(-${100 - value}%)` }
+          percent !== null
+            ? { transform: `translateX(calc(${percent - 100}% * var(--progress-direction, 1)))` }
             : undefined
         }
       />

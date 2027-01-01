@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Table/index.tsx
 
 /**
  * @fileoverview Table component
@@ -520,6 +519,12 @@ function showOverflowTitle(e: PointerEvent<HTMLDivElement>) {
   else cell.removeAttribute('title');
 }
 
+/** One CSV field, quoted when it holds a separator, a quote or a line break. */
+function csvField(value: unknown): string {
+  const text = String(value ?? '');
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
 /** Key of a cell in the error list: row id + column key. */
 function errorKey(rowId: string, columnKey: string): string {
   return `${rowId}\u0000${columnKey}`;
@@ -535,7 +540,6 @@ function scrollCurrentEntryIntoView(list: HTMLUListElement | null) {
     ?.scrollIntoView({ block: 'nearest' });
 }
 
-// Enhanced DataTable component
 /**
  * High-level DataTable component with built-in sorting, filtering, search, pagination, and export.
  *
@@ -652,7 +656,6 @@ const DataTable = <T = unknown,>({
   onSelect,
   onSearch,
   onRowClick,
-  className,
   exportable = false,
   exportFilename = 'export',
   onExport,
@@ -683,7 +686,6 @@ const DataTable = <T = unknown,>({
       'DataTable: `editable` requires `getRowId`, `pendingChanges` and `onPendingChange`.'
     );
   }
-  // A table that does not edit opens a row by the row itself: no open cell
   const openByRow = !editable && !!onRowOpen;
   const showOpen = !openByRow && !!(getRowHref || onRowOpen);
   if (showOpen && !openLabel) {
@@ -692,24 +694,19 @@ const DataTable = <T = unknown,>({
     );
   }
   const LinkComponent = useLinkRenderer();
-  // UI language and default labels (ComponentLocaleProvider): the same on the server
-  // render and the client, so sorting and number cells hydrate identically
   const { language, translate } = useComponentLocale();
   const showSelection = selectable || editable;
   const rowClick = editable ? undefined : (onRowOpen ?? onRowClick);
   const tableRef = useRef<HTMLDivElement>(null);
   useFillViewport(tableRef, fillViewport);
-  // Previous pending states, for Ctrl/Cmd+Z
   const historyRef = useRef<TablePendingChanges[]>([]);
   const [bulkKey, setBulkKey] = useState('');
-  // Bulk value: a select column's choice (state), else typed text kept in the DOM (read on Apply)
   const [bulkOption, setBulkOption] = useState('');
   const bulkValueRef = useRef<HTMLInputElement>(null);
   const [sortColumn, setSortColumn] = useState<string>('');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [searchQuery, setSearchQuery] = useState('');
   const [checkedRows, setCheckedRows] = useState<T[]>([]);
-  // Error list (bottom bar): open, the entry it was opened on (tap), the last edited cell
   const [errorsOpen, setErrorsOpen] = useState(false);
   const [activeError, setActiveError] = useState<string | null>(null);
   const [lastEdited, setLastEdited] = useState<string | null>(null);
@@ -720,15 +717,12 @@ const DataTable = <T = unknown,>({
     null
   );
 
-  // Page size state (for client-side pagination)
   const [internalPageSize, setInternalPageSize] = useState(DEFAULT_TABLE_PAGE_SIZE);
   const effectivePageSize = pageSizeProp ?? internalPageSize;
 
-  // Controlled vs uncontrolled pagination
   const isControlledPagination =
     currentPageProp !== undefined && onPageChange !== undefined;
   const [internalPage, setInternalPage] = useState(1);
-  const currentPage = isControlledPagination ? currentPageProp : internalPage;
   const handlePageChange = (page: number) => {
     if (isControlledPagination) {
       onPageChange?.(page);
@@ -737,41 +731,34 @@ const DataTable = <T = unknown,>({
     }
   };
 
-  // Handle page size change
   const handlePageSizeChange = (newPageSize: number) => {
     if (onPageSizeChange) {
-      // Controlled mode (server-side)
       onPageSizeChange(newPageSize);
     } else {
-      // Uncontrolled mode (client-side) - update internal state
       setInternalPageSize(newPageSize);
-      setInternalPage(1); // Reset to page 1
+      setInternalPage(1);
     }
   };
 
-  // Columns with something to sort over the data (2+ different values), once per data / columns change
   const sortableKeys = useMemo(
     () => sortableTableColumns(data, columns, sortable, language),
     [data, columns, sortable, language]
   );
 
-  // Filter and sort data
   const processedData = useMemo(() => {
     let filtered = data;
 
-    // Apply search
     if (searchQuery) {
+      const query = searchQuery.toLowerCase();
       filtered = filtered.filter((row) =>
-        columns.some((col) => {
-          const value = col.dataIndex ? row[col.dataIndex] : '';
-          return String(value)
+        columns.some((col) =>
+          String((col.dataIndex && row[col.dataIndex]) ?? '')
             .toLowerCase()
-            .includes(searchQuery.toLowerCase());
-        })
+            .includes(query)
+        )
       );
     }
 
-    // Apply sorting: on what the column shows, in the UI language (tableSort)
     const sortBy = columns.find((col) => col.key === sortColumn);
     if (sortBy && sortableKeys.has(sortBy.key)) {
       filtered = sortTableRows(filtered, sortBy, sortDirection, language);
@@ -780,17 +767,16 @@ const DataTable = <T = unknown,>({
     return filtered;
   }, [data, searchQuery, sortColumn, sortDirection, columns, sortableKeys, language]);
 
-  // Pagination: use server-side total if provided, otherwise client-side
   const total = totalProp ?? processedData.length;
-  // Handle "All" case (pageSize = 0 means show all)
   const isShowingAll = effectivePageSize === 0;
   const pageSize = isShowingAll ? total : effectivePageSize;
   const totalPages = isShowingAll ? 1 : Math.ceil(total / pageSize);
-  // For server-side pagination, data is already paginated - use as-is
-  // For client-side pagination, slice the data
+  const currentPage = isControlledPagination
+    ? currentPageProp
+    : Math.min(internalPage, Math.max(totalPages, 1));
   const displayData =
     isControlledPagination && totalProp !== undefined
-      ? processedData // Server-side: data already paginated
+      ? processedData
       : pagination && !isShowingAll
         ? processedData.slice(
             (currentPage - 1) * pageSize,
@@ -808,23 +794,14 @@ const DataTable = <T = unknown,>({
     onSort?.(column, newDirection);
   };
 
-  // Rows compare by id when the table has one (rows are new objects after a refetch)
-  const sameRow = (a: T, b: T) =>
-    getRowId ? getRowId(a) === getRowId(b) : a === b;
+  const rowKey = (row: T): string | T => (getRowId ? getRowId(row) : row);
 
-  // Selection only holds rows still in the data (deleted or refetched-away rows drop out)
-  const presentIds = !loading && getRowId ? new Set(data.map(getRowId)) : null;
-  const selectedRows = loading || data.length === 0
-    ? []
-    : checkedRows.filter((r) =>
-        presentIds ? presentIds.has(getRowId!(r)) : data.includes(r)
-      );
-  const selectedIds = getRowId ? new Set(selectedRows.map(getRowId)) : null;
-  const isSelected = (row: T) =>
-    selectedIds ? selectedIds.has(getRowId!(row)) : selectedRows.includes(row);
+  const activeRows = loading || data.length === 0 ? [] : checkedRows;
+  const presentKeys = new Set(activeRows.length > 0 ? data.map(rowKey) : []);
+  const selectedRows = activeRows.filter((r) => presentKeys.has(rowKey(r)));
+  const selectedKeys = new Set(selectedRows.map(rowKey));
+  const isSelected = (row: T) => selectedKeys.has(rowKey(row));
 
-  // Header checkbox selects every row of the filtered / sorted result, across
-  // client-side pages; with server pagination `data` is the loaded page.
   const selectableRows = loading ? [] : processedData;
   const allSelected =
     selectableRows.length > 0 && selectableRows.every((row) => isSelected(row));
@@ -838,12 +815,11 @@ const DataTable = <T = unknown,>({
   const handleSelectRow = (row: T, checked: boolean) => {
     const newSelection = checked
       ? [...selectedRows, row]
-      : selectedRows.filter((r) => !sameRow(r, row));
+      : selectedRows.filter((r) => rowKey(r) !== rowKey(row));
     setCheckedRows(newSelection);
     onSelect?.(newSelection);
   };
 
-  // --- Editing ---
   const editColumns = editable
     ? columns.filter((c) => c.edit && c.dataIndex)
     : [];
@@ -921,8 +897,6 @@ const DataTable = <T = unknown,>({
   const bulkColumn = editColumns.find((c) => c.key === bulkKey);
   const applyBulk = () => {
     if (!bulkColumn) return;
-    // select / date / datetime: the picked value (state); else the typed text (DOM).
-    // A datetime pick is a wall time, read in the column's zone by parseCellText.
     const pickedType = ['select', 'date', 'datetime'].includes(
       bulkColumn.edit!.type
     );
@@ -935,6 +909,7 @@ const DataTable = <T = unknown,>({
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
+    setInternalPage(1);
     onSearch?.(query);
   };
 
@@ -943,45 +918,27 @@ const DataTable = <T = unknown,>({
    * Uses the current filtered/sorted data, respecting column definitions
    */
   const handleExport = () => {
-    // If custom handler provided, delegate to it
     if (onExport) {
       onExport(processedData);
       return;
     }
 
-    // Get column headers (only data columns, not render-only columns)
     const dataColumns = columns.filter((col) => col.dataIndex);
     const headers = dataColumns
       .map((col) => {
-        // Extract string title, handle ReactNode titles
         const title = col.title;
-        return typeof title === 'string' ? title : col.key;
+        return csvField(typeof title === 'string' ? title : col.key);
       })
       .join(',');
 
-    // Build CSV rows
     const rows = processedData.map((row) =>
       dataColumns
-        .map((col) => {
-          const value = col.dataIndex ? row[col.dataIndex] : '';
-          // Escape quotes and wrap in quotes if contains comma, quote, or newline
-          const stringValue = String(value ?? '');
-          if (
-            stringValue.includes(',') ||
-            stringValue.includes('"') ||
-            stringValue.includes('\n')
-          ) {
-            return `"${stringValue.replace(/"/g, '""')}"`;
-          }
-          return stringValue;
-        })
+        .map((col) => csvField(col.dataIndex ? row[col.dataIndex] : ''))
         .join(',')
     );
 
-    // Combine headers and rows
     const csv = [headers, ...rows].join('\n');
 
-    // Create and trigger download
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -994,8 +951,6 @@ const DataTable = <T = unknown,>({
     URL.revokeObjectURL(url);
   };
 
-  // Loading slots carry no record and must never enter consumer data paths.
-  // As many skeleton rows as the page shows, so nothing jumps when rows arrive.
   type RowSlot = { kind: 'loading' } | { kind: 'data'; row: T };
   const skeletonCount =
     pagination && effectivePageSize > 0 ? effectivePageSize : 3;
@@ -1003,19 +958,15 @@ const DataTable = <T = unknown,>({
     ? Array.from({ length: skeletonCount }, () => ({ kind: 'loading' }))
     : displayData.map((row) => ({ kind: 'data', row }));
 
-  // Pinned columns: open link, checkbox, then the `sticky` column, offset by
-  // the utility columns before it (each one row height wide).
   const hasSticky = columns.some((c) => c.sticky);
   const utilityCount = (showOpen ? 1 : 0) + (showSelection ? 1 : 0);
   const openOffset = STICKY_OFFSETS[0];
   const checkboxOffset = STICKY_OFFSETS[showOpen ? 1 : 0];
-  // One style object per column (shared by its header and cells)
   const columnStyles = columns.map((column) =>
     columnStyle(column, hasSticky ? STICKY_OFFSETS[utilityCount] : undefined)
   );
   const columnCount = columns.length + utilityCount;
 
-  // --- Invalid cells: message per cell, and the error list in the order shown ---
   const invalidText = translate('table.invalidValue');
   /** Why a cell is invalid: `cellErrors`, else a value that does not parse. */
   const cellMessage = (row: T, column: TableColumn<T>): string | undefined => {
@@ -1028,7 +979,6 @@ const DataTable = <T = unknown,>({
   };
   const serverPaged = isControlledPagination && totalProp !== undefined;
   const clientPaged = pagination && !isShowingAll && !serverPaged;
-  // Row numbers as the user sees them: across pages (server pages: this page's offset)
   const rowOffset =
     serverPaged && !isShowingAll ? (currentPage - 1) * pageSize : 0;
   const errorEntries =
@@ -1057,10 +1007,8 @@ const DataTable = <T = unknown,>({
       : [];
   type ErrorEntry = (typeof errorEntries)[number];
   const errorCount = errorEntries.length;
-  // Nothing left to list: the list is closed (it does not reopen with the next error)
   if (errorsOpen && errorCount === 0) setErrorsOpen(false);
   const errorsLabel = translate('table.errors', { count: errorCount });
-  // Screen readers: the edited cell's error when it appears or changes (one entry text)
   const editedError =
     errorEntries.find((entry) => entry.key === lastEdited)?.text ?? '';
 
@@ -1115,7 +1063,6 @@ const DataTable = <T = unknown,>({
     setErrorsOpen(true);
   };
 
-  // Selection bar: count, bulk edit, app actions, clear; pending edits beside it
   const showSelectionBar =
     showSelection &&
     selectedRows.length > 0 &&
@@ -1128,7 +1075,6 @@ const DataTable = <T = unknown,>({
 
   return (
     <Stack>
-      {/* Toolbar, one row: [search][toolbarStart] … [Export][toolbarEnd] */}
       {hasToolbar && (
         <Stack
           direction="row"
@@ -1186,7 +1132,6 @@ const DataTable = <T = unknown,>({
         </Stack>
       )}
 
-      {/* Table */}
       <div
         ref={tableRef}
         className="dndev-table-edit-scope"
@@ -1246,7 +1191,6 @@ const DataTable = <T = unknown,>({
                     }
                     style={columnStyles[columnIndex]}
                     onClick={(e) => {
-                      // Only sort if clicking on header, not on interactive elements (buttons, inputs, etc.)
                       if (columnSortable) {
                         const target = e.target as HTMLElement;
                         const isInteractive = target.closest(
@@ -1266,7 +1210,6 @@ const DataTable = <T = unknown,>({
                       ) : (
                         column.title
                       )}
-                      {/* Arrow: shown on the sorted column, else on hover (CSS) */}
                       {columnSortable &&
                         (sorted && sortDirection === 'desc' ? (
                           <ChevronDown
@@ -1322,7 +1265,6 @@ const DataTable = <T = unknown,>({
                   onClick={(e) => {
                     if (rowClick && slot.kind === 'data') {
                       const target = e.target as HTMLElement;
-                      // Prevent row click if clicking interactive elements
                       const isInteractive = target.closest(
                         'button, a, input, [role="button"], label'
                       );
@@ -1451,14 +1393,13 @@ const DataTable = <T = unknown,>({
                           />
                         );
                       } else if (column.render) {
-                        // Real empty values and action columns still reach render.
                         content = column.render(cellValue, row, index);
                       } else {
                         const isEmpty =
                           cellValue === null ||
                           cellValue === undefined ||
                           cellValue === '';
-                        content = isEmpty ? '' : String(cellValue || '');
+                        content = isEmpty ? '' : String(cellValue);
                       }
                     }
 
@@ -1480,8 +1421,6 @@ const DataTable = <T = unknown,>({
                         style={columnStyles[columnIndex]}
                       >
                         {cellError && !isEditable ? (
-                          // Read-only cell in error: its message on hover, visually
-                          // hidden in the cell (nothing printed in the row)
                           <>
                             <Tooltip content={cellError}>
                               {column.lines === 2 ? (
@@ -1513,8 +1452,6 @@ const DataTable = <T = unknown,>({
         </Table>
       </div>
 
-      {/* Polite live regions, in the DOM from the first render (WCAG ARIA19, as
-          FieldMessage): the edited cell's error, then the error count */}
       {editable && (
         <>
           <span className="dndev-sr-only" aria-live="polite" aria-atomic="true">
@@ -1526,13 +1463,13 @@ const DataTable = <T = unknown,>({
         </>
       )}
 
-      {/* Pagination */}
-      {pagination && totalPages > 1 && (
+      {pagination &&
+        (totalPages > 1 || (isShowingAll && total > DEFAULT_TABLE_PAGE_SIZE)) && (
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
           onPageChange={handlePageChange}
-          pageSize={pageSize}
+          pageSize={effectivePageSize}
           total={total}
           onPageSizeChange={handlePageSizeChange}
           showingLabel={showingLabel}
@@ -1545,7 +1482,6 @@ const DataTable = <T = unknown,>({
         />
       )}
 
-      {/* Bottom bar: pending edits (consumer) and the selection bar; nothing moves above the table */}
       {showActionBar && (
         <ActionBar className="dndev-table-action-bar">
           <Stack
@@ -1558,7 +1494,6 @@ const DataTable = <T = unknown,>({
             {(actionBarContent != null || errorCount > 0) && (
               <Stack direction="row" align="center" gap="tight" wrap="wrap">
                 {errorCount > 0 && (
-                  // Error list (SAP UI5 MessagePopover): count button, non-modal popover
                   <Popover.Root
                     open={errorsOpen}
                     onOpenChange={(open) => {
@@ -1584,18 +1519,15 @@ const DataTable = <T = unknown,>({
                       className="dndev-floating dndev-z-tooltip dndev-table-errors"
                       aria-label={errorsLabel}
                       onOpenAutoFocus={(e) => {
-                        // Opened by a tap on a cell: its editor keeps focus
                         if (errorsTapRef.current) e.preventDefault();
                         errorsTapRef.current = false;
                       }}
                       onCloseAutoFocus={(e) => {
-                        // Closed by a tap on a cell: focus stays in its editor
                         if (errorsTapRef.current) {
                           errorsTapRef.current = false;
                           e.preventDefault();
                           return;
                         }
-                        // Closed by an entry: focus goes to its cell, not the button
                         const target = errorTargetRef.current;
                         if (!target) return;
                         errorTargetRef.current = null;
@@ -1603,12 +1535,9 @@ const DataTable = <T = unknown,>({
                         focusErrorCell(target);
                       }}
                       onFocusOutside={(e) => {
-                        // Touch: the list closes on a tap outside it, not when focus
-                        // moves (the tapped cell's text, then its editor, take focus)
                         if (isCoarsePointer()) e.preventDefault();
                       }}
                       onPointerDownOutside={(e) => {
-                        // Touch: a tap on another invalid cell moves the list to its entry
                         const target = e.target as Element;
                         if (
                           isCoarsePointer() &&

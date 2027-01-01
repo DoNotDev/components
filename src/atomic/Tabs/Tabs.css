@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/Tabs/Tabs.css */
-
 /* Tabs list: use flexbox for natural wrapping, not grid */
 .dndev-grid-component[role='tablist'] {
   display: flex !important;

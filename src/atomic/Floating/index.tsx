@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Floating/index.tsx
 
 /**
  * @fileoverview Floating component
@@ -139,12 +138,10 @@ function Floating({
   const bottom = placement === 'bottom-start' || placement === 'bottom-end';
   const [element, setElement] = useState<HTMLDivElement | null>(null);
 
-  // Bottom placements: reserve their height for keyboard focus scrolling (C43, see above).
   useEffect(() => {
     if (!bottom || !element) return;
     const observer = new ResizeObserver(publishBlockEndSize);
     observer.observe(element);
-    // Runs after the commit: the control has left the DOM (or is no longer at the bottom).
     return () => {
       observer.disconnect();
       publishBlockEndSize();

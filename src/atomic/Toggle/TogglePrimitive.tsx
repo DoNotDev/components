@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Toggle/TogglePrimitive.tsx
 
 /**
  * @fileoverview Toggle Primitive

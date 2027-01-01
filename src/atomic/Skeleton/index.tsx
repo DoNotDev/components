@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Skeleton/index.tsx
-
 /**
  * @fileoverview Skeleton component
  * @description Skeleton component for loading states
@@ -84,11 +82,11 @@ function Skeleton({
   width,
   height,
   lines = 1,
+  style: styleProp,
   'aria-label': ariaLabel,
   ...props
 }: SkeletonProps) {
   const labelId = useId();
-  // The app's label as is; else the translated default, as the hidden text naming it
   const name =
     ariaLabel !== undefined
       ? { 'aria-label': ariaLabel }
@@ -106,14 +104,11 @@ function Skeleton({
 
   const style = {
     ...sizeStyles,
-    // Width: explicit width prop overrides preset, otherwise use preset (defaults to 100%)
     ...(width && { width: typeof width === 'number' ? `${width}px` : width }),
-    // Height: explicit height prop overrides preset
     ...(height && {
       height: typeof height === 'number' ? `${height}px` : height,
     }),
-    // User-provided style overrides everything
-    ...props.style,
+    ...styleProp,
   };
 
   if (lines > 1) {

@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/CommandDialog/index.tsx
 
 /**
  * @fileoverview CommandDialog Component
@@ -12,13 +11,15 @@
 
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import { createContext, useContext, useRef } from 'react';
+import { createContext, useContext, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { useSwipeToClose } from '../../hooks';
+import { useReturnFocus } from '../../hooks/useReturnFocus';
 import { cn } from '../../utils/helpers';
 import { useComponentTranslate } from '../../utils/translator';
 import Button, { BUTTON_VARIANT } from '../Button';
+import { Dialog as DialogRoot } from '../Dialog/DialogPrimitive';
 
 /** Context for CommandDialog to pass onClose to children without cloneElement */
 const CommandDialogContext = createContext<{ onClose?: () => void }>({});
@@ -61,21 +62,25 @@ const CommandDialog = ({
   noSwipe = false,
 }: CommandDialogProps) => {
   const translate = useComponentTranslate();
-  const handleClose = () => {
-    onOpenChange?.(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const returnFocus = useReturnFocus(!!trigger, open ?? ownOpen);
+  const handleOpenChange = (next: boolean) => {
+    setOwnOpen(next);
+    onOpenChange?.(next);
   };
+  const handleClose = () => handleOpenChange(false);
 
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const { ref, onPointerDown, onPointerMove, onPointerUp, onPointerCancel } =
     useSwipeToClose({
       direction: 'down',
       closeButtonRef: closeButtonRef,
-      onClose: () => onOpenChange?.(false),
+      onClose: handleClose,
       enabled: !noSwipe,
     });
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+    <DialogRoot open={open ?? ownOpen} onOpenChange={handleOpenChange}>
       {trigger && (
         <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
       )}
@@ -83,6 +88,7 @@ const CommandDialog = ({
         <DialogPrimitive.Overlay className="dndev-overlay" />
         <DialogPrimitive.Content
           ref={ref}
+          {...returnFocus}
           className={cn(
             'dndev-surface dndev-command-dialog-content',
             className
@@ -107,7 +113,6 @@ const CommandDialog = ({
                   variant={BUTTON_VARIANT.GHOST}
                   display="full"
                   icon={X}
-                  onClick={handleClose}
                   aria-label={translate('actions.close')}
                   className="dndev-command-dialog-close"
                 />
@@ -131,7 +136,7 @@ const CommandDialog = ({
           {footer}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+    </DialogRoot>
   );
 };
 

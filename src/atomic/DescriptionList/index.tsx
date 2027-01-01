@@ -1,5 +1,3 @@
-// packages/components/src/atomic/DescriptionList/index.tsx
-
 /**
  * @fileoverview DescriptionList component
  * @description Semantic description list for key-value pairs, specifications, and metadata

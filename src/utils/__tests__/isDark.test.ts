@@ -1,10 +1,9 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import { isDark } from '../isDark';
 
 describe('isDark', () => {
   beforeEach(() => {
-    // Reset document state
     document.documentElement.classList.remove('dark');
   });
 
@@ -15,7 +14,6 @@ describe('isDark', () => {
 
     expect(isDark()).toBe(false);
 
-    // Restore
     (globalThis as any).window = originalWindow;
   });
 

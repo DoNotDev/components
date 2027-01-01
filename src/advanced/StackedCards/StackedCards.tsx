@@ -1,5 +1,3 @@
-// packages/components/src/advanced/StackedCards/StackedCards.tsx
-
 /**
  * @fileoverview Stacked Cards Component
  * @description Simple scroll-reveal stacked cards. Active card shows full content,

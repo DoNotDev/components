@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/ContextMenu/ContextMenuPrimitive.tsx
 
 /**
  * @fileoverview ContextMenu Primitive
@@ -11,12 +10,16 @@
  */
 
 import * as RadixContextMenu from '@radix-ui/react-context-menu';
-import { Check, ChevronRight, Circle } from 'lucide-react';
+import { Check, Circle } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
+import { useOverlayOpen } from '../../hooks/useCloseOnBack';
 import { cn } from '../../utils/helpers';
 
-const ContextMenuPrimitive = RadixContextMenu.Root;
+/** Context menu root (Radix `Root`). The phone's Back closes it. */
+const ContextMenuPrimitive = (
+  props: ComponentProps<typeof RadixContextMenu.Root>
+) => <RadixContextMenu.Root {...props} {...useOverlayOpen(props)} />;
 
 const ContextMenuTriggerPrimitive = RadixContextMenu.Trigger;
 
@@ -55,14 +58,10 @@ const ContextMenuSubContentPrimitive = ({
 
 const ContextMenuContentPrimitive = ({
   className,
-  onCloseAutoFocus = (e) => e.preventDefault(),
   ...props
-}: ComponentProps<typeof RadixContextMenu.Content> & {
-  onCloseAutoFocus?: (event: Event) => void;
-}) => (
+}: ComponentProps<typeof RadixContextMenu.Content>) => (
   <RadixContextMenu.Portal>
     <RadixContextMenu.Content
-      onCloseAutoFocus={onCloseAutoFocus}
       className={cn(className)}
       {...props}
     />

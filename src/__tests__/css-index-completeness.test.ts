@@ -27,14 +27,12 @@ describe('styles/index.css completeness', () => {
   const indexCssPath = resolve(stylesDir, 'index.css');
   const indexCss = readFileSync(indexCssPath, 'utf-8');
 
-  // Extract all @import paths from index.css (normalized to forward slashes)
   const importedPaths = new Set(
     [...indexCss.matchAll(/@import\s+['"]([^'"]+)['"]/g)].map((m) =>
       m[1]!.replace(/\\/g, '/')
     )
   );
 
-  // Find all CSS files under src/ (excluding styles/ directory itself — those are aggregated, not components)
   const allCssFiles = findCssFiles(srcDir, srcDir).filter(
     (f: string) => !f.startsWith('styles/')
   );
@@ -47,13 +45,11 @@ describe('styles/index.css completeness', () => {
     const missing: string[] = [];
 
     for (const cssFile of allCssFiles) {
-      // Build the relative import path from styles/index.css to the CSS file
       const absolutePath = resolve(srcDir, cssFile);
       const relFromStyles = relative(stylesDir, absolutePath).replace(
         /\\/g,
         '/'
       );
-      // Normalize: ensure it starts with ../
       const importPath = relFromStyles.startsWith('.')
         ? relFromStyles
         : `./${relFromStyles}`;
@@ -76,7 +72,6 @@ describe('styles/index.css completeness', () => {
     const stale: string[] = [];
 
     for (const importPath of importedPaths) {
-      // Skip non-relative imports (e.g., npm packages)
       if (!importPath.startsWith('.')) continue;
       const absolutePath = resolve(stylesDir, importPath);
       try {

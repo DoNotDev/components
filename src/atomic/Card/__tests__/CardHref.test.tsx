@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Card/__tests__/CardHref.test.tsx
-
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
 

@@ -1,5 +1,3 @@
-/* packages/components/src/advanced/ImageGallery/ImageGallery.css */
-
 .image-gallery {
   /* Height one thumbnail row takes (the strip never wraps: the bound below is exact). */
   --image-gallery-thumbnail-block: 60px;
@@ -83,6 +81,23 @@
 
 .image-gallery__main--lightbox {
   cursor: zoom-in;
+}
+
+/* Keyboard way into the lightbox: pointer events go through to the strip (tap, swipe) */
+.image-gallery__open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  pointer-events: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
 }
 
 /* Swipeable strip (main view and lightbox): native scrolling, one slide per snap point */

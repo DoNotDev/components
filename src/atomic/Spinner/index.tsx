@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Spinner/index.tsx
-
 /**
  * @fileoverview Spinner component
  * @description Spinner component for loading states with inline and overlay modes
@@ -100,7 +98,6 @@ function Spinner({
 }: SpinnerProps) {
   const variantAttrs = getVariantDataAttrs({ variant });
   const labelId = useId();
-  // The app's label as is; else the translated default, as the hidden text naming it
   const spinnerElement =
     ariaLabel !== undefined ? (
       <div
@@ -126,7 +123,6 @@ function Spinner({
       </div>
     );
 
-  // Content: spinner + optional message
   const content = message ? (
     <div className="dndev-spinner-content">
       {spinnerElement}
@@ -138,17 +134,14 @@ function Spinner({
     spinnerElement
   );
 
-  // Overlay mode: full-page with backdrop
   if (overlay === true) {
     return <div className="dndev-spinner-overlay">{content}</div>;
   }
 
-  // Container overlay: scoped to nearest positioned parent
   if (overlay === 'container') {
     return <div className="dndev-spinner-overlay--container">{content}</div>;
   }
 
-  // Inline (default): just the content
   return content;
 }
 

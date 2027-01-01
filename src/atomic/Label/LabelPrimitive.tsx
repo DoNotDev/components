@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Label/LabelPrimitive.tsx
 
 /**
  * @fileoverview Label Primitive

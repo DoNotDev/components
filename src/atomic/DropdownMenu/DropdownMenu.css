@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/DropdownMenu/DropdownMenu.css */
-
 /* Force labels visible in dropdown menus (overrides COMPACT/AUTO) */
 .dndev-menu-content .dndev-interactive-label[data-display] {
   display: inline-flex;

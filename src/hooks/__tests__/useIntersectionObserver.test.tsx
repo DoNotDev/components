@@ -1,8 +1,7 @@
+import { act, cleanup, render } from '@testing-library/react';
 import { useSyncExternalStore } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-
-import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useIntersectionObserver } from '../useIntersectionObserver';

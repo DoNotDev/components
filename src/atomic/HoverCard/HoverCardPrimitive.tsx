@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/HoverCard/HoverCardPrimitive.tsx
 
 /**
  * @fileoverview HoverCard primitives

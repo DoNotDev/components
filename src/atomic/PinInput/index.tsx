@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/PinInput/index.tsx
 
 /**
  * @fileoverview PinInput component
@@ -155,7 +154,6 @@ const PinInput = ({
     if (autoFocus && !disabled) ref.current?.focus();
   }, [autoFocus, disabled]);
 
-  // The parent cleared the PIN (e.g. wrong code): back to the first slot.
   useEffect(() => {
     if (value === '' && prevValue.current !== '' && !disabled) {
       ref.current?.focus();
@@ -219,7 +217,7 @@ const PinInput = ({
           value={value}
           disabled={disabled}
           required={required}
-          aria-label={ariaLabel ?? (label ? undefined : 'PIN input')}
+          aria-label={ariaLabel ?? (label ? undefined : translate('pin.label'))}
           className="dndev-pin-input__field"
           onChange={(event) => commit(event.target.value)}
           onPaste={(event) => {
@@ -228,7 +226,6 @@ const PinInput = ({
             event.preventDefault();
             const el = event.currentTarget;
             const text = event.clipboardData.getData('text');
-            // A whole code replaces the PIN, wherever the caret is.
             if (text.replace(invalid, '').length >= length) {
               commit(text);
               return;
@@ -251,7 +248,6 @@ const PinInput = ({
           }}
           onClick={(event) => {
             onClick?.(event);
-            // Caret to the clicked slot; a filled slot is selected (typing replaces it).
             const el = event.currentTarget;
             const box = el.getBoundingClientRect();
             if (box.width) {
@@ -274,7 +270,7 @@ const PinInput = ({
               : (revealAriaLabel?.show ?? translate('pin.show'))
           }
           aria-pressed={revealed}
-          tabIndex={-1}
+          disabled={disabled}
         >
           {revealed ? (
             <EyeOff className="dndev-size-md" />

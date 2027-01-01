@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Card/index.tsx
 
 /**
  * @fileoverview Card component
@@ -14,7 +13,6 @@ import type { VariantProps } from 'class-variance-authority';
 import type {
   CSSProperties,
   HTMLAttributes,
-  KeyboardEvent,
   ReactNode,
   Ref,
 } from 'react';
@@ -23,6 +21,7 @@ import type { IconType } from '../../types';
 import { SURFACE_VARIANT } from '../../utils/constants';
 import { cn, getVariantDataAttrs } from '../../utils/helpers';
 import { useLinkRenderer } from '../../utils/linkComponent';
+import { pressableAttrs } from '../../utils/pressable';
 import { surfaceVariants } from '../../utils/variants';
 import Icon from '../Icons/Icon';
 import List from '../List';
@@ -327,20 +326,11 @@ const Card = ({
     clickable !== undefined ? clickable : !!onClick || !!href;
   const LinkComponent = useLinkRenderer();
   const hasLink = !!href && !asChild;
-  const isButtonCard = !!onClick && !hasLink;
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(event);
-    if (event.defaultPrevented || !onClick) return;
-    if (event.target !== event.currentTarget) return;
-    if (event.key === 'Enter' || event.key === ' ') {
-      if (event.key === ' ') event.preventDefault();
-      onClick();
-    }
-  };
-  const buttonAttrs = isButtonCard
-    ? { role: 'button', tabIndex: 0, onKeyDown: handleKeyDown }
-    : { onKeyDown };
+  const buttonAttrs =
+    onClick && !hasLink
+      ? pressableAttrs(onClick, onKeyDown)
+      : { onKeyDown };
 
   const header = renderCardHeader(
     icon,
@@ -374,9 +364,6 @@ const Card = ({
     ...(fullOverlay !== undefined && { 'data-has-full-overlay': 'true' }),
   };
 
-  // When cover-only, the card itself owns the aspectRatio so the cover fills it.
-  // No height otherwise: a stretched grid / flex item fills its row (equal-height
-  // cards), a parent aligned to the start keeps the card at its content height.
   const rootStyle: CSSProperties = {
     width: '100%',
     ...(hasCover &&
@@ -384,8 +371,6 @@ const Card = ({
     ...style,
   };
 
-  // asChild: Slot requires exactly one child (React.Children.only).
-  // Skip internal structure — just merge Card props onto the single child.
   if (asChild) {
     return (
       <Comp

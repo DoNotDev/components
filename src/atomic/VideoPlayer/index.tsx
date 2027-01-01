@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/VideoPlayer/index.tsx
 
 /**
  * @fileoverview VideoPlayer component
@@ -11,13 +10,12 @@
  */
 
 import { Play } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { useIntersectionObserver } from '../../hooks/useIntersectionObserver';
 import { cn } from '../../utils/helpers';
 import { componentLabel, useComponentTranslate } from '../../utils/translator';
-import Button, { BUTTON_VARIANT } from '../Button';
 import Dialog from '../Dialog';
 import Spinner from '../Spinner';
 
@@ -152,7 +150,6 @@ const getEmbedUrl = (
 ): string => {
   const autoplayParam = autoplay ? '1' : '0';
 
-  // String URL: validate scheme before passthrough
   if (typeof urlOrConfig === 'string') {
     try {
       const parsed = new URL(urlOrConfig);
@@ -165,7 +162,6 @@ const getEmbedUrl = (
     return urlOrConfig;
   }
 
-  // Object config: Construct URL from parts
   const { platform, id, withCookies = false } = urlOrConfig;
 
   if (platform === 'youtube') {
@@ -177,7 +173,6 @@ const getEmbedUrl = (
     return `https://player.vimeo.com/video/${id}?autoplay=${autoplayParam}`;
   }
 
-  // Fallback (shouldn't reach here with TypeScript)
   return '';
 };
 
@@ -264,7 +259,7 @@ const getThumbnailUrl = (urlOrConfig: string | VideoConfig): string | null => {
  * />
  * ```
  * @param {VideoPlayerProps} props - The props for the video player
- * @returns {JSX.Element} The rendered video player
+ * @returns {JSX.Element | null} The rendered video player, nothing without a `url`
  *
  * @version 0.1.0
  * @since 0.0.1
@@ -295,7 +290,7 @@ const VideoPlaceholder = ({
 );
 
 const VideoPlayer = ({
-  url = { platform: 'youtube', id: 'dQw4w9WgXcQ' } as VideoConfig,
+  url,
   trigger,
   thumbnail,
   eager = false,
@@ -317,14 +312,13 @@ const VideoPlayer = ({
   const [iframeReady, setIframeReady] = useState(false);
   const [thumbnailLoaded, setThumbnailLoaded] = useState(eager);
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
-  const embedUrl = getEmbedUrl(url, autoplay);
-  const autoThumbnailUrl = getThumbnailUrl(url);
-  // If auto-generated thumbnail failed, fall back to custom thumbnail prop (if any)
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const embedUrl = url ? getEmbedUrl(url, autoplay) : '';
+  const autoThumbnailUrl = url ? getThumbnailUrl(url) : null;
   const thumbnailUrl = thumbnailFailed
     ? thumbnail || null
     : thumbnail || autoThumbnailUrl;
 
-  // Lazy-load thumbnail on intersection (unless eager)
   const { ref: thumbnailRef, isIntersecting } =
     useIntersectionObserver<HTMLButtonElement>({
       threshold: 0.1,
@@ -336,20 +330,25 @@ const VideoPlayer = ({
     }
   }, [isIntersecting, thumbnailUrl, eager, thumbnailLoaded]);
 
-  // Lazy-load iframe when modal opens
   useEffect(() => {
     if (isOpen && !isLoaded) {
       setIsLoaded(true);
     }
   }, [isOpen, isLoaded]);
 
-  // Reset iframe ready state when video changes
   useEffect(() => {
     setIframeReady(false);
   }, [embedUrl]);
 
+  useEffect(() => {
+    if (!modal && isLoaded) frameRef.current?.focus();
+  }, [modal, isLoaded]);
+
+  if (!url) return null;
+
   const videoFrame = (
     <iframe
+      ref={frameRef}
       src={isLoaded ? embedUrl : ''}
       title={title}
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -360,9 +359,7 @@ const VideoPlayer = ({
     />
   );
 
-  // Inline video (no modal) - lazy-load on click
   if (!modal) {
-    // Not clicked yet - show thumbnail or placeholder
     if (!isLoaded) {
       return (
         <button
@@ -398,14 +395,12 @@ const VideoPlayer = ({
       );
     }
 
-    // Clicked - show iframe with thumbnail overlay until iframe loads
     return (
       <div
         className={cn('dndev-video-container', className)}
         style={{ aspectRatio, position: 'relative' }}
       >
         {videoFrame}
-        {/* Keep thumbnail visible until iframe loads */}
         {!iframeReady && thumbnailUrl && (
           <div
             className="dndev-video-thumbnail dndev-video-loading-overlay"
@@ -431,7 +426,6 @@ const VideoPlayer = ({
     );
   }
 
-  // Modal mode - lazy-load iframe when modal opens
   const defaultTrigger = (
     <button
       ref={thumbnailRef}

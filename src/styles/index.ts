@@ -1,5 +1,3 @@
-// packages/components/src/styles/index.ts
-
 /**
  * @fileoverview Component Styles Barrel Exports
  * @description Barrel exports for component style constants and utilities.

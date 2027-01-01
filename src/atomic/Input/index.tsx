@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Input/index.tsx
 
 /**
  * @fileoverview Input component
@@ -80,7 +79,6 @@ const Input = ({
   const isLeading = !iconEnd;
   const isTrailing = iconEnd;
   const hasLabel = !!label;
-  // Auto-bare when label is provided (FloatingLabel provides border)
   const isBare = bare || hasLabel;
 
   const inputClasses = cn(
@@ -90,8 +88,6 @@ const Input = ({
     className
   );
 
-  // Explicitly exclude children to prevent void element error (input is a void element)
-  // If we have a label, extract style to pass to FloatingLabel wrapper instead of input
   const { children: _children, style, ...inputProps } = props;
 
   const inputElement = (
@@ -106,14 +102,12 @@ const Input = ({
       className={inputClasses}
       data-bare={isBare || undefined}
       {...inputProps}
-      // Only apply style to input if there's no label (label wrapper gets it)
       style={hasLabel ? undefined : style}
     />
   );
 
   const needsWrapper = hasIcon || hasLabel;
 
-  // Build input with optional icon wrapper
   const inputWithIcon = hasIcon ? (
     <div className="dndev-relative">
       {inputElement}
@@ -135,7 +129,6 @@ const Input = ({
     return inputElement;
   }
 
-  // With label: use FloatingLabel wrapper (fieldset/legend)
   if (hasLabel) {
     return (
       <FloatingLabel
@@ -151,7 +144,6 @@ const Input = ({
     );
   }
 
-  // Icon only, no label
   return inputWithIcon;
 };
 

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { FR_LOCALE, render as renderInLocale } from '../../../utils/__tests__/locale';
@@ -41,10 +41,29 @@ describe('NavigationMenu active item', () => {
     expect(home.hasAttribute('data-active')).toBe(false);
   });
 
-  // Owner 2026-12-01: every link to a page is one kind, the nav link
   it('renders its links as nav links', () => {
     render(<NavigationMenu display="full" items={[{ label: 'Blog', path: '/blog' }]} />);
     expect(screen.getByText('Blog').closest('a')!.getAttribute('data-role')).toBe('nav-link');
+  });
+});
+
+describe('NavigationMenu sub-menus', () => {
+  const items = [{ label: 'Products', children: [{ label: 'Shop', path: '/shop' }] }];
+
+  it('REGRESSION: names a trigger that may show only its icon', () => {
+    render(<NavigationMenu display="compact" items={items} />);
+    expect(screen.getByRole('button', { name: 'Products' }).getAttribute('aria-label')).toBe('Products');
+  });
+
+  it('REGRESSION: shows one panel, and closes it when a link is chosen', async () => {
+    render(<NavigationMenu display="compact" items={items} />);
+    const trigger = screen.getByRole('button', { name: 'Products' });
+    fireEvent.click(trigger);
+    expect(document.querySelectorAll('.dndev-nav-menu-viewport')).toHaveLength(1);
+    const link = await screen.findByRole('link', { name: 'Shop' });
+    link.addEventListener('click', (event) => event.preventDefault());
+    fireEvent.click(link);
+    await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'));
   });
 });
 
@@ -60,7 +79,6 @@ describe('NavigationMenu.css', () => {
     );
   });
 
-  // The current page is a marker defined once in patterns.css, never a fill here
   it('leaves the current page to the shared nav-link marker', () => {
     expect(css).not.toContain("[data-active='true']");
     expect(css).not.toContain('--nav-active-background');

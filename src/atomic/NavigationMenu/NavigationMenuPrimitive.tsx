@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/NavigationMenu/NavigationMenuPrimitive.tsx
 
 /**
  * @fileoverview NavigationMenu component
@@ -43,7 +42,7 @@ const NavigationMenuPrimitive = ({
       {...props}
     >
       {children}
-      {!vertical && <NavigationMenuViewportPrimitive />}{' '}
+      {!vertical && <NavigationMenuViewportPrimitive className="dndev-floating" />}
     </RadixNavigationMenu.Root>
   );
 };

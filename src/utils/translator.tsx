@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/utils/translator.tsx
 
 /**
  * @fileoverview Component locale

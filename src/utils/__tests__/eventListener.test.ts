@@ -2,14 +2,12 @@ import { describe, it, expect, vi } from 'vitest';
 
 import { addEventListener, addEventListeners } from '../eventListener';
 
-// --- addEventListener ---
-
 describe('addEventListener', () => {
   it('returns noop cleanup for null target', () => {
     const handler = vi.fn();
     const cleanup = addEventListener(null, 'click', handler);
     expect(typeof cleanup).toBe('function');
-    cleanup(); // should not throw
+    cleanup();
     expect(handler).not.toHaveBeenCalled();
   });
 
@@ -77,15 +75,13 @@ describe('addEventListener', () => {
   });
 });
 
-// --- addEventListeners ---
-
 describe('addEventListeners', () => {
   it('returns noop cleanup for null target', () => {
     const cleanup = addEventListeners(null, [
       { type: 'click', handler: vi.fn() },
     ]);
     expect(typeof cleanup).toBe('function');
-    cleanup(); // should not throw
+    cleanup();
   });
 
   it('attaches multiple event listeners', () => {

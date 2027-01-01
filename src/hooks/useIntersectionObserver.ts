@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/hooks/useIntersectionObserver.ts
 
 /**
  * @fileoverview useIntersectionObserver Hook - Basic Intersection Observation
@@ -140,7 +139,6 @@ export function useIntersectionObserver<T extends Element = Element>(
 
   const ref = useRef<T | null>(null);
 
-  // Create intersection observer using React 19 patterns
   const observer = useMemo(() => {
     return createIntersectionObserver({
       threshold,
@@ -149,17 +147,14 @@ export function useIntersectionObserver<T extends Element = Element>(
       once,
       fallbackIntersecting,
     });
-  }, [threshold, root, rootMargin, once, fallbackIntersecting]);
+  }, [String(threshold), root, rootMargin, once, fallbackIntersecting]);
 
-  // Use useSyncExternalStore for optimal performance and proper tearing prevention
   const state = useSyncExternalStore(
     observer.subscribe,
     observer.getSnapshot,
     observer.getServerSnapshot
   );
 
-  // Update observer when ref element changes
-  // observer in deps: re-runs when options change (useMemo recreates observer)
   useEffect(() => {
     if (ref.current) {
       observer.setElement(ref.current);
@@ -188,7 +183,6 @@ function createIntersectionObserver(options: {
 }) {
   const { threshold, root, rootMargin, once, fallbackIntersecting } = options;
 
-  // Hydration reads this repeatedly: preserve its identity and initial values.
   const serverSnapshot = {
     isIntersecting: fallbackIntersecting,
     hasTriggered: false,
@@ -206,7 +200,6 @@ function createIntersectionObserver(options: {
 
     const isIntersecting = entry.isIntersecting;
 
-    // Handle once option - disconnect after first intersection
     if (once && isIntersecting && !hasTriggered) {
       hasTriggered = true;
       if (intersectionObserver) {
@@ -215,7 +208,6 @@ function createIntersectionObserver(options: {
       }
     }
 
-    // Update hasTriggered if intersecting for first time
     if (isIntersecting && !hasTriggered) {
       hasTriggered = true;
     }
@@ -226,7 +218,6 @@ function createIntersectionObserver(options: {
       entry,
     };
 
-    // Only update if state actually changed
     if (
       newState.isIntersecting !== currentState.isIntersecting ||
       newState.hasTriggered !== currentState.hasTriggered ||
@@ -244,7 +235,6 @@ function createIntersectionObserver(options: {
   const subscribe = (callback: () => void) => {
     listeners.add(callback);
 
-    // If element is already set and we're on client, start observing
     if (
       currentElement &&
       !intersectionObserver &&
@@ -260,7 +250,6 @@ function createIntersectionObserver(options: {
 
     return () => {
       listeners.delete(callback);
-      // Cleanup observer when last listener is removed
       if (listeners.size === 0 && intersectionObserver) {
         intersectionObserver.disconnect();
         intersectionObserver = null;
@@ -269,7 +258,6 @@ function createIntersectionObserver(options: {
   };
 
   const setElement = (element: Element | null) => {
-    // Disconnect existing observer
     if (intersectionObserver) {
       intersectionObserver.disconnect();
       intersectionObserver = null;
@@ -277,7 +265,6 @@ function createIntersectionObserver(options: {
 
     currentElement = element;
 
-    // Observe new element if we have listeners and we're on client
     if (element && listeners.size > 0 && typeof window !== 'undefined') {
       intersectionObserver = new IntersectionObserver(handleIntersection, {
         threshold,

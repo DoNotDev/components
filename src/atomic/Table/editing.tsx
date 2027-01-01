@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Table/editing.tsx
 
 /**
  * @fileoverview DataTable cell editing
@@ -424,21 +423,17 @@ export function EditCell({
     committedRef.current = stored;
   }, [stored]);
 
-  // Paste, bulk apply and undo change the stored value from outside: sync the DOM
   useEffect(() => {
     if (ref.current && ref.current.value !== stored) {
       ref.current.value = stored;
     }
   }, [stored]);
 
-  // Editor opened: focus it (text selected, or the caret after a typed character);
-  // closed by Esc: focus back on the text.
   useEffect(() => {
     if (!editing) {
       if (keepClosedRef.current) displayRef.current?.focus();
       return;
     }
-    // Date picker: its first visible control (segments; the native input on phones)
     if (dateRef.current) {
       const controls = dateRef.current.querySelectorAll<HTMLElement>(
         '[role="spinbutton"], input:not([type="hidden"])'
@@ -448,7 +443,6 @@ export function EditCell({
       pointerRef.current = false;
       return;
     }
-    // Widened: the ref holds an input or a select (narrowed below)
     const el: HTMLElement | null = ref.current;
     if (!el) return;
     const typed = typedRef.current;
@@ -469,7 +463,6 @@ export function EditCell({
       try {
         el.showPicker();
       } catch {
-        /* the focused select opens on the next click or Alt+ArrowDown */
       }
     }
     pointerRef.current = false;
@@ -534,7 +527,6 @@ export function EditCell({
       else keepDisplayFocus(() => pasteGrid(grid));
       return;
     }
-    // A single value on the focused text replaces the value (the editor's own paste otherwise)
     if (!editing) {
       e.preventDefault();
       keepDisplayFocus(() => store(text));
@@ -557,7 +549,6 @@ export function EditCell({
       return;
     }
     const isSelect = edit.type === 'select';
-    // Tab: native move, unless the stored value is rejected (block mode)
     if (e.key === 'Tab') {
       if (blocked(target, isSelect ? null : target.value)) e.preventDefault();
       return;
@@ -578,7 +569,6 @@ export function EditCell({
     }
   };
 
-  // Focused text (after Esc): typing, Enter or F2 edits; arrows move; Ctrl/Cmd+Z undoes.
   const onDisplayKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
       if (keepDisplayFocus(undo)) e.preventDefault();
@@ -604,8 +594,6 @@ export function EditCell({
     }
   };
 
-  // The message stays in the cell as visually hidden text (the aria-describedby
-  // target); what shows is the Tooltip below. Nothing is printed in the row.
   const message = error ? (
     <span id={errorId} className="dndev-sr-only">
       {error}
@@ -626,7 +614,6 @@ export function EditCell({
         key={editing ? 'editor' : 'text'}
         content={error}
         forceOpen={
-          // matchMedia on the client only (the server renders the tooltip closed)
           !error || (typeof window !== 'undefined' && isCoarsePointer())
             ? false
             : editing
@@ -682,8 +669,6 @@ export function EditCell({
             tabIndex={0}
             className="dndev-table-cell-display"
             data-edit-type={edit.type}
-            // Same role and name as its editor: a screen reader hears the column
-            // ("Price, edit text, 29.9"), not an anonymous focus stop
             role={edit.type === 'select' ? 'combobox' : 'textbox'}
             aria-expanded={edit.type === 'select' ? false : undefined}
             aria-label={label}
@@ -724,14 +709,12 @@ export function EditCell({
   if (isDateEdit(edit)) {
     const timeZone = editTimeZone(edit);
     const isDate = edit.type === 'date';
-    // Picker value: a calendar date / a wall time in the app's zone ('' = none or invalid)
     const picked =
       typeof value === 'string' && value !== ''
         ? isDate
           ? toZonedCalendarDate(value, timeZone)
           : isoToZonedWallTime(value, timeZone)
         : '';
-    // Each complete value the picker emits is stored (one undo step each)
     const onPick = (next: string | null) => {
       const nextValue =
         next === null
@@ -744,8 +727,6 @@ export function EditCell({
       changedRef.current = true;
       commit(nextValue);
     };
-    // Focus left the picker and its calendar popover (portaled): close the editor.
-    // Checked once focus settled: a calendar day click moves it through <body>.
     const onBlur = () => {
       setTimeout(() => {
         const active = document.activeElement;
@@ -755,7 +736,6 @@ export function EditCell({
       }, 0);
     };
     const onDateKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
-      // Keys of the calendar popover (portaled, a React child) are its own
       if (!dateRef.current?.contains(e.target as Node)) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         if (undo()) e.preventDefault();
@@ -776,7 +756,6 @@ export function EditCell({
         });
       }
     };
-    // A spreadsheet block fills the cells from here; one value: the picker's own paste
     const onDatePaste = (e: ClipboardEvent<HTMLSpanElement>) => {
       const grid = parseClipboardGrid(e.clipboardData.getData('text/plain'));
       if (!grid) return;

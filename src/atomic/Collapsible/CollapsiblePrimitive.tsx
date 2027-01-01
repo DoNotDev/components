@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Collapsible/CollapsiblePrimitive.tsx
 
 /**
  * @fileoverview Collapsible primitives

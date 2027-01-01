@@ -1,5 +1,3 @@
-/* packages/components/src/advanced/Marquee/Marquee.css */
-
 /* Marquee track */
 [data-marquee-track] {
   will-change: var(--will-change-transform);
@@ -7,17 +5,21 @@
     var(--marquee-easing, linear) infinite;
   animation-direction: var(--marquee-direction, normal);
 
+  /* --marquee-distance is signed: towards the hidden items (negative, positive for a row on a
+     right-to-left page) */
+  --transform-start: translateX(0);
+  --transform-end: translateX(var(--marquee-distance, 0px));
+
   /* Vertical marquee */
   &[data-marquee-direction='vertical'] {
     --transform-start: translateY(0);
-    --transform-end: translateY(calc(-1 * var(--marquee-distance, 0px)));
+    --transform-end: translateY(var(--marquee-distance, 0px));
   }
 
   /* Bounce behavior */
   &[data-marquee-behavior='bounce'] {
     animation-name: universal-float;
-    --transform-start: translateX(0);
-    --transform-mid: translateX(calc(-1 * var(--marquee-distance, 0px)));
+    --transform-mid: var(--transform-end);
     --opacity-start: 1;
     --opacity-mid: 1;
   }

@@ -1,5 +1,3 @@
-// packages/components/src/styles/__tests__/compactDensity.css.test.ts
-
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -15,8 +13,6 @@ function ruleBody(selectorStart: string): string {
   return css.slice(open + 1, css.indexOf('}', open));
 }
 
-// Owner 2026-12-01: compact apps (admin, moolti) are really dense on a desktop; touch screens
-// keep the touch target.
 describe('compact density', () => {
   it('shrinks controls and icons with a mouse or trackpad only', () => {
     const media = css.slice(css.indexOf('@media (pointer: fine)'));

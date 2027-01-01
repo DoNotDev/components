@@ -28,7 +28,6 @@ describe('cn', () => {
   });
 
   it('deduplicates is handled by clsx (no tailwind-merge)', () => {
-    // cn uses clsx, not twMerge — so duplicates are kept
     expect(cn('p-2', 'p-4')).toBe('p-2 p-4');
   });
 });

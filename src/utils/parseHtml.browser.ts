@@ -1,5 +1,3 @@
-// packages/components/src/utils/parseHtml.browser.ts
-
 /**
  * @fileoverview HTML parser, browser entry (native parser)
  * @description Entry of `@donotdev/components/parse-html` for the `browser` export

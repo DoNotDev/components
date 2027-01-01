@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Text/index.tsx
-
 /**
  * @fileoverview Text component
  * @description Typography component for consistent text styling. Supports headings, body text, and lists.
@@ -218,18 +216,13 @@ const Text = forwardRef<HTMLElement, TextProps>(function Text(
   const Component = as;
   const variantAttrs = getVariantDataAttrs({ variant });
 
-  // Auto-map as prop to level if level not explicitly provided
-  // Only h1-h6 can map to level (p, span, div, etc. default to 'body')
   const effectiveLevel = level ?? (isHeadingTag(as) ? as : 'body');
 
-  // data-level="body" is emitted only for an explicit level (needed to beat the
-  // base.css h1-h6 element rules); the implicit body default keeps the DOM unchanged.
   const levelAttrs =
     effectiveLevel !== 'body' || level !== undefined
       ? { 'data-level': effectiveLevel }
       : {};
 
-  // Clamp: positive integers only; the CSS reads --text-lines from data-lines.
   const clampLines =
     typeof lines === 'number' && Number.isInteger(lines) && lines > 0
       ? lines
@@ -239,7 +232,6 @@ const Text = forwardRef<HTMLElement, TextProps>(function Text(
       ? { ...style, ...(clampLines !== undefined && { '--text-lines': clampLines }) }
       : undefined;
 
-  // Handle newlines in string children (split and insert <br />)
   const processedChildren =
     typeof children === 'string' && children.includes('\n')
       ? children.split('\n').map((line, index, array) => (

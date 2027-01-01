@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Grid/GridArea.tsx
-
 /**
  * @fileoverview GridArea component
  * @description Wrapper component for CSS Grid named areas.

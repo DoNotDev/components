@@ -1,5 +1,3 @@
-// packages/components/src/utils/eventListener.ts
-
 /**
  * @fileoverview Event Listener Utilities
  * @description Utility functions for managing event listeners in components. Provides helper functions for adding and removing event listeners with proper cleanup.

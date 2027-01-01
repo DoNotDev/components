@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Icons/IconBox.tsx
-
 /**
  * @fileoverview Icon Box Component
  * @description Touch target container for icons with consistent sizing. Supports Lucide icons, emojis, and custom ReactNode icons.

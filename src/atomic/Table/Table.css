@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/Table/Table.css */
-
 /*
  * Density token: row height of every DataTable (40px with a mouse, the touch
  * target on a coarse pointer). `:where(:root)` has no specificity: an app sets

@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Rating/index.tsx
 
 /**
  * @fileoverview Rating Component
@@ -13,11 +12,13 @@
 
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Star } from 'lucide-react';
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent } from 'react';
 
 import { CONTROL_VARIANT, type ControlVariant } from '../../utils/constants';
+import { arrowStep } from '../../utils/arrowStep';
 import { cn, getVariantDataAttrs } from '../../utils/helpers';
+import { useComponentTranslate } from '../../utils/translator';
 
 import './Rating.css';
 
@@ -98,6 +99,7 @@ const Rating = ({
   'aria-label': ariaLabel,
   ...props
 }: RatingProps) => {
+  const translate = useComponentTranslate();
   const [hoverValue, setHoverValue] = useState<number | null>(null);
 
   const displayValue = hoverValue ?? value;
@@ -116,11 +118,14 @@ const Rating = ({
 
     switch (e.key) {
       case 'ArrowRight':
+      case 'ArrowLeft':
+        e.preventDefault();
+        newValue = Math.min(Math.max(currentValue + arrowStep(e), 1), max);
+        break;
       case 'ArrowUp':
         e.preventDefault();
         newValue = Math.min(currentValue + 1, max);
         break;
-      case 'ArrowLeft':
       case 'ArrowDown':
         e.preventDefault();
         newValue = Math.max(currentValue - 1, 1);
@@ -155,11 +160,11 @@ const Rating = ({
     <div
       className={cn(ratingVariants({ variant }), className)}
       role={isInteractive ? 'slider' : 'img'}
-      aria-label={ariaLabel ?? `Rating: ${value} out of ${max} stars`}
+      aria-label={ariaLabel ?? translate('rating.label', { value, max })}
       aria-valuemin={1}
       aria-valuemax={max}
       aria-valuenow={value}
-      aria-valuetext={`${value} out of ${max} stars`}
+      aria-valuetext={translate('rating.value', { value, max })}
       aria-readonly={readonly}
       aria-disabled={disabled}
       tabIndex={isInteractive ? 0 : -1}

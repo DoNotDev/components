@@ -1,5 +1,3 @@
-// packages/components/src/atomic/ScrollArea/index.tsx
-
 /**
  * @fileoverview ScrollArea Component - Props-based API
  * @description Scrollable area component with props-based API

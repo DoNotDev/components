@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Calendar/LazyCalendar.tsx
 
 /**
  * @fileoverview LazyCalendar component
@@ -19,13 +18,13 @@
 import { Component, Suspense } from 'react';
 import type { ReactNode } from 'react';
 
+import type { CalendarProps } from './index';
 import {
   preloadableLazy,
   useIdlePreload,
 } from '../../utils/preloadableLazy';
 import { componentLabel, useComponentTranslate } from '../../utils/translator';
 
-import type { CalendarProps } from './index';
 
 const Calendar = preloadableLazy(() => import('./index'));
 

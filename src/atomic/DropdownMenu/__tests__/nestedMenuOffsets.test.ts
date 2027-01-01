@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-// packages/components/src/atomic/DropdownMenu/__tests__/nestedMenuOffsets.test.ts
 
 import { afterEach, describe, expect, it } from 'vitest';
 

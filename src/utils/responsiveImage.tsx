@@ -1,5 +1,3 @@
-// packages/components/src/utils/responsiveImage.tsx
-
 /**
  * @fileoverview Responsive image
  * @description Renders a full + thumbnail image pair. Two modes: without
@@ -132,16 +130,18 @@ export interface ResponsiveImgProps extends Omit<
 export function ResponsiveImg({
   image,
   renditions,
+  alt,
   ...imgProps
 }: ResponsiveImgProps): ReactElement {
   const { fullUrl, thumbUrl } = image;
   if (!thumbUrl || thumbUrl === fullUrl) {
-    return <img src={fullUrl} {...imgProps} />;
+    return <img src={fullUrl} alt={alt} {...imgProps} />;
   }
   if (renditions) {
     return (
       <img
         {...imgProps}
+        alt={alt}
         src={fullUrl}
         srcSet={`${thumbUrl} ${renditions.thumbWidth}w, ${fullUrl} ${renditions.fullWidth}w`}
         sizes={renditions.sizes}
@@ -151,7 +151,7 @@ export function ResponsiveImg({
   return (
     <picture>
       <source media={THUMBNAIL_MEDIA} srcSet={thumbUrl} />
-      <img src={fullUrl} {...imgProps} />
+      <img src={fullUrl} alt={alt} {...imgProps} />
     </picture>
   );
 }

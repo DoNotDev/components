@@ -1,5 +1,3 @@
-// packages/components/src/utils/measurement.ts
-
 /**
  * @fileoverview Element Measurement Utilities
  * @description Element measurement utilities for components. Provides reusable functions for measuring element dimensions and content with ResizeObserver support.
@@ -73,11 +71,8 @@ export function measureElement(
     const rect = element.getBoundingClientRect();
     const computedStyle = window.getComputedStyle(element);
 
-    // Cast to HTMLElement for offset properties
     const htmlElement = element as HTMLElement;
 
-    // getBoundingClientRect includes padding + borders by default.
-    // Start from content-box by subtracting both, then add back per options.
     const paddingH =
       (parseFloat(computedStyle.paddingLeft) || 0) +
       (parseFloat(computedStyle.paddingRight) || 0);
@@ -115,7 +110,6 @@ export function measureElement(
       offsetHeight: htmlElement.offsetHeight,
     };
   } catch (error) {
-    // Silent error handling for production
     if (process.env.NODE_ENV === 'development') {
       console.warn('Measurement error:', error);
     }
@@ -213,10 +207,8 @@ export function createDualMeasurementObserver(
 ): () => void {
   if (!container || !content || typeof window === 'undefined') return () => {};
 
-  // Batch all DOM reads in single frame to avoid multiple reflows
   const measure = () => {
     try {
-      // Read both in one go - single reflow
       const containerHeight = container.clientHeight;
       const contentHeight = content.scrollHeight;
       callback(containerHeight, contentHeight);
@@ -231,7 +223,6 @@ export function createDualMeasurementObserver(
     requestAnimationFrame(measure);
   }
 
-  // Debounce ResizeObserver callback to avoid rapid-fire measurements
   let rafId: number | null = null;
   const resizeObserver = new ResizeObserver(() => {
     if (rafId) cancelAnimationFrame(rafId);
@@ -267,13 +258,10 @@ export function scheduleMeasurement(callback: () => void): void {
       pendingMeasurements = [];
       measurementFrameId = null;
 
-      // Execute all measurements in single frame
       for (const cb of callbacks) {
         try {
           cb();
-        } catch {
-          // Silent fail for individual measurements
-        }
+        } catch {}
       }
     });
   }

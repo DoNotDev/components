@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/NavigationMenu/NavigationMenu.css */
-
 .dndev-nav-menu-base {
   position: relative;
   z-index: var(--z-header);

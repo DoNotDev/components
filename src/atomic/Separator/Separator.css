@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/Separator/Separator.css */
-
 .dndev-separator {
   flex-shrink: 0;
   background-color: var(--line-2);

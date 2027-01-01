@@ -1,5 +1,3 @@
-// packages/components/src/utils/parseHtml.server.ts
-
 /**
  * @fileoverview HTML parser, server entry (parse5)
  * @description Entry of `@donotdev/components/parse-html` for every condition but

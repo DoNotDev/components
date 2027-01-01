@@ -1,5 +1,3 @@
-// packages/components/src/atomic/PageTitle/__tests__/PageTitle.test.tsx
-
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
@@ -14,7 +12,6 @@ describe('PageTitle', () => {
     expect(html).toMatch(/<h1[^>]*>Orders<\/h1>/);
   });
 
-  // Account page (owner 2026-12-01, D4): the theme's hero-sized h1 on a settings page.
   it('level: the h1 at the h2 size; default the h1 size', () => {
     expect(renderToString(<PageTitle title="Orders" />)).toMatch(/<h1[^>]*data-level="h1"/);
     const html = renderToString(<PageTitle title="Account" level="h2" />);

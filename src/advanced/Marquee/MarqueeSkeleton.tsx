@@ -1,5 +1,3 @@
-// packages/components/src/advanced/Marquee/MarqueeSkeleton.tsx
-
 /**
  * @fileoverview Marquee Skeleton Component
  * @description Loading skeleton for Marquee component
@@ -25,13 +23,6 @@ export type MarqueeSkeletonProps = {
   direction?: 'horizontal' | 'vertical';
 };
 
-const GAP_VALUE: Record<NonNullable<MarqueeSkeletonProps['gap']>, string> = {
-  none: 'var(--gap-none)',
-  tight: 'var(--gap-sm)',
-  medium: 'var(--gap-md)',
-  large: 'var(--gap-lg)',
-};
-
 function MarqueeSkeleton({
   className,
   itemCount = 8,
@@ -46,7 +37,6 @@ function MarqueeSkeleton({
     <div
       className={cn('dndev-relative dndev-overflow-hidden', className)}
       role="status"
-      // Named by the hidden text: `dndev:messages.loading` in the UI language
       aria-labelledby={labelId}
     >
       <span id={labelId} className="dndev-sr-only">

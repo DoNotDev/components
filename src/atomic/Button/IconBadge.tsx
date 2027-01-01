@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Button/IconBadge.tsx
 
 /**
  * @fileoverview Button icon with its count bubble
@@ -15,8 +14,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 
-import Icon from '../Icons/Icon';
 import { landing } from '../../utils/flights';
+import Icon from '../Icons/Icon';
 
 /** Pop of the count bubble: up and back, on the compositor (transform only). */
 const BUMP_KEYFRAMES: Keyframe[] = [
@@ -60,7 +59,6 @@ export default function IconBadge({ icon, badge }: { icon: ComponentProps<typeof
     };
   }, []);
 
-  // Layout effect: the new value (or the held previous one) is decided before paint.
   useLayoutEffect(() => {
     if (badge === latest.current) return;
     const increase = toCount(badge) > toCount(latest.current);
@@ -70,7 +68,6 @@ export default function IconBadge({ icon, badge }: { icon: ComponentProps<typeof
       setShown({ value: badge, pop: increase });
       return;
     }
-    // Shows the latest badge, not this change's: a newer change supersedes it.
     void flight.then((outcome) => {
       if (mounted.current) setShown({ value: latest.current, pop: outcome === 'landed' });
     });

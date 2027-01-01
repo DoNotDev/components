@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/DualCard/index.tsx
 
 /**
  * @fileoverview DualCard component
@@ -15,13 +14,12 @@ import { forwardRef } from 'react';
 import type { ReactNode, HTMLAttributes } from 'react';
 
 import type { IconType } from '../../types';
-import { SURFACE_VARIANT } from '../../utils/constants';
 import { cn, getVariantDataAttrs } from '../../utils/helpers';
+import { pressableAttrs } from '../../utils/pressable';
 import { surfaceVariants } from '../../utils/variants';
 import { renderCardContent, renderCardHeader } from '../Card';
-import type { CardVariant, CardContent } from '../Card';
+import type {  CardContent } from '../Card';
 import Separator, { SEPARATOR_VARIANT } from '../Separator';
-import Stack from '../Stack';
 
 import './DualCard.css';
 
@@ -109,6 +107,7 @@ const DualCard = forwardRef<HTMLDivElement, DualCardProps>(
       rightContent,
       rightCTA,
       style,
+      onKeyDown,
       ...props
     },
     ref
@@ -135,11 +134,11 @@ const DualCard = forwardRef<HTMLDivElement, DualCardProps>(
         data-clickable={onClick ? 'true' : undefined}
         onClick={onClick}
         style={style}
+        {...(onClick ? pressableAttrs(onClick, onKeyDown) : { onKeyDown })}
         {...variantAttrs}
         {...props}
       >
         <div className="dndev-dual-card-container">
-          {/* Left side */}
           <div className="dndev-dual-card-left">
             {leftHeader}
             {leftContentNode && (
@@ -148,14 +147,12 @@ const DualCard = forwardRef<HTMLDivElement, DualCardProps>(
             {leftCTA && <div className="dndev-dual-card-cta">{leftCTA}</div>}
           </div>
 
-          {/* Vertical separator */}
           <Separator
             orientation="vertical"
             variant={SEPARATOR_VARIANT.ACCENT}
             className="dndev-dual-card-separator"
           />
 
-          {/* Right side */}
           <div className="dndev-dual-card-right">
             {rightHeader}
             {rightContentNode && (

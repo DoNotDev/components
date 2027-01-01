@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Toaster/ToastPrimitive.tsx
 
 /**
  * @fileoverview Toast component
@@ -65,7 +64,6 @@ interface ToastProps
 type ToastActionElement = ReactElement<ComponentProps<typeof ToastAction>>;
 
 function Toast({ className, variant, toastType, ...props }: ToastProps) {
-  // Map toast type to variant
   const getVariant = () => {
     if (variant) return variant;
     switch (toastType) {

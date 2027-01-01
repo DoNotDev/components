@@ -1,5 +1,3 @@
-// packages/components/src/utils/__tests__/tableSort.test.tsx
-
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -268,7 +266,6 @@ describe('tableSort', () => {
   });
 
   describe('sortValue (framework-internal accessor)', () => {
-    // Shown text no number in the UI language (EUR formatted fr-FR, VAT label, discount clue)
     const shown = (value: unknown) => String((value as { label: string }).label);
     const rows: Row[] = [
       { id: 'plain-12.5', price: { label: '12,5 € VAT Incl.' }, shownAmount: 12.5 },
@@ -300,7 +297,6 @@ describe('tableSort', () => {
 
     it('makes a column sortable on its own; equal sort values give no arrow', () => {
       expect(isTableColumnSortable(col({ key: 'a', sortValue: () => 1 }), true)).toBe(true);
-      // Raw values differ, sort values do not: nothing to sort
       const same = col({ key: 'price', dataIndex: 'price', sortValue: () => 5 });
       expect(sortableTableColumns(rows, [same], true, lang).has('price')).toBe(false);
       expect(sortableTableColumns(rows, [priceCol], true, lang).has('price')).toBe(true);

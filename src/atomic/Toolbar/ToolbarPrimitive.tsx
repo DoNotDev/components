@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Toolbar/ToolbarPrimitive.tsx
 
 /**
  * @fileoverview Toolbar Primitive

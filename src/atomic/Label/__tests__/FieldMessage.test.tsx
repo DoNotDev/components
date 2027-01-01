@@ -44,7 +44,6 @@ describe('FieldMessage', () => {
     expect(slot()).toBe(before);
     expect(slot().textContent).toBe('Invalid email');
     expect(slot().dataset.state).toBe('error');
-    // Same live region, mounted before the message (ARIA19)
     expect(slot().querySelector('[aria-live="polite"]')).toBe(live);
     expect(live?.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
     expect(input().getAttribute('aria-invalid')).toBe('true');

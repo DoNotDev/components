@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Accordion/AccordionPrimitive.tsx
 
 /**
  * @fileoverview Accordion component
@@ -12,7 +11,6 @@
 
 import * as RadixAccordion from '@radix-ui/react-accordion';
 import { Slot } from '@radix-ui/react-slot';
-import { ChevronDown } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { cn } from '../../utils/helpers';
@@ -81,12 +79,8 @@ const AccordionContentPrimitive = ({
     <Comp
       className={cn('dndev-accordion-content', className)}
       {...rest}
-      // asChild renders a bare Slot (no Radix Content): nothing to force-mount
       forceMount={asChild ? undefined : true}
     >
-      {/* Collapse layer (Accordion.css). On a child: Radix sets an inline
-          transition-duration: 0s on Content while measuring, which cancels a
-          transition on Content itself */}
       <div className="dndev-accordion-content-grid">
         <div className="dndev-accordion-content-clip">
           <div className="dndev-accordion-content-inner">{children}</div>

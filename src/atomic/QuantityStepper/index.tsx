@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/QuantityStepper/index.tsx
 
 /**
  * @fileoverview QuantityStepper component
@@ -10,13 +9,13 @@
  * @author AMBROISE PARK Consulting
  */
 
+import { Minus, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, MouseEvent, PointerEvent, RefObject } from 'react';
-import { Minus, Plus } from 'lucide-react';
 
+import { moveQuantity, normalizeQuantity, quantityRules } from './quantity';
 import { flyTo as flyToTarget } from '../../utils/flyTo';
 import { cn } from '../../utils/helpers';
-import { moveQuantity, normalizeQuantity, quantityRules } from './quantity';
 
 import './QuantityStepper.css';
 
@@ -168,8 +167,8 @@ const QuantityStepper = ({
   const plusRef = useRef<HTMLButtonElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState(false);
+  const [heldValue, setHeldValue] = useState<number | null>(null);
   const collapsed = collapseWhenZero && value === 0;
-  // Rendered in both states so it can fade out on expansion; CSS shows it only collapsed.
   const labelled = collapseWhenZero && addLabel !== undefined && !vertical;
   const rules = onChange ? quantityRules(min, step, max, allowZero) : undefined;
 
@@ -189,8 +188,6 @@ const QuantityStepper = ({
     }
   }, [collapsed]);
 
-  // Press-and-hold repeat. Editable mode steps a DOM draft and commits once on release
-  // (one parent update, not one save per tick); legacy mode calls its callback per tick.
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; draft: number; ticks: number } | null>(null);
   const suppressClick = useRef(false);
   const legacy = useRef({ onIncrement, onDecrement });
@@ -200,14 +197,13 @@ const QuantityStepper = ({
     if (disabled && hold.current) {
       clearTimeout(hold.current.timer);
       hold.current = null;
+      setHeldValue(null);
     }
   }, [disabled]);
   useEffect(() => () => {
     if (hold.current) clearTimeout(hold.current.timer);
   }, []);
 
-  // Every editable commit lands here (click, hold release, Enter / blur, keys). The flight
-  // starts before onChange, so it is registered when the optimistic count re-renders the badge.
   const change = (next: number) => {
     restoreEditor(inputRef.current, value);
     if (disabled || next === value || !onChange) return;
@@ -224,8 +220,6 @@ const QuantityStepper = ({
     restoreEditor(input, value);
     if (next !== undefined) change(next);
   };
-  // Cancel pointer focus until click has consumed the draft. Focusing the button
-  // afterwards closes a touch keyboard without ever focusing the editor on tap.
   const prepareStep = (event: PointerEvent<HTMLButtonElement>) => {
     if (rules && event.button === 0 && !event.currentTarget.disabled) event.preventDefault();
   };
@@ -241,8 +235,6 @@ const QuantityStepper = ({
     prepareStep(event);
     if (event.button !== 0 || event.currentTarget.disabled || disabled) return;
     if (hold.current) clearTimeout(hold.current.timer);
-    // The labelled collapsed + spans the control and shrinks to its cell on the first
-    // repeat: keep the pointer on it, or the shrink would end the hold (pointerleave).
     if (labelled && collapsed) event.currentTarget.setPointerCapture?.(event.pointerId);
     suppressClick.current = false;
     const tick = () => {
@@ -250,9 +242,10 @@ const QuantityStepper = ({
       if (!state) return;
       if (rules) {
         const next = moveQuantity(state.draft, direction, 1, rules);
-        if (next === state.draft) return; // bound reached: wait for release
+        if (next === state.draft) return;
         state.draft = next;
-        restoreEditor(inputRef.current, next);
+        if (inputRef.current) restoreEditor(inputRef.current, next);
+        else setHeldValue(next);
         groupRef.current?.removeAttribute('data-collapsed');
       } else {
         const callback = direction === 1 ? legacy.current.onIncrement : legacy.current.onDecrement;
@@ -270,6 +263,7 @@ const QuantityStepper = ({
     if (!state) return;
     clearTimeout(state.timer);
     hold.current = null;
+    setHeldValue(null);
     if (rules && state.ticks > 0) change(state.draft);
   };
   const holdHandlers = (direction: -1 | 1) => ({
@@ -277,7 +271,9 @@ const QuantityStepper = ({
     onPointerUp: endHold,
     onPointerLeave: endHold,
     onPointerCancel: endHold,
-    // Long-press must not open the touch context menu.
+    onKeyDown: () => {
+      suppressClick.current = false;
+    },
     onContextMenu: (event: MouseEvent<HTMLButtonElement>) => event.preventDefault(),
   });
   /** A click after a repeating hold was already applied by the hold. */
@@ -333,7 +329,6 @@ const QuantityStepper = ({
       )}
     </button>
   );
-  // Vertical: a read-only quantity (the square has no room for a field); + and − change it.
   const quantity = onChange && !vertical ? (
     <input
       key="quantity"
@@ -358,8 +353,6 @@ const QuantityStepper = ({
         setEditing(true);
         event.currentTarget.select();
       }}
-      // The draft commits as soon as the field itself loses focus (Tab to a step button
-      // included), so the buttons then step from the committed value.
       onBlur={(event) => commit(event.currentTarget)}
       onInput={(event) => {
         if (!rules || disabled || collapsed) return;
@@ -399,7 +392,7 @@ const QuantityStepper = ({
     </button>
   ) : (
     <output key="quantity" className="dndev-quantity-stepper-value" aria-live="polite" aria-hidden={collapsed || undefined}>
-      {value}
+      {heldValue ?? value}
     </output>
   );
 
@@ -409,9 +402,6 @@ const QuantityStepper = ({
       ref={groupRef}
       role="group"
       onBlur={(event) => {
-        // The input commits its own draft on blur (see its onBlur). Leaving the group
-        // only ends editing; commit is a no-op once the DOM matches the controlled value
-        // (Enter, step and input blur already reset it), so it never fires twice.
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setEditing(false);
           if (inputRef.current) commit(inputRef.current);

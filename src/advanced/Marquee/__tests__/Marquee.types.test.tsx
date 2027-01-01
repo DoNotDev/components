@@ -1,5 +1,3 @@
-// packages/components/src/advanced/Marquee/__tests__/Marquee.types.test.tsx
-
 /**
  * Type-level test: the exported (lazy-loading) Marquee keeps its item generic,
  * so `renderItem` receives the type of `items`, not `unknown`.
@@ -10,7 +8,6 @@
 import { describe, expectTypeOf, it } from 'vitest';
 
 import Marquee from '../Marquee';
-
 import type { MarqueeProps } from '../Marquee';
 
 interface Company {

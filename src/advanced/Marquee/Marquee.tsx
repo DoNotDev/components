@@ -1,5 +1,3 @@
-// packages/components/src/advanced/Marquee/Marquee.tsx
-
 /**
  * @fileoverview Marquee Component
  * @description Marquee component with lazy loading built-in. Features smooth CSS animations with hardware acceleration, pause on hover, RTL language support, configurable speed and direction, and responsive gap spacing.
@@ -11,15 +9,13 @@
 
 import { Suspense, lazy } from 'react';
 
+import type { MarqueeProps } from './MarqueeContent';
 import MarqueeSkeleton from './MarqueeSkeleton';
 import { GAP_VARIANT } from '../../styles/componentConstants';
 
-import type { MarqueeProps } from './MarqueeContent';
 
-// Re-export props from MarqueeContent
 export type { MarqueeProps };
 
-// Lazy load the actual marquee implementation
 const MarqueeContent = lazy(() => import('./MarqueeContent'));
 
 /**
@@ -39,7 +35,6 @@ const MarqueeContent = lazy(() => import('./MarqueeContent'));
 function Marquee<T = unknown>(props: MarqueeProps<T>) {
   const { gap = GAP_VARIANT.MEDIUM, direction = 'auto', ...otherProps } = props;
 
-  // Determine if vertical for skeleton
   const isVertical = direction === 'up' || direction === 'down';
 
   return (

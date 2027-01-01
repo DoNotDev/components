@@ -9,8 +9,6 @@ import {
   scheduleMeasurement,
 } from '../measurement';
 
-// --- Helpers ---
-
 function createMockElement(
   overrides: Partial<{
     rectWidth: number;
@@ -71,7 +69,6 @@ function createMockElement(
   Object.defineProperty(el, 'offsetWidth', { value: offsetWidth });
   Object.defineProperty(el, 'offsetHeight', { value: offsetHeight });
 
-  // Mock getComputedStyle
   const originalGetComputedStyle = window.getComputedStyle;
   vi.spyOn(window, 'getComputedStyle').mockImplementation((target) => {
     if (target === el) {
@@ -92,9 +89,6 @@ function createMockElement(
   return el;
 }
 
-// --- Mock ResizeObserver ---
-
-let resizeObserverCallback: ResizeObserverCallback;
 let resizeObserverInstances: Array<{
   observe: ReturnType<typeof vi.fn>;
   unobserve: ReturnType<typeof vi.fn>;
@@ -106,8 +100,7 @@ class MockResizeObserver {
   unobserve = vi.fn();
   disconnect = vi.fn();
 
-  constructor(callback: ResizeObserverCallback) {
-    resizeObserverCallback = callback;
+  constructor(_callback: ResizeObserverCallback) {
     resizeObserverInstances.push(this);
   }
 }
@@ -120,8 +113,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
 });
-
-// --- measureElement ---
 
 describe('measureElement', () => {
   it('returns null for null element', () => {
@@ -144,9 +135,8 @@ describe('measureElement', () => {
 
     const dims = measureElement(el);
     expect(dims).not.toBeNull();
-    // content-box = rect - padding - border
-    expect(dims!.width).toBe(200 - 20 - 4); // 176
-    expect(dims!.height).toBe(100 - 10 - 2); // 88
+    expect(dims!.width).toBe(200 - 20 - 4);
+    expect(dims!.height).toBe(100 - 10 - 2);
   });
 
   it('includes padding when includePadding is true', () => {
@@ -165,9 +155,8 @@ describe('measureElement', () => {
 
     const dims = measureElement(el, { includePadding: true });
     expect(dims).not.toBeNull();
-    // content-box + padding = rect - border
-    expect(dims!.width).toBe(200 - 4); // 196
-    expect(dims!.height).toBe(100 - 2); // 98
+    expect(dims!.width).toBe(200 - 4);
+    expect(dims!.height).toBe(100 - 2);
   });
 
   it('includes borders when includeBorders is true', () => {
@@ -186,9 +175,8 @@ describe('measureElement', () => {
 
     const dims = measureElement(el, { includeBorders: true });
     expect(dims).not.toBeNull();
-    // content-box + border = rect - padding
-    expect(dims!.width).toBe(200 - 20); // 180
-    expect(dims!.height).toBe(100 - 10); // 90
+    expect(dims!.width).toBe(200 - 20);
+    expect(dims!.height).toBe(100 - 10);
   });
 
   it('includes both padding and borders', () => {
@@ -210,7 +198,6 @@ describe('measureElement', () => {
       includeBorders: true,
     });
     expect(dims).not.toBeNull();
-    // content-box + padding + border = rect
     expect(dims!.width).toBe(200);
     expect(dims!.height).toBe(100);
   });
@@ -263,8 +250,6 @@ describe('measureElement', () => {
   });
 });
 
-// --- measureContentHeight ---
-
 describe('measureContentHeight', () => {
   it('returns 0 for null element', () => {
     expect(measureContentHeight(null)).toBe(0);
@@ -280,8 +265,6 @@ describe('measureContentHeight', () => {
     expect(measureContentHeight(el)).toBe(0);
   });
 });
-
-// --- measureVisibleHeight ---
 
 describe('measureVisibleHeight', () => {
   it('returns 0 for null element', () => {
@@ -299,14 +282,12 @@ describe('measureVisibleHeight', () => {
   });
 });
 
-// --- createMeasurementObserver ---
-
 describe('createMeasurementObserver', () => {
   it('returns noop cleanup for null element', () => {
     const callback = vi.fn();
     const cleanup = createMeasurementObserver(null, callback);
     expect(typeof cleanup).toBe('function');
-    cleanup(); // should not throw
+    cleanup();
     expect(callback).not.toHaveBeenCalled();
   });
 
@@ -359,8 +340,6 @@ describe('createMeasurementObserver', () => {
     expect(observer.disconnect).toHaveBeenCalled();
   });
 });
-
-// --- createDualMeasurementObserver ---
 
 describe('createDualMeasurementObserver', () => {
   it('returns noop cleanup when container is null', () => {
@@ -415,7 +394,6 @@ describe('createDualMeasurementObserver', () => {
   });
 
   it('disconnects and cancels RAF on cleanup', () => {
-    const cancelSpy = vi.spyOn(globalThis, 'cancelAnimationFrame');
     const container = createMockElement({ clientHeight: 200 });
     const content = createMockElement({ scrollHeight: 500 });
     const callback = vi.fn();
@@ -436,8 +414,6 @@ describe('createDualMeasurementObserver', () => {
   });
 });
 
-// --- scheduleMeasurement ---
-
 describe('scheduleMeasurement', () => {
   it('batches callbacks into a single requestAnimationFrame', () => {
     const rafSpy = vi.spyOn(globalThis, 'requestAnimationFrame');
@@ -447,11 +423,7 @@ describe('scheduleMeasurement', () => {
     scheduleMeasurement(cb1);
     scheduleMeasurement(cb2);
 
-    // Only one rAF should be scheduled for both callbacks
-    // (may be more than 1 total due to other tests, but the second scheduleMeasurement
-    // should not add another)
     const rafCallCount = rafSpy.mock.calls.length;
-    // At minimum 1 rAF was called
     expect(rafCallCount).toBeGreaterThanOrEqual(1);
   });
 });

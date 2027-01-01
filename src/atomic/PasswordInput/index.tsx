@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/PasswordInput/index.tsx
 
 /**
  * @fileoverview PasswordInput component
@@ -87,12 +86,10 @@ const PasswordInput = ({
   ...props
 }: PasswordInputProps) => {
   const translate = useComponentTranslate();
-  // A passed id must reach both the input and its label
   const generatedId = useId();
   const id = idProp ?? generatedId;
   const [internalVisible, setInternalVisible] = useState(false);
 
-  // Use controlled or internal state
   const isVisible =
     controlledVisible !== undefined ? controlledVisible : internalVisible;
 
@@ -124,7 +121,6 @@ const PasswordInput = ({
         {...props}
       />
 
-      {/* Eye icon toggle - ALWAYS at end */}
       <button
         type="button"
         className="dndev-password-toggle-button"
@@ -135,7 +131,7 @@ const PasswordInput = ({
             : (revealAriaLabel?.show ?? translate('password.show'))
         }
         aria-describedby={props['aria-describedby']}
-        tabIndex={-1}
+        disabled={props.disabled}
       >
         {isVisible ? (
           <EyeOff className="dndev-size-md dndev-password-toggle-icon" />

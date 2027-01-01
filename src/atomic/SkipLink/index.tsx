@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/SkipLink/index.tsx
 
 /**
  * @fileoverview SkipLink component
@@ -50,7 +49,6 @@ function handleSkipClick(e: MouseEvent<HTMLAnchorElement>, targetId: string) {
   const target = document.getElementById(targetId);
   if (!target) return;
 
-  // Make target focusable if it isn't already
   const isFocusable = target.matches(
     'a, button, input, select, textarea, [tabindex]'
   );

@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Section/__tests__/SectionCollapsible.test.tsx
-
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -10,12 +8,10 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import Section from '../index';
 
-// DOM from the vitest environment (happy-dom); act() without testing-library needs the flag.
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: ReturnType<typeof createRoot>[] = [];
 
 beforeAll(() => {
-  // Closed content is hidden by the Collapsible stylesheet (content class), not unmounted.
   const style = document.createElement('style');
   style.textContent = readFileSync(resolve(__dirname, '../../Collapsible/Collapsible.css'), 'utf-8');
   document.head.append(style);
@@ -87,8 +83,6 @@ describe('Section collapsible', () => {
   });
 
   it('is a native enabled type="button" in the tab order (Enter/Space activate it natively)', () => {
-    // happy-dom does not synthesize native keyboard activation; Enter/Space -> click is
-    // the platform's job for a real <button> (checked in Chromium with Playwright).
     const { trigger } = mount();
     expect(trigger).toBeInstanceOf(HTMLButtonElement);
     expect(trigger.type).toBe('button');

@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Section/__tests__/SectionTitleVariant.test.tsx
-
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -8,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 
 import Section from '../index';
 
-// titleVariant="heading" (admin header: plain title) and titleMeta (muted text beside it).
 
 const parse = (html: string) => {
   const host = document.createElement('div');
@@ -42,7 +39,6 @@ describe('Section titleVariant / titleMeta', () => {
     const group = header.querySelector('.dndev-section-title-group')!;
     expect(group.querySelector('h2')!.textContent).toBe('Products');
     expect(group.querySelector('h2')!.getAttribute('data-title-variant')).toBe('heading');
-    // The meta is outside the heading
     expect(group.querySelector('.dndev-section-title-meta')!.textContent).toBe('64 products');
     expect(group.querySelector('h2 .dndev-section-title-meta')).toBeNull();
     expect(header.querySelector('.dndev-section-actions button')!.textContent).toBe('Add');
@@ -60,7 +56,6 @@ describe('Section titleVariant / titleMeta', () => {
     expect(host.querySelector('.dndev-section-actions')).toBeNull();
   });
 
-  // Owner decision 2026-11-25 F4: no own colour (the label's accent !important wins)
   it('heading variant: normal case, no letter spacing, the label colour (CSS)', () => {
     const css = readFileSync(resolve(__dirname, '../Section.css'), 'utf8');
     const rule = css.match(

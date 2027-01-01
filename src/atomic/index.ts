@@ -1,5 +1,3 @@
-// packages/components/src/atomic/index.ts
-
 /**
  * @fileoverview Atomic Components
  * @description Atomic UI components for DoNotDev framework
@@ -312,9 +310,9 @@ export * from './Tabs/TabsPrimitive';
 export type { TabsProps, TabItem } from './Tabs';
 
 export { default as Text, TEXT_VARIANT } from './Text';
-export { default as Typography } from './Text'; // MUI compatibility alias
+export { default as Typography } from './Text';
 export type { TextProps, TextOwnProps, TextVariant } from './Text';
-export type { TextProps as TypographyProps } from './Text'; // MUI compatibility alias
+export type { TextProps as TypographyProps } from './Text';
 
 export { default as Textarea } from './Textarea';
 export type { TextareaProps } from './Textarea';

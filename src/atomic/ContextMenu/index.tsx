@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/ContextMenu/index.tsx
 
 /**
  * @fileoverview Context Menu component

@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/AlertDialog/AlertDialogPrimitive.tsx
 
 /**
  * @fileoverview Alert Dialog Component
@@ -13,9 +12,20 @@
 import * as RadixAlertDialog from '@radix-ui/react-alert-dialog';
 import type { ComponentProps, HTMLAttributes } from 'react';
 
+import { useOverlayOpen } from '../../hooks/useCloseOnBack';
 import { cn } from '../../utils/helpers';
 
-const AlertDialogPrimitive = RadixAlertDialog.Root;
+/**
+ * Alert dialog root (Radix `Root`). The phone's Back closes it, never confirms.
+ *
+ * @param props.onBack - Runs before Back closes the dialog: what cancelling does
+ */
+const AlertDialogPrimitive = ({
+  onBack,
+  ...props
+}: ComponentProps<typeof RadixAlertDialog.Root> & { onBack?: () => void }) => (
+  <RadixAlertDialog.Root {...props} {...useOverlayOpen(props, { onBack })} />
+);
 const AlertDialogTriggerPrimitive = RadixAlertDialog.Trigger;
 const AlertDialogPortalPrimitive = RadixAlertDialog.Portal;
 

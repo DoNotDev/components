@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/Carousel/CarouselSkeleton.tsx
 
 /**
  * @fileoverview Carousel Skeleton Component
@@ -40,7 +39,6 @@ function CarouselSkeleton({
       role="status"
       aria-label={loadingLabel ?? translate('carousel.loading')}
     >
-      {/* Main carousel track skeleton */}
       <div className="dndev-overflow-hidden">
         <Stack direction="row">
           {Array.from({ length: itemCount }).map((_, index) => (
@@ -58,7 +56,6 @@ function CarouselSkeleton({
         </Stack>
       </div>
 
-      {/* Navigation arrows skeleton */}
       {showArrows && (
         <>
           <div
@@ -88,7 +85,6 @@ function CarouselSkeleton({
         </>
       )}
 
-      {/* Dots indicator skeleton */}
       {showDots && (
         <Stack
           direction="row"
@@ -115,7 +111,6 @@ function CarouselSkeleton({
         </Stack>
       )}
 
-      {/* Progress bar skeleton */}
       {showProgress && (
         <div
           className="dndev-absolute dndev-animate-pulse"

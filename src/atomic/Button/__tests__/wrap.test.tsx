@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 
 import Button from '../index';
 
-// Button `wrap`: a label that is content wraps instead of being cut with an ellipsis.
 describe('Button wrap', () => {
   it('marks a wrapping button, and only that one', () => {
     expect(renderToString(<Button wrap>Comment conseiller ces produits à mes clientes ?</Button>)).toContain(

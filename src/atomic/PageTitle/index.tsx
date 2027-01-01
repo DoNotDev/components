@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/PageTitle/index.tsx
 
 /**
  * @fileoverview PageTitle component
@@ -83,8 +82,6 @@ function PageTitle({
   actions,
   level = 'h1',
 }: PageTitleProps) {
-  // With actions, the title block and the actions take their content width: a Stack is full
-  // width by default, which pushed the actions under the title on every screen.
   const block = (
     <Stack gap="tight" width={actions ? 'auto' : undefined}>
       <Text as="h1" level={level} textAlign="start">

@@ -1,5 +1,3 @@
-// packages/components/src/utils/constants.ts
-
 /**
  * @fileoverview Shared constants for components
  * @description DRY constants used across multiple components

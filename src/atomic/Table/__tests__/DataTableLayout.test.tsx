@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Table/__tests__/DataTableLayout.test.tsx
-
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
@@ -7,8 +5,6 @@ import { render } from '../../../utils/__tests__/locale';
 import { DataTable } from '../index';
 import type { TableColumn } from '../index';
 
-// Admin grid layout: empty row, pinned name column, phone stacking attributes,
-// sort arrow only when sorted, skeleton = page size, toolbar and bottom bar slots.
 
 type Row = { id: string; name: string; notes: string; qty: number };
 
@@ -40,7 +36,6 @@ describe('DataTable layout', () => {
       />
     );
     expect(screen.getByRole('button', { name: 'Add one' })).toBeTruthy();
-    // Not while loading
     rerender(<DataTable data={[]} columns={COLUMNS} searchable={false} loading />);
     expect(container.querySelector('td.dndev-table-empty')).toBeNull();
   });
@@ -69,10 +64,8 @@ describe('DataTable layout', () => {
     expect(qty!.style.width).toBe('72px');
     expect(qty!.style.maxWidth).toBe('72px');
     expect(notes!.getAttribute('data-sticky')).toBeNull();
-    // Long text: clamped to two lines
     expect(notes!.getAttribute('data-lines')).toBe('2');
     expect(notes!.querySelector('.dndev-table-cell-clamp')?.textContent).toBe('Long text');
-    // Phones: label of each stacked line, hidden columns marked
     expect(name!.getAttribute('data-label')).toBe('Name');
     expect(notes!.getAttribute('data-phone')).toBe('hidden');
     expect(qty!.getAttribute('data-phone')).toBeNull();
@@ -158,9 +151,8 @@ describe('DataTable layout', () => {
       />
     );
     expect(screen.queryByRole('group')).toBeNull();
-    fireEvent.click(screen.getAllByRole('checkbox')[0]!); // all
+    fireEvent.click(screen.getAllByRole('checkbox')[0]!);
     expect(screen.getByRole('group', { name: '2 checked' })).toBeTruthy();
-    // Not editable: no bulk field picker
     expect(screen.queryByRole('combobox')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(onDelete).toHaveBeenCalledWith(['a', 'b']);

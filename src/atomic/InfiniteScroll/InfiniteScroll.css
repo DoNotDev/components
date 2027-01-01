@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/InfiniteScroll/InfiniteScroll.css */
-
 .dndev-infinite-scroll-grid {
   display: grid;
   gap: var(--gap-md);

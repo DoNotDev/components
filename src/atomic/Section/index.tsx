@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Section/index.tsx
 
 /**
  * @fileoverview Section component
@@ -294,7 +293,10 @@ const Section = forwardRef<HTMLElement, SectionProps<'section'>>(
     );
     const isControlled = collapsible && open !== undefined;
     const isOpen = isControlled ? open : internalOpen;
-    const handleOpenChange = isControlled ? onOpenChange : setInternalOpen;
+    const handleOpenChange = (next: boolean) => {
+      if (!isControlled) setInternalOpen(next);
+      onOpenChange?.(next);
+    };
 
     const content = gridCols ? (
       <Grid cols={gridCols} gap={gridGap || GAP_VARIANT.MEDIUM} align={align}>
@@ -304,9 +306,6 @@ const Section = forwardRef<HTMLElement, SectionProps<'section'>>(
       children
     );
 
-    // Collapsible: WAI-ARIA disclosure, heading > button (like Accordion's
-    // trigger). The button is the tab stop; Enter/Space toggle natively; Radix
-    // sets aria-expanded/aria-controls. The heading keeps its role and level.
     const titleElement =
       title &&
       (collapsible ? (
@@ -347,7 +346,6 @@ const Section = forwardRef<HTMLElement, SectionProps<'section'>>(
         </Text>
       ));
 
-    // Meta beside the heading (outside it): the heading and its meta are one start group.
     const titleBlock =
       titleMeta != null ? (
         <div className="dndev-section-title-group">
@@ -358,8 +356,6 @@ const Section = forwardRef<HTMLElement, SectionProps<'section'>>(
         titleElement
       );
 
-    // Actions sit beside the heading in a wrapper row (siblings, so never inside
-    // the trigger button). No actions: the heading renders bare, as before.
     const headerElement =
       actions || titleMeta != null ? (
         <div

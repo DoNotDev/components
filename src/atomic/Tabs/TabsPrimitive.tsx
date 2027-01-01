@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Tabs/TabsPrimitive.tsx
 
 /**
  * @fileoverview Tabs component

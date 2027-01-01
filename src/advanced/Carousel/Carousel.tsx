@@ -1,5 +1,3 @@
-// packages/components/src/advanced/Carousel/Carousel.tsx
-
 /**
  * @fileoverview Carousel Component
  * @description Premium carousel component with lazy loading built-in. Features opt-in infinite circular loop, hardware-accelerated animations, swipe/touch gestures, opt-in autoplay (pauses on hover/focus), translatable labels and the WAI-ARIA carousel pattern.
@@ -14,12 +12,10 @@ import { Suspense, lazy } from 'react';
 import type { CarouselProps } from './CarouselContent';
 import CarouselSkeleton from './CarouselSkeleton';
 
-// Re-export props and ref types from CarouselContent
 export type { CarouselRef } from './CarouselContent';
 
 export type { CarouselProps };
 
-// Lazy load the actual carousel implementation
 const CarouselContent = lazy(() => import('./CarouselContent'));
 
 /**

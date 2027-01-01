@@ -1,5 +1,3 @@
-// packages/components/src/atomic/PinInput/__tests__/PinInput.test.tsx
-
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -97,7 +95,6 @@ describe('PinInput (single input, 6 slots)', () => {
   it('backspace mid-code removes only that character', () => {
     const onChange = vi.fn();
     render(<Controlled initial="123456" onChange={onChange} />);
-    // The browser's native Backspace with the caret after "3"
     fireEvent.change(input(), { target: { value: '12456' } });
     expect(onChange).toHaveBeenLastCalledWith('12456');
     expect(slots()).toEqual(['1', '2', '4', '5', '6', '']);
@@ -127,7 +124,7 @@ describe('PinInput (single input, 6 slots)', () => {
     render(<Controlled initial="123456" />);
     input().getBoundingClientRect = () =>
       ({ left: 0, width: 300 }) as DOMRect;
-    fireEvent.click(input(), { clientX: 160 }); // 4th of 6 slots of 50px
+    fireEvent.click(input(), { clientX: 160 });
     expect([input().selectionStart, input().selectionEnd]).toEqual([3, 4]);
   });
 
@@ -139,7 +136,7 @@ describe('PinInput (single input, 6 slots)', () => {
       );
     input().getBoundingClientRect = () =>
       ({ left: 0, width: 300 }) as DOMRect;
-    fireEvent.click(input(), { clientX: 60 }); // 2nd of 6 slots of 50px
+    fireEvent.click(input(), { clientX: 60 });
     expect(activeSlot()).toBe(1);
     input().setSelectionRange(3, 3);
     fireEvent.keyUp(input(), { key: 'ArrowRight' });

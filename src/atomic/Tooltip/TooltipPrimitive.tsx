@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Tooltip/TooltipPrimitive.tsx
 
 /**
  * @fileoverview Tooltip component

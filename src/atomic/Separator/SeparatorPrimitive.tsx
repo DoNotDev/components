@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Separator/SeparatorPrimitive.tsx
 
 /**
  * @fileoverview Separator Primitive

@@ -1,7 +1,5 @@
 'use client';
-// packages/components/src/atomic/ActionButton/index.tsx
 
-// packages/components/src/atomic/ActionButton/index.tsx
 
 /**
  * @fileoverview ActionButton Component
@@ -19,6 +17,7 @@ import AlertDialog from '../AlertDialog';
 import Button from '../Button';
 import Spinner from '../Spinner';
 import { useAction } from './useAction';
+import { toast } from '../../hooks/useToast';
 import { componentLabel, useComponentTranslate } from '../../utils/translator';
 import type { ButtonProps } from '../Button';
 
@@ -93,7 +92,7 @@ function ActionButton<T = unknown>({
   const { execute, loading } = useAction({
     action,
     onSuccess,
-    onError: onActionError,
+    onError: onActionError ?? (() => toast.error(translate('messages.error'))),
   });
 
   const isDisabled = disabled || loading;

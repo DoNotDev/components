@@ -1,5 +1,3 @@
-// packages/components/src/styles/__tests__/densityGaps.css.test.ts
-
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 

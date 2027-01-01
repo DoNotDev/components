@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Icons/Icon.tsx
-
 /**
  * @fileoverview Icon Component
  * @description Tree-shakeable icon component for Lucide icons, emojis, and ReactNode
@@ -40,7 +38,6 @@ const Icon: ComponentType<IconProps> = ({
 
   const sizeClass = 'dndev-size-md';
 
-  // Type 1: Lucide component (function)
   if (
     typeof iconToRender === 'function' ||
     (typeof iconToRender === 'object' &&
@@ -56,7 +53,6 @@ const Icon: ComponentType<IconProps> = ({
     );
   }
 
-  // Type 2: String (emoji only - no dynamic icon name lookup for tree-shaking)
   if (typeof iconToRender === 'string') {
     if (isEmoji) {
       return (
@@ -73,8 +69,6 @@ const Icon: ComponentType<IconProps> = ({
       );
     }
 
-    // Non-emoji string: Not supported (would require full lucide-react import)
-    // Use Icon from @donotdev/ui for dynamic string icon resolution
     if (process.env.NODE_ENV === 'development') {
       console.warn(
         `Icon component from @donotdev/components does not support Lucide icon name strings. Use Icon from @donotdev/ui for dynamic string resolution, or import the icon component directly. Received: "${iconToRender}"`
@@ -83,7 +77,6 @@ const Icon: ComponentType<IconProps> = ({
     return null;
   }
 
-  // Type 3: ReactNode (custom content)
   if (isValidElement(iconToRender)) {
     return (
       <span
@@ -98,7 +91,6 @@ const Icon: ComponentType<IconProps> = ({
     );
   }
 
-  // Fallback: render as-is
   return (
     <span
       className={cn(

@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Pagination/index.tsx
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
@@ -78,7 +77,7 @@ const Pagination = ({
   pageSize: pageSizeProp,
   total: totalProp,
   onPageSizeChange,
-  maxVisible = 5, // Default to 5 to fit safe on mobile (48px * 7 items ~= 336px)
+  maxVisible = 5,
   showNavigation = true,
   previousLabel,
   nextLabel,
@@ -113,8 +112,6 @@ const Pagination = ({
 
   const selectValue = isShowingAll ? 'all' : String(pageSize);
 
-  // Table page sizes below the total, then "all"; the current size is always a
-  // choice (a size stored before, e.g. 12, still shows in the selector).
   const sizes = new Set<number>(
     TABLE_PAGE_SIZES.filter((size) => typeof total !== 'number' || size < total)
   );
@@ -135,6 +132,11 @@ const Pagination = ({
           },
         ];
 
+  const itemsPerPageLabel = componentLabel(
+    translate,
+    itemsPerPagePlaceholder,
+    'pagination.itemsPerPage'
+  );
   const showPageSizeSelector = pageSizeOptions.length > 1;
 
   const pageNumbers = (() => {
@@ -166,8 +168,8 @@ const Pagination = ({
     return pages;
   })();
 
-  const startItem = (currentPage - 1) * pageSize + 1;
-  const endItem = Math.min(currentPage * pageSize, total || 0);
+  const startItem = isShowingAll ? 1 : (currentPage - 1) * pageSize + 1;
+  const endItem = isShowingAll ? (total ?? 0) : Math.min(currentPage * pageSize, total || 0);
 
   const showingText =
     typeof total === 'number' && total > 0
@@ -197,11 +199,7 @@ const Pagination = ({
           <>
             <span className="dndev-pagination-size-label">
               <Text level="small" variant="muted">
-                {componentLabel(
-                  translate,
-                  itemsPerPagePlaceholder,
-                  'pagination.itemsPerPage'
-                )}
+                {itemsPerPageLabel}
               </Text>
             </span>
             <Select
@@ -209,6 +207,7 @@ const Pagination = ({
               onValueChange={handlePageSizeChange}
               options={pageSizeOptions}
               placeholder={String(pageSize)}
+              aria-label={itemsPerPageLabel}
             />
           </>
         )}

@@ -50,7 +50,6 @@ describe('toast store', () => {
   it('resumes with the time left before the pause (regression: subtracted the paused time)', () => {
     const { id } = toast('success', 'Saved');
     vi.advanceTimersByTime(1000);
-    // The store actions the Toaster wires to Radix onPause / onResume
     const { pause, resume } = renderHook(() => useToast()).result.current;
     pause(id);
     vi.advanceTimersByTime(60_000);

@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Icons/Partner/providerIcons.tsx
-
 /**
  * @fileoverview Auth Provider Icons
  * @description Icons for authentication providers (Google, GitHub, etc.). This mapping follows the schema-driven approach where schema defines icon names that map to icon components. The mapping is the minimal redundancy needed since components package cannot import @donotdev/core.
@@ -31,9 +29,6 @@ import XIcon from './XIcon';
 import YahooIcon from './YahooIcon';
 import YouTubeIcon from './YouTubeIcon';
 
-// Import all the existing icon components
-
-// Default Icon (fallback) - Handshake icon
 function DefaultProviderIcon({
   className = '',
   ...props
@@ -72,7 +67,6 @@ export default DefaultProviderIcon;
  * @author AMBROISE PARK Consulting
  */
 export const PROVIDER_ICONS = {
-  // Schema icon values → Component mapping (alphabetical)
   apple: AppleIcon,
   discord: DiscordIcon,
   emailLink: MailCheck,

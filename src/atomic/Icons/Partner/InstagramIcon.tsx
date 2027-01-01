@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Icons/Partner/InstagramIcon.tsx
 
 /**
  * @fileoverview Instagram Icon Component
@@ -11,6 +10,7 @@
  */
 
 import { useId } from 'react';
+
 import type { IconComponent } from '../../../types';
 
 const TILE =

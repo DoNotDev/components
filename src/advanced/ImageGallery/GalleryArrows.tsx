@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/ImageGallery/GalleryArrows.tsx
 
 /**
  * @fileoverview Gallery arrows

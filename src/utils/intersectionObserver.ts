@@ -1,5 +1,3 @@
-// packages/components/src/utils/intersectionObserver.ts
-
 /**
  * @fileoverview Intersection Observer Utilities
  * @description Centralized IntersectionObserver utility for framework components. Provides optimized, SSR-safe intersection observation with shared instances and polyfill support.
@@ -21,11 +19,6 @@ export function polyfillIntersectionObserver(): void {
     return;
   }
 
-  // Simple polyfill for basic intersection detection.
-  // Limitation: This mock fires the callback once on observe() but does NOT
-  // re-fire on scroll/resize. unobserve() removes the element from the set
-  // but cannot cancel an already-scheduled setTimeout callback.
-  // Write-only view of the global: the polyfill class is partial (no root/rootMargin/thresholds/takeRecords)
   const writableGlobal: { IntersectionObserver: unknown } = globalThis;
   type NativeIntersectionObserver = IntersectionObserver;
   writableGlobal.IntersectionObserver = class IntersectionObserver {
@@ -45,7 +38,6 @@ export function polyfillIntersectionObserver(): void {
     observe(element: Element): void {
       this.elements.add(element);
 
-      // Check if element is actually visible
       const rect = element.getBoundingClientRect();
       const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
 
@@ -83,8 +75,18 @@ export function polyfillIntersectionObserver(): void {
  * Provides optimized, SSR-safe intersection observation with shared instances
  */
 
-// Global observer cache for performance optimization
 const observerCache = new Map<string, IntersectionObserver>();
+const rootIds = new WeakMap<Element, number>();
+let lastRootId = 0;
+
+/** Identity of a scroll root in the observer cache: two roots never share an observer. */
+function rootIdOf(root: Element | null): number {
+  if (!root) return 0;
+  const id = rootIds.get(root) ?? ++lastRootId;
+  rootIds.set(root, id);
+  return id;
+}
+
 const elementCallbacks = new Map<
   Element,
   Set<(entry: IntersectionObserverEntry) => void>
@@ -115,13 +117,12 @@ export function getIntersectionObserver(
   options: IntersectionObserverOptions = {}
 ): IntersectionObserver {
   const { threshold = 0, root = null, rootMargin = '0px' } = options;
-  const key = `${threshold}-${rootMargin}-${root?.toString() || 'null'}`;
+  const key = `${threshold}-${rootMargin}-${rootIdOf(root)}`;
 
   if (observerCache.has(key)) {
     return observerCache.get(key)!;
   }
 
-  // Ensure polyfill is loaded for SSR safety
   if (typeof window !== 'undefined') {
     polyfillIntersectionObserver();
   }
@@ -162,18 +163,13 @@ export function observeElement(
   callback: (entry: IntersectionObserverEntry) => void,
   options: IntersectionObserverOptions = {}
 ): () => void {
-  // SSR safety check
   if (typeof window === 'undefined') {
-    // SSR fallback - no DOM methods available, just return noop
     return () => {};
   }
 
-  // Ensure polyfill is loaded
   polyfillIntersectionObserver();
 
-  // Check if IntersectionObserver is available (after polyfill)
   if (!window.IntersectionObserver) {
-    // Fallback for unsupported browsers - check actual visibility
     const rect = element.getBoundingClientRect();
     const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
 
@@ -187,24 +183,19 @@ export function observeElement(
       time: Date.now(),
     };
 
-    // Use setTimeout to ensure DOM is ready
     setTimeout(() => callback(mockEntry), 0);
     return () => {};
   }
 
-  // Get cached observer
   const observer = getIntersectionObserver(options);
 
-  // Add callback to element
   if (!elementCallbacks.has(element)) {
     elementCallbacks.set(element, new Set());
   }
   elementCallbacks.get(element)!.add(callback);
 
-  // Observe element
   observer.observe(element);
 
-  // Return cleanup function
   return () => {
     const callbacks = elementCallbacks.get(element);
     if (callbacks) {

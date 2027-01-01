@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Card/cover.tsx
-
 /**
  * @fileoverview Card cover region
  * @description What a Card shows in its cover region, and how: image, shape, fit, hover view, loading.
@@ -134,8 +132,6 @@ export function renderCardCover(
         <div className="dndev-card-cover-media">{media as ReactNode}</div>
       )}
       {image && hover && (
-        // Decorative second view (e.g. lifestyle shot behind a packshot):
-        // revealed on hover / keyboard focus, hidden from assistive tech.
         <ResponsiveImg
           className="dndev-card-cover-hover"
           renditions={renditions}

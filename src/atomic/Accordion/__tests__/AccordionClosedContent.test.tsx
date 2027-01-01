@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Accordion/__tests__/AccordionClosedContent.test.tsx
-
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -10,7 +8,6 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import Accordion from '../index';
 
-// DOM from the vitest environment (happy-dom); act() without testing-library needs the flag.
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: ReturnType<typeof createRoot>[] = [];
 const items = [
@@ -19,7 +16,6 @@ const items = [
 ];
 
 beforeAll(() => {
-  // The real stylesheet: closed content is hidden by CSS, not unmounted.
   const style = document.createElement('style');
   style.textContent = readFileSync(resolve(__dirname, '../Accordion.css'), 'utf-8');
   document.head.append(style);

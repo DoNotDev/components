@@ -1,5 +1,3 @@
-// packages/components/src/atomic/PasswordInput/__tests__/PasswordInput.test.tsx
-
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 

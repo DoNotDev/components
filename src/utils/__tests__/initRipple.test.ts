@@ -63,8 +63,6 @@ describe('initRipple', () => {
     expect(target.children).toHaveLength(0);
   });
 
-  // Press at (4, 4) in a 100x32 padding box: farthest corner (100, 32),
-  // radius hypot(96, 28) = 100
   it('sizes the ripple to reach the farthest corner from the press point', () => {
     const target = pressInteractive('0.2', 1);
 
@@ -81,7 +79,6 @@ describe('initRipple', () => {
     expect(ripple?.style.getPropertyValue('inset-block-start')).toBe('-96px');
   });
 
-  // RTL: inline offset 96 from the right edge, farthest corner still 100 away
   it('measures the inline offset from the right edge in RTL', () => {
     const target = pressInteractive('0.2', 1, 'rtl');
 

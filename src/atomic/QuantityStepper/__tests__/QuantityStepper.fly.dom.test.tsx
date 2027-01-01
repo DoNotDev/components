@@ -13,7 +13,6 @@ const flyTo = vi.fn((_source: Element, _target: string | Element) => {
 });
 vi.mock('../../../utils/flyTo', () => ({ flyTo: (source: Element, target: string | Element) => flyTo(source, target) }));
 
-// DOM from the vitest environment (happy-dom); act() without testing-library needs the flag.
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: ReturnType<typeof createRoot>[] = [];
 const labels = { 'aria-label': 'Quantity of paper', decrementLabel: 'Remove a lot', incrementLabel: 'Add a lot' };

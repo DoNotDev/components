@@ -24,7 +24,6 @@ describe('Section nested in a Section', () => {
     ).not.toBeNull();
   });
 
-  // The page band (max-width, auto margins, side + block padding) belongs to the outer Section only.
   it('is flush: no padding, max-width or margins on a nested ghost content wrapper', () => {
     expect(css).toMatch(
       /\.dndev-section-content\s+\.dndev-section-full-width\[data-tone='ghost'\]\s*>\s*\.dndev-section-content\s*\{[^}]*max-width:\s*none;[^}]*margin-inline:\s*0;[^}]*padding-inline:\s*0;[^}]*padding-block:\s*0;/
@@ -37,7 +36,6 @@ describe('Section nested in a Section', () => {
     );
   });
 
-  // A tone background must not sit on the text edge: only the ghost default is flush.
   it('does not strip the padding of a nested toned Section', () => {
     expect(css).not.toMatch(/\.dndev-section-content\s+\.dndev-section-full-width\s*>\s*\.dndev-section-content/);
   });

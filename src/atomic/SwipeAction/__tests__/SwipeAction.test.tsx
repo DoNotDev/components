@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import SwipeAction from '../index';
 
-// DOM from the vitest environment (happy-dom); act() without testing-library needs the flag.
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root;
 let host: HTMLDivElement;
@@ -25,7 +24,6 @@ function update(disabled = false) {
 function mount(dir = 'ltr') {
   host = document.createElement('div'); host.tabIndex = -1;
   document.body.append(host); root = createRoot(host); update();
-  // happy-dom has no layout/native scrolling: model geometry, test state only.
   Object.defineProperties(viewport(), { scrollWidth: { value: 388 }, clientWidth: { value: 300 } });
   viewport().style.direction = dir;
 }
@@ -96,10 +94,9 @@ describe('SwipeAction native scroll state', () => {
     mount();
     for (const [deltaX, deltaY, shiftKey, ctrlKey, blocked] of [
       [90, 0, false, false, true], [0, 90, true, false, true],
-      [0, 90, false, false, false], [90, 0, false, true, false],
+      [0, 90, false, false, false], [3, 90, false, false, false], [90, 0, false, true, false],
     ] as const) {
       const event = new WheelEvent('wheel', { cancelable: true, deltaX, deltaY });
-      // happy-dom WheelEvent does not initialize modifier keys.
       Object.defineProperties(event, { shiftKey: { value: shiftKey }, ctrlKey: { value: ctrlKey } });
       viewport().dispatchEvent(event); expect(event.defaultPrevented).toBe(blocked);
     }

@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/RangeInput/index.tsx
 
 /**
  * @fileoverview RangeInput component
@@ -13,10 +12,10 @@
 import { X } from 'lucide-react';
 import type { InputHTMLAttributes } from 'react';
 
+import { componentLabel, useComponentTranslate } from '../../utils/translator';
 import Input from '../Input';
 import { FloatingLabel } from '../Label';
 import Text from '../Text';
-import { componentLabel, useComponentTranslate } from '../../utils/translator';
 
 import './RangeInput.css';
 

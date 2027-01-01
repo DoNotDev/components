@@ -1,5 +1,3 @@
-// packages/components/src/rsc.ts
-
 /**
  * @fileoverview Components package, React Server Components entry
  * @description `@donotdev/components/rsc`: resolves only under the `react-server`
@@ -29,7 +27,6 @@
  * @author AMBROISE PARK Consulting
  */
 
-// atomic
 export {
   ALERT_VARIANT,
   Accordion,
@@ -479,7 +476,6 @@ export type {
   VisuallyHiddenProps,
 } from './atomic';
 
-// Export advanced components (optional peer dependencies)
 export { default as Bento } from './advanced/Bento';
 export type {
   BentoProps,
@@ -514,7 +510,6 @@ export type {
   ResponsiveHeight,
 } from './advanced/StackedCards';
 
-// hooks
 export {
   ACTION_TOAST_DURATION,
   TOAST_DURATIONS,
@@ -542,7 +537,6 @@ export type {
   UseViewportVisibilityReturn,
 } from './hooks';
 
-// styles
 export {
   DISPLAY,
   allClasses,
@@ -553,7 +547,6 @@ export {
   essentialUtilities,
 } from './styles';
 
-// types
 export type {
   ComponentData,
   IconComponent,
@@ -561,7 +554,6 @@ export type {
   MediaBackground,
 } from './types';
 
-// utils
 export {
   CONTROL_VARIANT,
   ComponentLocaleProvider,

@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/index.ts
 
 /**
  * @fileoverview Components package
@@ -9,10 +8,8 @@
  * @author AMBROISE PARK Consulting
  */
 
-// Export all atomic components
 export * from './atomic';
 
-// Export advanced components (optional peer dependencies)
 export { default as Bento } from './advanced/Bento';
 export type {
   BentoProps,
@@ -47,7 +44,6 @@ export type {
   ResponsiveHeight,
 } from './advanced/StackedCards';
 
-// Export Hooks, Styles, Types, and Utils
 export * from './hooks';
 export * from './styles';
 export * from './types';

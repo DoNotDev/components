@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Calendar/index.tsx
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { DropdownProps, ChevronProps } from 'react-day-picker';
@@ -7,9 +6,11 @@ import type { DropdownProps, ChevronProps } from 'react-day-picker';
 import { CalendarPrimitive } from './CalendarPrimitive';
 import { toDate, toZonedCalendarDate } from '../../utils/date';
 import { cn } from '../../utils/helpers';
+import { isRTLLanguage } from '../../utils/rtl';
 import { useComponentLocale } from '../../utils/translator';
 import Button from '../Button';
 import DropdownMenu from '../DropdownMenu';
+import { calendarTexts } from './calendarTexts';
 import type { CalendarPrimitiveProps } from './CalendarPrimitive';
 import { DropdownMenuItemPrimitive } from '../DropdownMenu/DropdownMenuPrimitive';
 import Icon from '../Icons/Icon';
@@ -20,6 +21,16 @@ export type CalendarProps = CalendarPrimitiveProps;
 function CalendarChevron(props: ChevronProps) {
   const icon = props.orientation === 'left' ? ChevronLeft : ChevronRight;
   return <Icon icon={icon} className={props.className} />;
+}
+
+/** The arrows of the default header, which react-day-picker does not mirror. */
+function MirroredCalendarChevron(props: ChevronProps) {
+  return (
+    <CalendarChevron
+      {...props}
+      orientation={props.orientation === 'left' ? 'right' : 'left'}
+    />
+  );
 }
 
 function CalendarDropdown({
@@ -109,7 +120,8 @@ function zonedToday(timeZone: string): Date {
  * Month calendar (react-day-picker) with DoNotDev theming. "Today" (its highlight, the
  * month shown first, the default year range of the month / year dropdowns) is today in
  * the app's time zone (`ComponentLocale.timeZone`, `i18n.timeZone`), never the browser's;
- * `today` overrides it.
+ * `today` overrides it. Names, labels and direction follow the UI language
+ * (`ComponentLocale.language`); `locale`, `formatters`, `labels` and `dir` override them.
  */
 function Calendar({
   className,
@@ -120,16 +132,27 @@ function Calendar({
   startMonth,
   endMonth,
   today: todayProp,
+  dir: dirProp,
+  formatters,
+  labels,
   ...props
 }: CalendarProps) {
-  const { timeZone } = useComponentLocale();
+  const { language, timeZone, translate } = useComponentLocale();
+  const dir =
+    dirProp ?? (isRTLLanguage(language.split('-')[0]) ? 'rtl' : 'ltr');
+  const texts = props.locale
+    ? undefined
+    : calendarTexts({ language, translate }, props.timeZone);
   const today = todayProp ?? zonedToday(timeZone);
   const currentYear = today.getFullYear();
   const defaultStartMonth = startMonth || new Date(currentYear - 10, 0);
   const defaultEndMonth = endMonth || new Date(currentYear + 10, 11);
   return (
     <CalendarPrimitive
+      dir={dir}
       today={today}
+      formatters={{ ...texts?.formatters, ...formatters }}
+      labels={{ ...texts?.labels, ...labels }}
       showOutsideDays={showOutsideDays}
       weekStartsOn={weekStartsOn}
       captionLayout={captionLayout}
@@ -137,6 +160,7 @@ function Calendar({
       endMonth={defaultEndMonth}
       className={cn('dndev-calendar dndev-control', className)}
       classNames={{
+        ...classNames,
         months: cn('dndev-calendar-months', classNames?.months),
         month: cn('dndev-calendar-month', classNames?.month),
         caption: cn('dndev-calendar-caption', classNames?.caption),
@@ -185,18 +209,17 @@ function Calendar({
         ),
         range_end: cn('dndev-calendar-day-range-end', classNames?.range_end),
         hidden: cn('dndev-calendar-day-hidden', classNames?.hidden),
-        ...classNames,
       }}
       components={{
         Dropdown: CalendarDropdown,
-        Chevron: CalendarChevron,
+        Chevron:
+          dir === 'rtl' && !props.navLayout
+            ? MirroredCalendarChevron
+            : CalendarChevron,
       }}
       {...props}
     />
   );
 }
-
-// Re-export CustomCaption logic (defined below to avoid hoisting issues, or move above)
-// I will keep CustomCaption defined in the file scope as before.
 
 export default Calendar;

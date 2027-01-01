@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/HoverCard/index.tsx
 
 /**
  * @fileoverview HoverCard component
@@ -11,7 +10,6 @@
  * @author AMBROISE PARK Consulting
  */
 
-import { useState } from 'react';
 import type { ReactNode } from 'react';
 
 import {

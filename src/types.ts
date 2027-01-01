@@ -1,5 +1,3 @@
-// packages/components/src/types.ts
-
 /**
  * @fileoverview Component Type Definitions
  * @description Type definitions for component props and data structures used across the components package.

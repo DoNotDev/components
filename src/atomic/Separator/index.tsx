@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Separator/index.tsx
-
 /**
  * @fileoverview Separator component
  * @description Accessible separator component with semantic styling

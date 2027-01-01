@@ -38,7 +38,7 @@ These are the only ways one should handle layout to get to quick results functio
 - **Button** - Accessible button with variants, icons, tooltips, and render prop composition. `badge` puts a count bubble on the icon's corner (decorative: put the count in `aria-label`); `badge={true}` is the dot instead: a small `--accent` dot, no value, never pops, no width (absolute, RTL-safe), on the icon's corner or, for a text-only button, the button's top-end corner; it pops when its numeric value increases after mount (never on first render / hydration, a decrease, or under reduced motion). While a `flyTo` flight heads to the button, an increase waits: the previous count stays shown until the image lands, then the latest count shows and pops (a cancelled flight: shown, no pop).
 - **ActionButton** - Button with async action handling and loading states.
 - **Button `intent`** (`Button`, `ActionButton`) - `intent="save" | "publish" | "unpublish" | "delete" | "preview" | "reload" | "add" | "edit" | "cancel"` (`BUTTON_INTENT`) sets the action's icon, and `delete` the destructive variant; an explicit `icon` or `variant` wins. Equal-width action bar: a `Grid` with one column per button and `fullWidth` buttons; with 2+ buttons, phones (< 768px) show each button's icon only (default `display` auto; the label stays the accessible name and tooltip).
-- **FileButton** - Button that triggers file input selection.
+- **FileButton** - Button that triggers file input selection. A real button; with `asChild`, your element answers Enter and Space
 - **ButtonGroup** - Visual grouping of buttons with joined borders. Supports horizontal/vertical orientation, variant propagation, and items-based API.
 - **SwipeAction** - Touch swipe-to-reveal trailing destructive action; only explicit action-button activation invokes `onAction`. Exported with `SwipeActionProps` from `@donotdev/components`. Supply a translated `actionLabel`. See [SwipeAction](./SWIPE_ACTION.md).
 - **ActionBar** - Page action bar fixed to the bottom of the viewport (e.g. price + add to cart on a phone product page); the app composes the content (`Stack`, `Text`, `Button`, `QuantityStepper`). `hideFrom="tablet" | "laptop" | "desktop"` (`ActionBarBreakpoint`) hides it from that breakpoint up (CSS). `revealAfter={ref}` shows it only while that element has scrolled up out of view (hidden while visible or not reached yet); without it, always shown. Portalled to `<body>`, `--z-header`. While shown it sets its measured height as `--action-bar-height` on `<html>` (absent while hidden, on the server and under `hideFrom`); DnDevLayout pads its bottom with it, so the end of the page and the footer scroll above the bar, and gives its scroll container (`main`) the same `scroll-padding-block-end` (WCAG 2.2 SC 2.4.11 Focus Not Obscured, technique C43) (a custom scroll container outside DnDevLayout: `padding-block-end: var(--action-bar-height, 0px)`). One shown bar per page. Bottom safe area padded when the app sets `viewport-fit=cover`. Hidden = slid out, `visibility: hidden` + `inert` + `aria-hidden`; no slide under reduced motion. Renders nothing on the server (no hydration mismatch). Not a landmark unless you pass `role="region"` and a translated `aria-label`.
@@ -85,24 +85,26 @@ These are the only ways one should handle layout to get to quick results functio
 
 ## Navigation Components
 
-- **Tabs** - Tabbed interface with props-based API and full keyboard navigation.
+- **Tabs** - Tabbed interface with props-based API and full keyboard navigation. `center` is short for `justify="center"`; `minColWidth` is the least width of each tab
 - **Accordion** - Vertically stacked headings that reveal content sections. Closed items stay in the server HTML (crawlable), hidden with `visibility: hidden` once collapsed (not focusable or announced; their effects run while closed). Opening and closing animate the height and opacity.
 - **NavigationMenu** - Props-based navigation menu with nested menus and rich content. Item `active: true` marks the current page (`aria-current="page"` + `data-active="true"` on its link, accent background). Sub-menu lists have no bullets.
-- **Pagination** - Accessible pagination with page number generation and ellipsis. Rows per page: 25 (`DEFAULT_TABLE_PAGE_SIZE`), 50, 100 below the total (`TABLE_PAGE_SIZES`), and "all"; the current size is always a choice. Labels default to `dndev:pagination.*` (previous, next, itemsPerPage, showing, all, pageNumber, label); props override.
+- **Pagination** - Accessible pagination with page number generation and ellipsis. Rows per page: 25 (`DEFAULT_TABLE_PAGE_SIZE`), 50, 100 below the total (`TABLE_PAGE_SIZES`), and "all"; the current size is always a choice. Labels default to `dndev:pagination.*` (previous, next, itemsPerPage, showing, all, pageNumber, label); props override. `pageSize={0}` shows every row
 - **Command** - Command palette component for keyboard navigation and search.
-- **CommandDialog** - Command palette dialog optimized for Cmd+K navigation.
+- **CommandDialog** - Command palette dialog optimized for Cmd+K navigation. Opened without a trigger, it gives the focus back to what opened it
 - **TreeView** - Hierarchical tree component with WAI-ARIA TreeView pattern. Supports expand/collapse, single/multi selection, keyboard navigation, type-ahead search, and connector lines.
 
 ---
 
 ## Overlay Components
 
+**The phone's Back closes the open overlay**, the newest first; with none open it leaves the page. Built in, nothing to wire: `Sheet`, `Dialog`, `AlertDialog` (Back runs `onCancel`, never `onConfirm`), `CommandDialog`, `Popover`, `DropdownMenu`, `ContextMenu`, `Select`, `Combobox`, and their primitives. Not held: an overlay open on arrival before the visitor touched the page, and a dialog or sheet primitive with `modal={false}` (a docked panel). It uses the browser's `CloseWatcher` (no history entry); a browser without it keeps its own Back.
+
 - **Popover** - Accessible popover displaying rich content in a portal, on the dropdown layer (`--z-tooltip`, as Select and DropdownMenu; the DatePicker and DateTimePicker calendars too): in front of the dialog or sheet that opens it.
 - **Tooltip** - Tooltip component with positioning and delay controls.
 - **HoverCard** - Card that appears on hover with rich content.
 - **Sheet** - Slide-out panel for sidebars, mobile navigation, or editing panels. `closeLabel` names the close button (pass a translated string, framework key `dndev:sheet.close`; default `Close sheet`).
 - **ContextMenu** - Right-click context menu with nested submenus.
-- **DropdownMenu** - Professional dropdown menu with props-based API.
+- **DropdownMenu** - Professional dropdown menu with props-based API. Items with `checked` are announced as checkboxes; your own `children` are not menu items, so a click inside does not close the menu
 
 ---
 
@@ -115,7 +117,7 @@ These are the only ways one should handle layout to get to quick results functio
 - **Avatar** - Accessible avatar with image and fallback support.
 - **Badge** - Status indicator with semantic variants (polymorphic: div, span, mark).
 - **Tag** - Tag component for labels and categories. `removeLabel`: remove button label (default `'Remove'`).
-- **Calendar** - Accessible date picker built on react-day-picker. "Today" (highlight, first month, default year range) is today in the app's time zone (`ComponentLocale.timeZone`), not the browser's; `today` overrides it. `DatePicker` and `DateTimePicker` load it on demand (browser idle after a picker mounts, or when the calendar trigger is pointed at, focused or opened), so a page with a date field does not ship it up front. If it cannot load, the popover shows `calendarErrorLabel` (default `dndev:datePicker.calendarLoadError`). The calendar button's accessible name is `openCalendarLabel` (default `dndev:datePicker.openCalendar`). Segment order, placeholders and names come from `locale`, default the UI language (`ComponentLocaleProvider`, never `navigator`: the server and the client render the same segments): "DD/MM/YYYY" and "Day" in English, "JJ/MM/AAAA" and "Jour" in French (`getSegmentLabels`, `Intl.DisplayNames`). Values: `DatePicker` a calendar date `YYYY-MM-DD`; `DateTimePicker` a wall time `YYYY-MM-DDTHH:MM` (no zone): store it as the instant of that wall time in the app's zone, `zonedWallTimeToISO(wall, timeZone)`, and show a stored instant with `isoToZonedWallTime(iso, timeZone)` (`timeZone` from `useComponentLocale()`; crud's date field and the DataTable `datetime` editor do), never the browser's zone. Pickers outside DatePicker use `LazyCalendar` (`errorLabel` optional, same default) with `preloadCalendar` on trigger pointer-enter / focus and `useIdlePreloadCalendar()`; crud `DateFilter` does, so it no longer ships react-day-picker up front. Built on `preloadableLazy`.
+- **Calendar** - Accessible date picker built on react-day-picker. "Today" (highlight, first month, default year range) is today in the app's time zone (`ComponentLocale.timeZone`), not the browser's; `today` overrides it. `DatePicker` and `DateTimePicker` load it on demand (browser idle after a picker mounts, or when the calendar trigger is pointed at, focused or opened), so a page with a date field does not ship it up front. If it cannot load, the popover shows `calendarErrorLabel` (default `dndev:datePicker.calendarLoadError`). The calendar button's accessible name is `openCalendarLabel` (default `dndev:datePicker.openCalendar`). Segment order, placeholders and names come from `locale`, default the UI language (`ComponentLocaleProvider`, never `navigator`: the server and the client render the same segments): "DD/MM/YYYY" and "Day" in English, "JJ/MM/AAAA" and "Jour" in French (`getSegmentLabels`, `Intl.DisplayNames`). Values: `DatePicker` a calendar date `YYYY-MM-DD`; `DateTimePicker` a wall time `YYYY-MM-DDTHH:MM` (no zone): store it as the instant of that wall time in the app's zone, `zonedWallTimeToISO(wall, timeZone)`, and show a stored instant with `isoToZonedWallTime(iso, timeZone)` (`timeZone` from `useComponentLocale()`; crud's date field and the DataTable `datetime` editor do), never the browser's zone. Pickers outside DatePicker use `LazyCalendar` (`errorLabel` optional, same default) with `preloadCalendar` on trigger pointer-enter / focus and `useIdlePreloadCalendar()`; crud `DateFilter` does, so it no longer ships react-day-picker up front. Built on `preloadableLazy`. Day and month names follow the UI language
 - **preloadableLazy** - `preloadableLazy(() => import('./Heavy'))`: a lazy component with `.preload()` (idempotent, never rejects, retries after a failure); once loaded it renders with no fallback. Load it ahead with `useIdlePreload(C.preload)` / `preloadWhenIdle` (browser idle) and `{...preloadOnIntent(C.preload)}` on the control that shows it (pointer enter, focus, touch start). The one way to load a heavy part on demand (calendar, chatbot, crud field editors)
 
 ---
@@ -138,11 +140,11 @@ These are the only ways one should handle layout to get to quick results functio
 
 ## Advanced Components
 
-- **InfiniteScroll** - Infinite scroll component with load more functionality.
+- **InfiniteScroll** - Infinite scroll component with load more functionality. A failed `loadMore` (rejected promise) stops loading and shows a message with a Retry button
 - **Stepper** - Step-by-step workflow component with navigation controls.
 - **Step change animation** - `dndev-animate-step-forward` / `dndev-animate-step-back` on the entering step of a one-step-at-a-time flow: fade + 1.5rem slide from the end side (forward) or the start side (back), mirrored in RTL, `--dur-normal` / `--ease-in-out`, no transform left once it ends; reduced motion: no slide. A step hidden and shown again (`hidden`) replays it. Used by the auth `EmailSignUpFlow`.
 - **CopyToClipboard** - Copy to clipboard with visual feedback.
-- **VideoPlayer** - Video player component with controls.
+- **VideoPlayer** - Video player component with controls. Without `url` it renders nothing
 - **FeatureFallback** - Fallback UI when features are unavailable.
 
 ---

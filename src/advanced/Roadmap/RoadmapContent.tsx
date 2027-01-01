@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/Roadmap/RoadmapContent.tsx
 
 /**
  * @fileoverview Roadmap Content Component
@@ -18,8 +17,8 @@ import type { ComponentType, RefObject } from 'react';
 import Card, { renderCardContent } from '../../atomic/Card';
 import type { CardContent, CardVariant } from '../../atomic/Card';
 import { useIntersectionObserver } from '../../hooks/useIntersectionObserver';
-import { cn } from '../../utils/helpers';
 import { withCssVars } from '../../utils/cssVars';
+import { cn } from '../../utils/helpers';
 
 /** Laptop breakpoint threshold (1024px) — matches @donotdev/core BREAKPOINT_THRESHOLDS */
 const LAPTOP_QUERY = '(min-width: 1024px)';
@@ -80,14 +79,12 @@ const RoadmapContent = function RoadmapContent({
   const [activeStep, setActiveStep] = useState(0);
   const isLaptop = useIsLaptopOrDesktop();
 
-  const useVertical = layout === 'vertical' || (layout === 'auto' && !isLaptop);
   const useHorizontal =
     layout === 'horizontal' || (layout === 'auto' && isLaptop);
 
   const progressPercentage =
     steps.length > 1 ? (activeStep / (steps.length - 1)) * 100 : 0;
 
-  // Horizontal layout (desktop grid)
   if (useHorizontal) {
     return (
       <div className={cn('dndev-roadmap', className)}>
@@ -95,7 +92,6 @@ const RoadmapContent = function RoadmapContent({
           className="dndev-roadmap-desktop"
           style={withCssVars({ '--step-count': steps.length })}
         >
-          {/* Progress line */}
           <div className="dndev-roadmap-timeline">
             <div className="dndev-roadmap-timeline-bg" />
             <div
@@ -104,7 +100,6 @@ const RoadmapContent = function RoadmapContent({
             />
           </div>
 
-          {/* Steps grid */}
           <div
             className="dndev-roadmap-grid"
             style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}
@@ -120,12 +115,10 @@ const RoadmapContent = function RoadmapContent({
                   className="dndev-roadmap-step"
                   onMouseEnter={() => setActiveStep(index)}
                 >
-                  {/* Timeline node */}
                   <div className="dndev-roadmap-node" data-active={isActive}>
                     <Icon />
                   </div>
 
-                  {/* Card with badge, title, subtitle, description, and content */}
                   <Card
                     title={step.title}
                     subtitle={step.subtitle}
@@ -159,11 +152,9 @@ const RoadmapContent = function RoadmapContent({
     );
   }
 
-  // Vertical layout (scroll-based activation)
   return (
     <div className={cn('dndev-roadmap', className)}>
       <div className="dndev-roadmap-mobile">
-        {/* Vertical timeline line with progress */}
         <div className="dndev-roadmap-timeline-vertical">
           <div
             className="dndev-roadmap-timeline-vertical-progress"
@@ -186,14 +177,13 @@ const RoadmapContent = function RoadmapContent({
   );
 };
 
-// Mobile step with IntersectionObserver for scroll-based activation
 const RoadmapStepMobile: ComponentType<{
   step: RoadmapStep;
   index: number;
   isActive: boolean;
   variant?: CardVariant;
   onEnter: () => void;
-}> = ({ step, index, isActive, variant, onEnter }) => {
+}> = ({ step, isActive, variant, onEnter }) => {
   const { ref, isIntersecting } = useIntersectionObserver({
     threshold: 0.5,
     rootMargin: '0px 0px -20% 0px',
@@ -213,12 +203,10 @@ const RoadmapStepMobile: ComponentType<{
       ref={ref as RefObject<HTMLDivElement>}
       className="dndev-roadmap-step-mobile"
     >
-      {/* Timeline node */}
       <div className="dndev-roadmap-node-mobile" data-active={isActive}>
         <Icon />
       </div>
 
-      {/* Card with badge, title, subtitle, description, and content */}
       <Card
         title={step.title}
         subtitle={step.subtitle}

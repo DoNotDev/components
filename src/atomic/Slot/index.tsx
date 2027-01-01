@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Slot/index.tsx
-
 /**
  * @fileoverview Slot component
  * @description Radix Slot wrapper for asChild pattern

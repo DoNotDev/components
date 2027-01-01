@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/utils/linkComponent.tsx
 
 /**
  * @fileoverview Link renderer injection

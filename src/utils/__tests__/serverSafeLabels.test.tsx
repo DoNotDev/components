@@ -1,5 +1,3 @@
-// packages/components/src/utils/__tests__/serverSafeLabels.test.tsx
-
 /**
  * @fileoverview Default labels of the server-safe components (owner decision 2026-11-25
  * F5b): Spinner, Skeleton, CallToAction, FeatureFallback and the Code / Marquee

@@ -1,5 +1,3 @@
-// packages/components/src/advanced/Bento/Bento.tsx
-
 /**
  * @fileoverview Bento Grid Component
  * @description Asymmetric grid layout for modern "bento box" style displays.
@@ -12,8 +10,8 @@
 
 import type { ReactNode, Ref } from 'react';
 
-import { cn } from '../../utils/helpers';
 import type { CSSPropertiesWithVars } from '../../utils/cssVars';
+import { cn } from '../../utils/helpers';
 
 /**
  * Individual cell data for the Bento grid

@@ -1,5 +1,3 @@
-// packages/components/src/advanced/Code/Code.tsx
-
 /**
  * @fileoverview Code Component
  * @description Code component with lazy loading built-in. Features Shiki syntax highlighting, lazy-loaded language support, line numbers, copy to clipboard, theme-aware styling, and SSR/CSR compatibility.

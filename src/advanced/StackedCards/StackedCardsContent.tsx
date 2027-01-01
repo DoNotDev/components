@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/StackedCards/StackedCardsContent.tsx
 
 /**
  * @fileoverview Stacked Cards Component
@@ -20,6 +19,8 @@ import Text from '../../atomic/Text';
 import { useIntersectionObserver } from '../../hooks/useIntersectionObserver';
 import type { ComponentData } from '../../types';
 import { cn, getVariantDataAttrs } from '../../utils/helpers';
+import { useLinkRenderer } from '../../utils/linkComponent';
+import { pressableAttrs } from '../../utils/pressable';
 import { useComponentTranslate } from '../../utils/translator';
 import { surfaceVariants } from '../../utils/variants';
 import type { SurfaceVariantProps } from '../../utils/variants';
@@ -105,7 +106,20 @@ const StackItem: ComponentType<{
     once: true,
   });
 
-  const header = renderCardHeader(item.icon, item.title, item.subtitle);
+  const LinkComponent = useLinkRenderer();
+  const { href, onClick, cta } = item;
+  const isButton = !!onClick && !href && !cta;
+  const header = renderCardHeader(
+    item.icon,
+    href ? (
+      <LinkComponent href={href} className="dndev-card-link">
+        {item.title}
+      </LinkComponent>
+    ) : (
+      item.title
+    ),
+    item.subtitle
+  );
   const contentNode = renderCardContent(item.content);
 
   return (
@@ -118,8 +132,10 @@ const StackItem: ComponentType<{
         className={cn('dndev-card', surfaceVariants({ variant }))}
         {...getVariantDataAttrs({ variant })}
         data-role="card"
-        data-clickable={item.onClick ? 'true' : undefined}
-        onClick={item.onClick}
+        data-clickable={onClick || href ? 'true' : undefined}
+        data-has-link={href ? 'true' : undefined}
+        onClick={href ? undefined : onClick}
+        {...(isButton && onClick && pressableAttrs(onClick))}
       >
         <div className="dndev-stack-content">
           <div className="dndev-stacked-cards-body">
@@ -143,17 +159,27 @@ const StackItem: ComponentType<{
             )}
           </div>
 
-          {item.cta && (
+          {cta && (
             <div className="dndev-stacked-cards-cta">
               <Button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  item.onClick?.();
-                }}
-                variant={item.cta.variant || 'primary'}
-                icon={item.cta.icon}
+                {...(href
+                  ? {
+                      render: ({ children, ...props }) => (
+                        <LinkComponent href={href} {...props}>
+                          {children}
+                        </LinkComponent>
+                      ),
+                    }
+                  : {
+                      onClick: (e) => {
+                        e.stopPropagation();
+                        onClick?.();
+                      },
+                    })}
+                variant={cta.variant || 'primary'}
+                icon={cta.icon}
               >
-                {item.cta.text}
+                {cta.text}
               </Button>
             </div>
           )}

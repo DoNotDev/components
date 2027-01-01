@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Sheet/SheetPrimitive.tsx
 
 /**
  * @fileoverview Sheet component
@@ -15,8 +14,8 @@ import { Suspense } from 'react';
 import type { ComponentProps, HTMLAttributes, Ref } from 'react';
 
 import { cn } from '../../utils/helpers';
+import { Dialog as SheetPrimitiveRoot } from '../Dialog/DialogPrimitive';
 
-const SheetPrimitiveRoot = SheetPrimitive.Root;
 const SheetTriggerPrimitive = SheetPrimitive.Trigger;
 const SheetClosePrimitive = SheetPrimitive.Close;
 const SheetPortalPrimitive = SheetPrimitive.Portal;
@@ -88,8 +87,6 @@ const SheetContentPrimitive = ({
     }
     {...props}
   >
-    {/* Content waiting on a chunk (a lazy namespace's translations, a lazy component)
-        waits inside the sheet: the page behind it stays */}
     <Suspense fallback={null}>{children}</Suspense>
   </SheetPrimitive.Content>
 );

@@ -1,5 +1,3 @@
-// packages/components/src/utils/cssVars.ts
-
 /**
  * @fileoverview Typed CSS custom properties for inline styles
  * @description Internal to @donotdev/components (not re-exported from utils/index).

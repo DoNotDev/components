@@ -1,5 +1,3 @@
-// packages/components/src/styles/componentConstants.ts
-
 /**
  * @fileoverview Component Style Constants
  * @description Component class names and CSS variable definitions. Used for Tailwind safelist and IDE autocomplete. Defines all component classes, animation classes, debug classes, and CSS custom properties.
@@ -14,20 +12,16 @@
  * Used for Tailwind safelist and IDE autocomplete
  */
 export const componentClasses = {
-  // Interactive elements
   srOnly: 'dndev-sr-only',
   interactive: 'dndev-interactive',
   control: 'dndev-control',
   notification: 'dndev-notification',
 
-  // Form components
   input: 'dndev-input',
 
-  // Container components
   surface: 'dndev-surface',
   overlay: 'dndev-overlay',
 
-  // Utility components
   spinner: 'dndev-spinner',
 } as const;
 
@@ -40,14 +34,11 @@ export const componentClasses = {
  * @author AMBROISE PARK Consulting
  */
 export const essentialUtilities = {
-  // Flex utilities (not covered by Stack/Grid)
   flex1: 'dndev-flex-1',
   flexShrink0: 'dndev-flex-shrink-0',
 
-  // Visibility
   hidden: 'dndev-hidden',
 
-  // Height utilities (for modals/dialogs - not layout)
   hScreen: 'dndev-h-screen',
   minHScreen: 'dndev-min-h-screen',
   maxHScreen: 'dndev-max-h-screen',
@@ -61,11 +52,9 @@ export const essentialUtilities = {
   minH60: 'dndev-min-h-60',
   maxH60: 'dndev-max-h-60',
 
-  // Size utilities
   sizeMd: 'dndev-size-md',
   sizeTouch: 'dndev-size-touch',
 
-  // Z-index utilities (for layering - not layout)
   zHeader: 'dndev-z-header',
   zSidebar: 'dndev-z-sidebar',
   zFooter: 'dndev-z-footer',
@@ -85,7 +74,6 @@ export const essentialUtilities = {
  * @author AMBROISE PARK Consulting
  */
 export const animationClasses = {
-  // Basic animations
   spin: 'dndev-animate-spin',
   pulse: 'dndev-animate-pulse',
   bounce: 'dndev-animate-bounce',
@@ -116,12 +104,10 @@ export const debugClasses = {
  * @author AMBROISE PARK Consulting
  */
 export const cssVariables = {
-  // Interactive elements
   touchTarget: '--touch-target',
   iconMd: '--icon-md',
   iconTouch: '--icon-touch',
 
-  // Border radius
   radius: '--radius',
   radiusNone: '--radius-none',
   radiusMd: '--radius-md',
@@ -130,7 +116,6 @@ export const cssVariables = {
   radiusSurface: '--radius-surface',
   radiusFloating: '--radius-floating',
 
-  // Typography scale
   fontSizeXs: '--font-size-xs',
   fontSizeSm: '--font-size-sm',
   fontSizeBase: '--font-size-base',
@@ -139,24 +124,19 @@ export const cssVariables = {
   fontSize2xl: '--font-size-2xl',
   fontSize3xl: '--font-size-3xl',
 
-  // Line height
   lineHeight: '--line-height',
 
-  // Character limits
   textMaxWidth: '--content-text',
 
-  // Elevation system - STREAMLINED (3 levels)
   shadowSm: '--shadow-sm',
   shadowMd: '--shadow-md',
   shadowXl: '--shadow-xl',
   shadowNone: '--shadow-none',
 
-  // Content-aware containers
   contentText: '--content-text',
   contentTable: '--content-table',
   contentDashboard: '--content-dashboard',
 
-  // Gap system - 4 tiers only
   gapNone: '--gap-none',
   gapSm: '--gap-sm',
   gapMd: '--gap-md',

@@ -1,5 +1,3 @@
-// packages/components/src/atomic/ActionBar/__tests__/ActionBar.test.tsx
-
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -12,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ActionBar from '../index';
 
-// DOM from the vitest environment; act() without testing-library needs the flag.
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
@@ -179,15 +176,15 @@ describe('ActionBar', () => {
     expect(observers[0]!.targets).toEqual([card.current]);
     expectShown(false);
 
-    intersect({ isIntersecting: true, bottom: 500 }); // visible
+    intersect({ isIntersecting: true, bottom: 500 });
     expectShown(false);
-    intersect({ isIntersecting: false, bottom: -20 }); // scrolled past
+    intersect({ isIntersecting: false, bottom: -20 });
     expectShown(true);
-    intersect({ isIntersecting: false, bottom: 60 }); // clipped under a header by <main>
+    intersect({ isIntersecting: false, bottom: 60 });
     expectShown(true);
-    intersect({ isIntersecting: true, bottom: 120 }); // back in view
+    intersect({ isIntersecting: true, bottom: 120 });
     expectShown(false);
-    intersect({ isIntersecting: false, bottom: 1400 }); // not reached yet (below)
+    intersect({ isIntersecting: false, bottom: 1400 });
     expectShown(false);
 
     const { disconnect } = observers[0]!;
@@ -202,26 +199,26 @@ describe('ActionBar', () => {
     const card = createRef<HTMLDivElement>();
     root = createRoot(host);
     act(() => root!.render(<Page card={card} />));
-    expect(resizeObservers).toHaveLength(0); // hidden: nothing measured or reserved
+    expect(resizeObservers).toHaveLength(0);
     expect(reservedHeight()).toBe('');
 
-    intersect({ isIntersecting: false, bottom: -20 }); // scrolled past: shown
+    intersect({ isIntersecting: false, bottom: -20 });
     expect(resizeObservers).toHaveLength(1);
     expect(resizeObservers[0]!.targets).toEqual([bar()]);
     resize(64);
     expect(reservedHeight()).toBe('64px');
-    resize(88); // content or safe area grew
+    resize(88);
     expect(reservedHeight()).toBe('88px');
-    resize(0); // display: none (hideFrom): nothing to reserve
+    resize(0);
     expect(reservedHeight()).toBe('');
     resize(64);
     expect(reservedHeight()).toBe('64px');
 
-    intersect({ isIntersecting: true, bottom: 120 }); // back in view: hidden
+    intersect({ isIntersecting: true, bottom: 120 });
     expect(resizeObservers[0]!.disconnect).toHaveBeenCalledTimes(1);
     expect(reservedHeight()).toBe('');
 
-    intersect({ isIntersecting: false, bottom: -20 }); // shown again, then unmounted
+    intersect({ isIntersecting: false, bottom: -20 });
     resize(64);
     expect(reservedHeight()).toBe('64px');
     act(() => root!.unmount());

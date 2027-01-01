@@ -20,7 +20,6 @@ describe('useSwipeToClose pointer capture', () => {
 
   beforeEach(() => {
     capture = vi.fn();
-    // jsdom has no pointer capture
     HTMLElement.prototype.setPointerCapture = capture as never;
   });
 

@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/JsonViewer/JsonViewer.tsx
 
 /**
  * @fileoverview JSON Viewer Component
@@ -35,16 +34,22 @@ export interface JsonViewerProps {
   collapsed?: boolean;
 }
 
+/** Nodes open before the user toggles them: down to `defaultDepth`, all, or none. */
+type InitialNodes = 'depth' | 'all' | 'none';
+
 interface JsonNodeProps {
   data: unknown;
   keyName?: string;
   depth: number;
   defaultDepth: number;
   path: string;
-  collapsed: boolean;
-  onToggle: (path: string) => void;
-  expandedPaths: Record<string, true>;
+  initialNodes: InitialNodes;
+  onToggle: (path: string, expanded: boolean) => void;
+  toggledPaths: Record<string, boolean>;
 }
+
+const copyValue = (_key: string, value: unknown) =>
+  typeof value === 'bigint' ? value.toString() : value;
 
 const JsonNode = ({
   data,
@@ -52,14 +57,20 @@ const JsonNode = ({
   depth,
   defaultDepth,
   path,
-  collapsed,
+  initialNodes,
   onToggle,
-  expandedPaths,
+  toggledPaths,
 }: JsonNodeProps) => {
+  const translate = useComponentTranslate();
   const isExpanded =
-    expandedPaths[path] === true || (depth < defaultDepth && !collapsed);
+    toggledPaths[path] ??
+    (initialNodes === 'all' ||
+      (initialNodes === 'depth' && depth < defaultDepth));
   const isObject =
-    typeof data === 'object' && data !== null && !Array.isArray(data);
+    typeof data === 'object' &&
+    data !== null &&
+    !Array.isArray(data) &&
+    !(data instanceof Date);
   const isArray = Array.isArray(data);
   const isExpandable = isObject || isArray;
   const isEmpty = isObject
@@ -68,27 +79,20 @@ const JsonNode = ({
       ? (data as unknown[]).length === 0
       : false;
 
-  const handleToggle = () => {
-    if (isExpandable && !isEmpty) {
-      onToggle(path);
-    }
-  };
-
   const getValueColor = (value: unknown): string => {
-    if (value === null) return 'dndev-json-value-null';
-    if (typeof value === 'string') return 'dndev-json-value-string';
-    if (typeof value === 'number') return 'dndev-json-value-number';
+    if (value === null || value === undefined) return 'dndev-json-value-null';
+    if (typeof value === 'string' || value instanceof Date)
+      return 'dndev-json-value-string';
+    if (typeof value === 'number' || typeof value === 'bigint')
+      return 'dndev-json-value-number';
     if (typeof value === 'boolean') return 'dndev-json-value-boolean';
     return 'dndev-json-value';
   };
 
-  const formatValue = (value: unknown): string => {
-    if (value === null) return 'null';
-    if (typeof value === 'string') return JSON.stringify(value);
-    if (typeof value === 'number') return String(value);
-    if (typeof value === 'boolean') return String(value);
-    return '';
-  };
+  const formatValue = (value: unknown): string =>
+    typeof value === 'string' || value instanceof Date
+      ? JSON.stringify(value)
+      : String(value);
 
   if (!isExpandable) {
     return (
@@ -115,12 +119,20 @@ const JsonNode = ({
   const items = isArray
     ? data
     : Object.entries(data as Record<string, unknown>);
+  const count = translate(isArray ? 'jsonViewer.items' : 'jsonViewer.keys', {
+    count: items.length,
+  });
   const bracketOpen = isArray ? '[' : '{';
   const bracketClose = isArray ? ']' : '}';
 
   return (
     <div>
-      <div className="dndev-json-toggle" onClick={handleToggle}>
+      <button
+        type="button"
+        className="dndev-json-toggle"
+        aria-expanded={isExpanded}
+        onClick={() => onToggle(path, !isExpanded)}
+      >
         {keyName && <span className="dndev-json-key">{keyName}:</span>}
         <span className="dndev-json-bracket">{bracketOpen}</span>
         {isExpanded ? (
@@ -129,16 +141,12 @@ const JsonNode = ({
           <ChevronRight className="dndev-json-icon" />
         )}
         {!isExpanded && (
-          <span className="dndev-json-count">
-            {isArray
-              ? `${(data as unknown[]).length} item${(data as unknown[]).length !== 1 ? 's' : ''}`
-              : `${Object.keys(data as Record<string, unknown>).length} key${Object.keys(data as Record<string, unknown>).length !== 1 ? 's' : ''}`}
-          </span>
+          <span className="dndev-json-count">{count}</span>
         )}
         {!isExpanded && (
           <span className="dndev-json-bracket">{bracketClose}</span>
         )}
-      </div>
+      </button>
 
       {isExpanded && (
         <div className="dndev-json-children">
@@ -146,7 +154,7 @@ const JsonNode = ({
             const [itemKey, itemValue] = isArray
               ? [index, item]
               : (item as [string, unknown]);
-            const itemPath = `${path}.${itemKey}`;
+            const itemPath = `${path}.${JSON.stringify(itemKey)}`;
 
             return (
               <JsonNode
@@ -156,9 +164,9 @@ const JsonNode = ({
                 depth={depth + 1}
                 defaultDepth={defaultDepth}
                 path={itemPath}
-                collapsed={collapsed}
+                initialNodes={initialNodes}
                 onToggle={onToggle}
-                expandedPaths={expandedPaths}
+                toggledPaths={toggledPaths}
               />
             );
           })}
@@ -206,35 +214,23 @@ const JsonViewer = ({
   collapsed = false,
 }: JsonViewerProps) => {
   const translate = useComponentTranslate();
-  // Use Record<string, true> instead of Set for stable equality semantics in React state
-  const [expandedPaths, setExpandedPaths] = useState<Record<string, true>>({});
-  const [allExpanded, setAllExpanded] = useState(!collapsed);
+  const [toggledPaths, setToggledPaths] = useState<Record<string, boolean>>({});
+  const [initialNodes, setInitialNodes] = useState<InitialNodes>(
+    collapsed ? 'none' : 'depth'
+  );
 
-  const handleToggle = (path: string) => {
-    setExpandedPaths((prev) => {
-      const next = { ...prev };
-      if (next[path]) {
-        delete next[path];
-      } else {
-        next[path] = true;
-      }
-      return next;
-    });
+  const handleToggle = (path: string, expanded: boolean) => {
+    setToggledPaths((prev) => ({ ...prev, [path]: expanded }));
   };
 
-  const handleExpandAll = () => {
-    setAllExpanded(true);
-    setExpandedPaths({});
-  };
-
-  const handleCollapseAll = () => {
-    setAllExpanded(false);
-    setExpandedPaths({});
+  const showNodes = (nodes: InitialNodes) => {
+    setInitialNodes(nodes);
+    setToggledPaths({});
   };
 
   const handleCopy = async () => {
     try {
-      const jsonString = JSON.stringify(data, null, 2);
+      const jsonString = JSON.stringify(data, copyValue, 2);
       await navigator.clipboard.writeText(jsonString);
     } catch (error) {
       if (process.env.NODE_ENV !== 'production') {
@@ -245,25 +241,21 @@ const JsonViewer = ({
 
   return (
     <div className={cn('dndev-json-viewer', className)}>
-      {(showCopyButton || !allExpanded) && (
-        <div className="dndev-json-viewer-actions">
-          {!allExpanded ? (
-            <Button
-              onClick={handleExpandAll}
-              variant={BUTTON_VARIANT.GHOST}
-              style={{ fontSize: 'var(--font-size-sm)' }}
-            >
-              {translate('jsonViewer.expandAll')}
-            </Button>
-          ) : (
-            <Button
-              onClick={handleCollapseAll}
-              variant={BUTTON_VARIANT.GHOST}
-              style={{ fontSize: 'var(--font-size-sm)' }}
-            >
-              {translate('jsonViewer.collapseAll')}
-            </Button>
-          )}
+      <div className="dndev-json-viewer-actions">
+          <Button
+            onClick={() => showNodes('all')}
+            variant={BUTTON_VARIANT.GHOST}
+            style={{ fontSize: 'var(--font-size-sm)' }}
+          >
+            {translate('jsonViewer.expandAll')}
+          </Button>
+          <Button
+            onClick={() => showNodes('none')}
+            variant={BUTTON_VARIANT.GHOST}
+            style={{ fontSize: 'var(--font-size-sm)' }}
+          >
+            {translate('jsonViewer.collapseAll')}
+          </Button>
           {showCopyButton && (
             <Button
               onClick={handleCopy}
@@ -274,18 +266,17 @@ const JsonViewer = ({
               {translate('jsonViewer.copy')}
             </Button>
           )}
-        </div>
-      )}
+      </div>
 
-      <div className="dndev-json-viewer-container">
+      <div className="dndev-json-viewer-container" dir="ltr">
         <JsonNode
           data={data}
           depth={0}
           defaultDepth={defaultDepth}
           path="root"
-          collapsed={!allExpanded}
+          initialNodes={initialNodes}
           onToggle={handleToggle}
-          expandedPaths={expandedPaths}
+          toggledPaths={toggledPaths}
         />
       </div>
     </div>

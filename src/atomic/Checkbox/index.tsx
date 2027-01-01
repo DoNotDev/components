@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Checkbox/index.tsx
-
 /**
  * @fileoverview Checkbox component
  * @description Accessible checkbox control built on Radix UI primitives with semantic color variants.

@@ -1,5 +1,3 @@
-// packages/components/src/utils/rtl.ts
-
 /**
  * @fileoverview RTL Language Detection Utilities
  * @description RTL language detection utility. Primarily used for setting the dir attribute on document.documentElement.
@@ -14,17 +12,16 @@
  * @author AMBROISE PARK Consulting
  */
 
-// RTL language codes
 const RTL_LANGUAGES = [
-  'ar', // Arabic
-  'he', // Hebrew
-  'fa', // Persian/Farsi
-  'ur', // Urdu
-  'ps', // Pashto
-  'sd', // Sindhi
-  'yi', // Yiddish
-  'ku', // Kurdish
-  'dv', // Divehi
+  'ar',
+  'he',
+  'fa',
+  'ur',
+  'ps',
+  'sd',
+  'yi',
+  'ku',
+  'dv',
 ] as const;
 
 /**
@@ -40,20 +37,16 @@ const RTL_LANGUAGES = [
  * @author AMBROISE PARK Consulting
  */
 export const isRTLLanguage = (language?: string): boolean => {
-  // If language parameter provided, check that specific language
   if (language) {
     return RTL_LANGUAGES.includes(language as (typeof RTL_LANGUAGES)[number]);
   }
 
-  // SSR-safe: always return false during SSR to prevent hydration mismatches
   if (typeof window === 'undefined') return false;
 
-  // First check if dir attribute is set (most reliable)
   const dir = document.documentElement.dir;
   if (dir === 'rtl') return true;
   if (dir === 'ltr') return false;
 
-  // Fallback to language detection
   const currentLang =
     document.documentElement.lang || navigator.language.split('-')[0];
   return RTL_LANGUAGES.includes(currentLang as (typeof RTL_LANGUAGES)[number]);

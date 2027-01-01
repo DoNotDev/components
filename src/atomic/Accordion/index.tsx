@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Accordion/index.tsx
 
 /**
  * @fileoverview Accordion component
@@ -109,8 +108,6 @@ const Accordion = ({
   className,
   itemClassName,
 }: AccordionProps) => {
-  // gridCols: the root reuses Grid's class, attributes and column mapping
-  // (Grid.css); absent = today's single column, same DOM.
   const gridProps = gridCols
     ? (() => {
         const { style, responsive, responsiveTpl } = getGridColsProps(gridCols);
@@ -130,7 +127,6 @@ const Accordion = ({
   );
   const itemClass = cn('dndev-accordion-item', itemClassName);
 
-  // Handle type narrowing for Radix's union types
   if (type === 'multiple') {
     return (
       <AccordionPrimitive

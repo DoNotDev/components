@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/Carousel/CarouselContent.tsx
 
 /**
  * @fileoverview Carousel Component
@@ -20,18 +19,19 @@ import {
   useMemo,
   type ReactNode,
   type TouchEvent,
+  type TransitionEvent,
   type KeyboardEvent,
   type ReactElement,
   memo,
 } from 'react';
 
 import Stack from '../../atomic/Stack';
+import { withCssVars } from '../../utils/cssVars';
 import { addEventListener } from '../../utils/eventListener';
 import { cn } from '../../utils/helpers';
 import { observeElement } from '../../utils/intersectionObserver';
-import { useComponentTranslate } from '../../utils/translator';
 import { isRTLLanguage } from '../../utils/rtl';
-import { withCssVars } from '../../utils/cssVars';
+import { useComponentTranslate } from '../../utils/translator';
 
 import './Carousel.css';
 
@@ -180,6 +180,14 @@ const revealControl = (e: { currentTarget: HTMLElement }) => {
   e.currentTarget.style.opacity = '1';
 };
 
+const SPRING_TENSION = 0.3;
+const SPRING_FRICTION = 0.8;
+
+const SLIDE_DURATION_MS = 300;
+
+/** Finger travel that changes the slide without a flick. */
+const SWIPE_THRESHOLD_PX = 50;
+
 function CarouselComponent<T = unknown>({
   items,
   renderItem,
@@ -208,7 +216,6 @@ function CarouselComponent<T = unknown>({
   goToSlideLabel: goToSlideLabelProp,
   emptyLabel: emptyLabelProp,
   pauseOnHover = true,
-  pauseOnInvisible = true,
   showPlayPause = true,
   lazy = false,
   preloadDistance = 1,
@@ -227,7 +234,6 @@ function CarouselComponent<T = unknown>({
   const goToSlideLabel =
     goToSlideLabelProp ??
     ((index: number) => translate('carousel.goToSlide', { index }));
-  // Normalize responsive slides — same pattern as Grid cols
   const slidesPerBreakpoint: [number, number, number, number] = Array.isArray(
     slidesToShow
   )
@@ -236,7 +242,6 @@ function CarouselComponent<T = unknown>({
   const [mobileSlides, tabletSlides, laptopSlides, desktopSlides] =
     slidesPerBreakpoint;
   const maxSlides = Math.max(...slidesPerBreakpoint);
-  // Infinite looping needs clones; with every item visible at once there is nothing to loop
   const loop = infinite && items.length > maxSlides;
   const cloneCount = loop ? Math.max(maxSlides, 2) : 0;
 
@@ -245,27 +250,18 @@ function CarouselComponent<T = unknown>({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(autoplay);
   const [isPaused, setIsPaused] = useState(false);
-  // Keyboard focus inside stops autoplay (WAI-ARIA carousel pattern)
   const [hasFocus, setHasFocus] = useState(false);
-  // Off-screen slides become inert after hydration only: the server cannot know the breakpoint
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const [isVisible, setIsVisible] = useState(true);
-  const [dragState, setDragState] = useState({
-    isDragging: false,
-    startX: 0,
-    currentX: 0,
-    startTime: 0,
-    velocity: 0,
-  });
+  const [isDragging, setIsDragging] = useState(false);
+  const dragRef = useRef({ startX: 0, deltaX: 0, startTime: 0, velocity: 0 });
   const autoplayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rafRef = useRef<number | null>(null);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // State Machine (SSR safe, performant)
   const [state, setState] = useState<'idle' | 'transitioning'>('idle');
 
-  // Check for reduced motion preference (SSR-safe)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -285,14 +281,9 @@ function CarouselComponent<T = unknown>({
     );
   }, []);
 
-  // Track current breakpoint for JS calculations (translateX, parallax, inert slides).
-  // Starts at the mobile value on server AND client so hydration matches; the layout
-  // effect below resolves the real breakpoint before the browser paints. Slide widths
-  // come from CSS (Carousel.css), so the server HTML is already laid out correctly.
   const [currentSlides, setCurrentSlides] = useState(mobileSlides);
 
   useLayoutEffect(() => {
-
     const queries = [
       { mq: window.matchMedia('(min-width: 1440px)'), value: desktopSlides },
       { mq: window.matchMedia('(min-width: 1024px)'), value: laptopSlides },
@@ -319,18 +310,6 @@ function CarouselComponent<T = unknown>({
     return () => cleanups.forEach((fn) => fn());
   }, [mobileSlides, tabletSlides, laptopSlides, desktopSlides]);
 
-  // Spring physics for momentum scrolling
-  const springConfig = useMemo(
-    () => ({
-      tension: 0.3,
-      friction: 0.8,
-      mass: 1.0,
-    }),
-    []
-  );
-
-  // Enhanced infinite loop with true circular DOM structure
-  // Clone count uses maxSlides to ensure enough clones at every breakpoint
   const circularItems = useMemo(() => {
     if (!loop) return items;
 
@@ -340,16 +319,12 @@ function CarouselComponent<T = unknown>({
     return [...beforeClones, ...items, ...afterClones];
   }, [items, loop, cloneCount]);
 
-  // JS slide width for translateX calculations — synced with CSS via matchMedia
   const slideWidth = useMemo(() => {
     return 100 / currentSlides;
   }, [currentSlides]);
 
-  // Active slide = center of visible slides, not leftmost
-  // ceil(N/2)-1: 1→0, 2→0, 3→1, 4→1
   const activeOffset = Math.ceil(currentSlides / 2) - 1;
 
-  // Last logical index that still fills the view (no blank space after the last slide)
   const maxIndex = Math.max(0, items.length - currentSlides);
 
   /** Track position of a logical index: after the clones when looping, else clamped to a full view. */
@@ -359,22 +334,44 @@ function CarouselComponent<T = unknown>({
     [loop, cloneCount, maxIndex]
   );
 
-  // Mount and breakpoint change: place the track on the current slide (first real
-  // item when looping), re-clamped to a full view for the new slide count.
   const currentIndexRef = useRef(currentIndex);
   currentIndexRef.current = currentIndex;
-  useLayoutEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const index = loop
-      ? currentIndexRef.current
-      : Math.min(currentIndexRef.current, maxIndex);
-    if (index !== currentIndexRef.current) setCurrentIndex(index);
-    track.style.transition = 'none';
-    track.style.transform = `translateX(-${trackPosition(index) * slideWidth}%)`;
-  }, [loop, maxIndex, trackPosition, slideWidth]);
 
-  // Get the real index (accounting for clones)
+  /** Horizontal shift (%) that shows a track position: the track runs to the left in RTL. */
+  const trackOffset = useCallback(
+    (position: number) => position * slideWidth * (isRTLLanguage() ? 1 : -1),
+    [slideWidth]
+  );
+
+  const stopMotion = useCallback(() => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    if (transitionTimerRef.current !== null)
+      clearTimeout(transitionTimerRef.current);
+    rafRef.current = null;
+    transitionTimerRef.current = null;
+  }, []);
+
+  /** Shows a slide at once, at its own place (never at its clone's), and ends any motion. */
+  const placeTrack = useCallback(
+    (index: number) => {
+      stopMotion();
+      setState('idle');
+      const track = trackRef.current;
+      if (!track) return;
+      track.style.transition = 'none';
+      track.style.opacity = '';
+      track.style.transform = `translateX(${trackOffset(trackPosition(index))}%)`;
+    },
+    [stopMotion, trackOffset, trackPosition]
+  );
+
+  const lastIndex = loop ? items.length - 1 : maxIndex;
+  useLayoutEffect(() => {
+    const index = Math.min(currentIndexRef.current, lastIndex);
+    if (index !== currentIndexRef.current) setCurrentIndex(index);
+    placeTrack(index);
+  }, [lastIndex, placeTrack]);
+
   const getRealIndex = useCallback(
     (index: number) => {
       if (!loop) return index;
@@ -385,104 +382,88 @@ function CarouselComponent<T = unknown>({
     [loop, items.length, cloneCount]
   );
 
-  // Spring-based momentum animation
   const isVisibleRef = useRef(isVisible);
   isVisibleRef.current = isVisible;
 
+  /** Springs the track from where the finger left it to `position`, then rests on `index`. */
   const animateWithSpring = useCallback(
-    (track: HTMLDivElement, targetTranslateX: number, velocity: number = 0) => {
-      if (!momentum) return;
-
-      let currentTranslateX =
-        parseFloat(
-          track.style.transform.replace('translateX(', '').replace('%)', '')
-        ) || 0;
+    (
+      track: HTMLDivElement,
+      position: number,
+      index: number,
+      velocity: number
+    ) => {
+      stopMotion();
+      const target = trackOffset(position);
+      let current =
+        parseFloat(track.style.transform.replace('translateX(', '')) || 0;
       let currentVelocity = velocity;
       const startTime = Date.now();
 
       const animate = () => {
-        const elapsed = Date.now() - startTime;
-        const deltaTime = elapsed / 1000;
+        const deltaTime = (Date.now() - startTime) / 1000;
+        const displacement = current - target;
+        currentVelocity +=
+          (-SPRING_TENSION * displacement - SPRING_FRICTION * currentVelocity) *
+          deltaTime;
+        current += currentVelocity * deltaTime;
 
-        const displacement = currentTranslateX - targetTranslateX;
-        const springForce = -springConfig.tension * displacement;
-        const dampingForce = -springConfig.friction * currentVelocity;
-        const totalForce = springForce + dampingForce;
-
-        const acceleration = totalForce / springConfig.mass;
-        currentVelocity += acceleration * deltaTime;
-        currentTranslateX += currentVelocity * deltaTime;
-
-        track.style.transform = `translateX(${currentTranslateX}%)`;
-
-        if (!isVisibleRef.current) {
-          // Off-screen: snap to target, stop loop
-          track.style.transform = `translateX(${targetTranslateX}%)`;
-          track.style.transition = 'none';
-          rafRef.current = null;
-        } else if (
-          Math.abs(displacement) > 0.1 ||
-          Math.abs(currentVelocity) > 0.1
-        ) {
-          rafRef.current = requestAnimationFrame(animate);
-        } else {
-          track.style.transform = `translateX(${targetTranslateX}%)`;
-          track.style.transition = 'none';
-          rafRef.current = null;
+        const settled =
+          Math.abs(displacement) <= 0.1 && Math.abs(currentVelocity) <= 0.1;
+        if (settled || !isVisibleRef.current) {
+          placeTrack(index);
+          return;
         }
+        track.style.transform = `translateX(${current}%)`;
+        rafRef.current = requestAnimationFrame(animate);
       };
 
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       rafRef.current = requestAnimationFrame(animate);
     },
-    [momentum, springConfig]
+    [stopMotion, trackOffset, placeTrack]
   );
 
-  // Apply transition effects based on transition type
   const applyTransitionEffect = useCallback(
-    (track: HTMLDivElement, translateX: number, duration: string) => {
+    (track: HTMLDivElement, translateX: number) => {
+      const slideTransition = `transform ${SLIDE_DURATION_MS}ms cubic-bezier(0.25, 0.46, 0.45, 0.94)`;
+      const atHalfTime = (apply: () => void) => {
+        transitionTimerRef.current = setTimeout(() => {
+          transitionTimerRef.current = null;
+          apply();
+        }, SLIDE_DURATION_MS / 2);
+      };
+
       switch (transition) {
-        case 'fade': {
-          track.style.transition = `opacity ${duration} ease-in-out`;
+        case 'fade':
+          track.style.transition = `opacity ${SLIDE_DURATION_MS}ms ease-in-out`;
           track.style.opacity = '0';
-          const fadeDuration = parseInt(duration, 10) || 300;
-          if (transitionTimerRef.current)
-            clearTimeout(transitionTimerRef.current);
-          transitionTimerRef.current = setTimeout(() => {
-            transitionTimerRef.current = null;
+          atHalfTime(() => {
             track.style.transform = `translateX(${translateX}%)`;
             track.style.opacity = '1';
-          }, fadeDuration / 2);
+          });
           break;
-        }
 
-        case 'scale': {
-          track.style.transition = `transform ${duration} cubic-bezier(0.25, 0.46, 0.45, 0.94)`;
+        case 'scale':
+          track.style.transition = slideTransition;
           track.style.transform = `translateX(${translateX}%) scale(0.95)`;
-          const scaleDuration = parseInt(duration, 10) || 300;
-          if (transitionTimerRef.current)
-            clearTimeout(transitionTimerRef.current);
-          transitionTimerRef.current = setTimeout(() => {
-            transitionTimerRef.current = null;
+          atHalfTime(() => {
             track.style.transform = `translateX(${translateX}%) scale(1)`;
-          }, scaleDuration / 2);
+          });
           break;
-        }
 
         case 'parallax':
-          track.style.transition = `transform ${duration} cubic-bezier(0.25, 0.46, 0.45, 0.94)`;
+          track.style.transition = slideTransition;
           track.style.transform = `translateX(${translateX}%)`;
-          const slides = track.querySelectorAll('[role="group"]');
-          slides.forEach((slide, index) => {
-            const slideElement = slide as HTMLElement;
+          Array.from(track.children).forEach((slide, index) => {
             const parallaxOffset =
               (index - Math.abs(translateX) / slideWidth) * 0.1;
-            slideElement.style.transform = `translateX(${parallaxOffset}%)`;
+            (slide as HTMLElement).style.transform =
+              `translateX(${parallaxOffset}%)`;
           });
           break;
 
         default:
-          track.style.transition = `transform ${duration} cubic-bezier(0.25, 0.46, 0.45, 0.94)`;
+          track.style.transition = slideTransition;
           track.style.transform = `translateX(${translateX}%)`;
           break;
       }
@@ -490,72 +471,46 @@ function CarouselComponent<T = unknown>({
     [transition, slideWidth]
   );
 
-  // Smooth transition to index with proper circular handling
-  // Infinite: slides to clone position, transitionEnd resets to real equivalent
-  const goToSlide = useCallback(
-    (targetIndex: number, immediate = false) => {
-      if (state !== 'idle' && !immediate) return;
-      // Skip animation when off-screen (save GPU)
-      if (!isVisible && !immediate) return;
-
-      const track = trackRef.current;
-      if (!track) return;
-
-      // Looping: offset into the real section — don't wrap, let it slide to clones.
-      // Otherwise: clamped so the last view is full.
-      const actualIndex = trackPosition(targetIndex);
-      // Already there: nothing moves, so no transitionend would ever reset the state
-      if (!loop && actualIndex === currentIndex && !immediate) return;
-
-      const translateX = -(actualIndex * slideWidth);
-      const duration = immediate || prefersReducedMotion ? '0ms' : '300ms';
-
-      if (!immediate) setState('transitioning');
-
-      applyTransitionEffect(track, translateX, duration);
-
-      // Update logical index (wrap to valid range)
-      const newIndex = loop
+  /** Makes a slide the current one. `null` when it already is. */
+  const selectSlide = useCallback(
+    (targetIndex: number) => {
+      const position = trackPosition(targetIndex);
+      const index = loop
         ? ((targetIndex % items.length) + items.length) % items.length
-        : actualIndex;
-      setCurrentIndex(newIndex);
-      onActiveChange?.(newIndex);
+        : position;
+      if (index === currentIndex) return null;
+      setCurrentIndex(index);
+      onActiveChange?.(index);
+      return { index, position };
+    },
+    [loop, trackPosition, items.length, currentIndex, onActiveChange]
+  );
 
-      // Schedule reset if we landed on a clone
-      if (loop) {
-        const isOnBeforeClone = actualIndex < cloneCount;
-        const isOnAfterClone = actualIndex >= items.length + cloneCount;
+  const goToSlide = useCallback(
+    (targetIndex: number) => {
+      const track = trackRef.current;
+      if (!track || state !== 'idle' || !isVisible) return;
 
-        if (isOnBeforeClone || isOnAfterClone) {
-          // Equivalent real position: shift by one full items.length
-          const resetTarget = isOnBeforeClone
-            ? actualIndex + items.length
-            : actualIndex - items.length;
-          track.dataset.needsReset = 'true';
-          track.dataset.resetIndex = resetTarget.toString();
-        }
+      const selected = selectSlide(targetIndex);
+      if (!selected) return;
 
-        // For immediate transitions (0ms), transitionEnd won't fire — reset manually
-        if (immediate && track.dataset.needsReset === 'true') {
-          const resetIndex = parseInt(track.dataset.resetIndex || '0');
-          track.style.transition = 'none';
-          track.style.transform = `translateX(-${resetIndex * slideWidth}%)`;
-          delete track.dataset.needsReset;
-          delete track.dataset.resetIndex;
-        }
+      if (prefersReducedMotion) {
+        placeTrack(selected.index);
+        return;
       }
+      stopMotion();
+      setState('transitioning');
+      applyTransitionEffect(track, trackOffset(selected.position));
     },
     [
-      loop,
-      trackPosition,
-      currentIndex,
-      items.length,
-      slideWidth,
-      onActiveChange,
-      prefersReducedMotion,
       state,
       isVisible,
+      selectSlide,
+      prefersReducedMotion,
+      placeTrack,
+      stopMotion,
       applyTransitionEffect,
+      trackOffset,
     ]
   );
 
@@ -575,7 +530,6 @@ function CarouselComponent<T = unknown>({
     setIsPlaying(false);
   }, []);
 
-  // Autoplay functionality
   useEffect(() => {
     if (
       !isPlaying ||
@@ -602,13 +556,13 @@ function CarouselComponent<T = unknown>({
     hasFocus,
     prefersReducedMotion,
     isVisible,
+    state,
     currentIndex,
     goToNext,
     autoplayInterval,
     items.length,
   ]);
 
-  // Visibility observer — always active, freezes all activity when off-screen
   useEffect(() => {
     if (!containerRef.current) return;
 
@@ -621,161 +575,101 @@ function CarouselComponent<T = unknown>({
     return cleanup;
   }, []);
 
-  // Cleanup rAF and transition timers on unmount
-  useEffect(() => {
-    return () => {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      if (transitionTimerRef.current !== null) {
-        clearTimeout(transitionTimerRef.current);
-        transitionTimerRef.current = null;
-      }
-    };
-  }, []);
+  useEffect(() => stopMotion, [stopMotion]);
 
-  // Lazy loading logic
-  const shouldLoadSlide = useCallback(
-    (index: number) => {
-      if (!lazy) return true;
-      const distance = Math.abs(index - currentIndex);
-      return distance <= preloadDistance;
-    },
-    [lazy, currentIndex, preloadDistance]
-  );
+  const shouldLoadSlide = (index: number) => {
+    if (!lazy) return true;
+    const ahead = index - currentIndex;
+    const loaded = (distance: number) =>
+      distance >= -preloadDistance && distance < currentSlides + preloadDistance;
+    return (
+      loaded(ahead) ||
+      (loop && (loaded(ahead + items.length) || loaded(ahead - items.length)))
+    );
+  };
 
-  // Touch/swipe handling with momentum
-  const handleTouchStart = useCallback(
-    (e: TouchEvent) => {
-      if (!swipeable || state !== 'idle') return;
+  const handleTouchStart = (e: TouchEvent) => {
+    const touch = e.touches[0];
+    if (!swipeable || state !== 'idle' || !touch) return;
 
-      const touch = e.touches[0];
-      if (!touch) return;
-
-      setDragState({
-        isDragging: true,
-        startX: touch.clientX,
-        currentX: touch.clientX,
-        startTime: Date.now(),
-        velocity: 0,
-      });
-    },
-    [swipeable, state]
-  );
-
-  const handleTouchMove = useCallback(
-    (e: TouchEvent) => {
-      if (!dragState.isDragging) return;
-
-      const touch = e.touches[0];
-      if (!touch) return;
-
-      const deltaX = touch.clientX - dragState.startX;
-      const deltaTime = Date.now() - dragState.startTime;
-      const velocity = deltaTime > 0 ? deltaX / deltaTime : 0;
-
-      const track = trackRef.current;
-
-      // No preventDefault: React's touchmove listener is passive. The track's
-      // `touch-action: pan-y` (Carousel.css) already keeps horizontal pans off the page scroll.
-      if (track && Math.abs(deltaX) > 10) {
-        const currentTranslate = -(trackPosition(currentIndex) * slideWidth);
-        const dragPercent =
-          (deltaX / (containerRef.current?.clientWidth || 1)) * 100;
-
-        const resistance = Math.min(Math.abs(deltaX) / 200, 0.8);
-        const adjustedDragPercent = dragPercent * (1 - resistance);
-
-        track.style.transition = 'none';
-        track.style.transform = `translateX(${currentTranslate + adjustedDragPercent}%)`;
-      }
-
-      setDragState((prev) => ({
-        ...prev,
-        currentX: touch.clientX,
-        velocity,
-      }));
-    },
-    [
-      dragState.isDragging,
-      dragState.startX,
-      dragState.startTime,
-      currentIndex,
-      slideWidth,
-      trackPosition,
-    ]
-  );
-
-  const handleTouchEnd = useCallback(() => {
-    if (!dragState.isDragging) return;
-
-    const deltaX = dragState.currentX - dragState.startX;
-    const velocity = dragState.velocity;
-    const threshold = 50;
-
-    if (momentum && Math.abs(velocity) > 0.5) {
-      const track = trackRef.current;
-      if (track) {
-        const targetIndex = velocity > 0 ? currentIndex - 1 : currentIndex + 1;
-        const targetTranslateX = -(trackPosition(targetIndex) * slideWidth);
-        animateWithSpring(track, targetTranslateX, velocity * 100);
-        goToSlide(targetIndex, true);
-      }
-    } else if (Math.abs(deltaX) > threshold) {
-      if (deltaX > 0) {
-        goToPrevious();
-      } else {
-        goToNext();
-      }
-    } else {
-      const track = trackRef.current;
-      if (track && momentum) {
-        const targetTranslateX = -(trackPosition(currentIndex) * slideWidth);
-        animateWithSpring(track, targetTranslateX, velocity * 100);
-      } else {
-        goToSlide(currentIndex, true);
-      }
-    }
-
-    setDragState({
-      isDragging: false,
-      startX: 0,
-      currentX: 0,
-      startTime: 0,
+    placeTrack(currentIndex);
+    dragRef.current = {
+      startX: touch.clientX,
+      deltaX: 0,
+      startTime: Date.now(),
       velocity: 0,
-    });
-  }, [
-    dragState,
-    momentum,
-    goToNext,
-    goToPrevious,
-    goToSlide,
-    currentIndex,
-    animateWithSpring,
-    slideWidth,
-    trackPosition,
-  ]);
+    };
+    setIsDragging(true);
+  };
 
-  // Transition Events (SSR safe, performant)
-  const handleTransitionEnd = useCallback(() => {
-    setState('idle');
+  const handleTouchMove = (e: TouchEvent) => {
+    const touch = e.touches[0];
+    if (!isDragging || !touch) return;
+
+    const drag = dragRef.current;
+    const deltaX = touch.clientX - drag.startX;
+    const deltaTime = Date.now() - drag.startTime;
+    drag.deltaX = deltaX;
+    drag.velocity = deltaTime > 0 ? deltaX / deltaTime : 0;
 
     const track = trackRef.current;
-    if (track?.dataset.needsReset === 'true') {
-      const resetIndex = parseInt(track.dataset.resetIndex || '0');
-      track.style.transition = 'none';
-      track.style.transform = `translateX(-${resetIndex * slideWidth}%)`;
+    if (!track || Math.abs(deltaX) <= 10) return;
 
-      delete track.dataset.needsReset;
-      delete track.dataset.resetIndex;
+    const dragPercent =
+      (deltaX / (containerRef.current?.clientWidth || 1)) * 100;
+    const resistance = Math.min(Math.abs(deltaX) / 200, 0.8);
+    track.style.transform = `translateX(${trackOffset(trackPosition(currentIndex)) + dragPercent * (1 - resistance)}%)`;
+  };
+
+  const handleTouchEnd = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+
+    const { deltaX, velocity } = dragRef.current;
+    const flicked = momentum && Math.abs(velocity) > 0.5;
+    const isRTL = isRTLLanguage();
+    const swipedIndex =
+      (flicked ? velocity : deltaX) > 0 !== isRTL
+        ? currentIndex - 1
+        : currentIndex + 1;
+    const track = trackRef.current;
+    const selected =
+      flicked || Math.abs(deltaX) > SWIPE_THRESHOLD_PX
+        ? selectSlide(swipedIndex)
+        : null;
+    const index = selected?.index ?? currentIndex;
+
+    if (!track || prefersReducedMotion) {
+      placeTrack(index);
+    } else if (selected && !flicked) {
+      setState('transitioning');
+      applyTransitionEffect(track, trackOffset(selected.position));
+    } else if (momentum) {
+      animateWithSpring(
+        track,
+        selected?.position ?? trackPosition(index),
+        index,
+        velocity * 100
+      );
+    } else {
+      placeTrack(index);
     }
-  }, [slideWidth]);
+  };
 
-  // Keyboard navigation
+  /** The browser took the touch over (page scroll): the slide goes back to its place. */
+  const handleTouchCancel = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    placeTrack(currentIndex);
+  };
+
+  const handleTransitionEnd = (e: TransitionEvent) => {
+    if (e.target !== e.currentTarget) return;
+    placeTrack(currentIndex);
+  };
+
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      // Keys typed in slide content (links, buttons, inputs) keep their own behaviour
       if (e.target !== e.currentTarget) return;
       const isRTL = isRTLLanguage();
 
@@ -815,11 +709,9 @@ function CarouselComponent<T = unknown>({
     ]
   );
 
-  // Track position of the first visible slide (clones come first in infinite mode)
   const firstVisible = trackPosition(currentIndex);
   const autoplayRunning = isPlaying && !isPaused && !hasFocus;
 
-  // Early return for empty items — placed after all hooks to satisfy Rules of Hooks
   if (!items || items.length === 0) {
     return (
       <Stack
@@ -858,26 +750,25 @@ function CarouselComponent<T = unknown>({
       aria-roledescription={translate('carousel.roleDescription')}
       aria-label={ariaLabel}
     >
-      {/* Main carousel track */}
       <div className="dndev-overflow-hidden">
         <div
           ref={trackRef}
           className={cn(
             'dndev-flex dndev-carousel-track',
-            dragState.isDragging && 'dndev-pointer-events-none',
+            isDragging && 'dndev-pointer-events-none',
             state === 'transitioning' && 'dndev-pointer-events-none'
           )}
           style={{
-            cursor: dragState.isDragging ? 'grabbing' : undefined,
+            cursor: isDragging ? 'grabbing' : undefined,
           }}
           onTransitionEnd={handleTransitionEnd}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchCancel}
         >
           {circularItems.map((item, index) => {
             const realIndex = getRealIndex(index);
-            // Off-screen slides (and clones) are not focusable nor announced (WCAG 2.4.11)
             const offscreen =
               mounted &&
               items.length > currentSlides &&
@@ -889,9 +780,9 @@ function CarouselComponent<T = unknown>({
             return (
               <div
                 key={
-                  keyExtractor
+                  keyExtractor && index === realIndex + cloneCount
                     ? keyExtractor(item, realIndex)
-                    : `${realIndex}-${index}`
+                    : `slide-${index}`
                 }
                 className={cn('dndev-carousel-slide', slideClassName)}
                 data-gap={gap !== 'none' ? gap : undefined}
@@ -911,7 +802,6 @@ function CarouselComponent<T = unknown>({
         </div>
       </div>
 
-      {/* Navigation arrows */}
       {showArrows && items.length > 1 && (
         <>
           <button
@@ -991,7 +881,6 @@ function CarouselComponent<T = unknown>({
         </>
       )}
 
-      {/* Play/Pause button */}
       {autoplay && showPlayPause && (
         <button
           className="dndev-absolute dndev-z-breadcrumbs dndev-flex dndev-items-center dndev-justify-center"
@@ -1041,7 +930,6 @@ function CarouselComponent<T = unknown>({
         </button>
       )}
 
-      {/* Dots indicator */}
       {showDots && items.length > 1 && (
         <div
           className="dndev-absolute dndev-flex dndev-gap-sm dndev-z-breadcrumbs"
@@ -1086,7 +974,6 @@ function CarouselComponent<T = unknown>({
         </div>
       )}
 
-      {/* Progress bar */}
       {showProgress && autoplay && (
         <div
           className="dndev-absolute"
@@ -1109,7 +996,6 @@ function CarouselComponent<T = unknown>({
         </div>
       )}
 
-      {/* Screen reader announcements: silent while autoplay rotates (WAI-ARIA carousel pattern) */}
       <div
         className="dndev-sr-only"
         aria-live={autoplayRunning ? 'off' : 'polite'}
@@ -1121,7 +1007,6 @@ function CarouselComponent<T = unknown>({
   );
 }
 
-// Create typed generic component with display name
 const MemoCarousel = memo(CarouselComponent);
 MemoCarousel.displayName = 'Carousel';
 // why: memo() erases the generic T; re-assert the generic call signature

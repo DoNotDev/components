@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Card/__tests__/CardLinkLayer.css.test.ts
-
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 

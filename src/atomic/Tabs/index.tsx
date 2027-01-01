@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Tabs/index.tsx
 
 /**
  * @fileoverview Tabs Component - Props-based API
@@ -69,7 +68,7 @@ export interface TabsProps
   items: TabItem[];
   /** Number of columns for tab list (Grid prop) */
   cols?: 1 | 2 | 3 | 4 | 5 | 6 | 12 | 'auto-fit' | 'auto-fill';
-  /** Minimum column width for auto-fit/auto-fill layouts (Grid prop) */
+  /** Minimum width of each tab (never wider than the row): the tabs wrap when the row is too short */
   minColWidth?: string;
   /** Spacing between tabs (Grid prop) */
   gap?: 'none' | 'tight' | 'medium' | 'large';
@@ -82,7 +81,7 @@ export interface TabsProps
    * @default 'stretch'
    */
   justify?: 'start' | 'center' | 'end' | 'stretch';
-  /** Center the tablist horizontally */
+  /** Center the tabs on their row: short for `justify="center"` (`justify` wins) */
   center?: boolean;
   /** Custom list className */
   listClassName?: string;
@@ -180,8 +179,8 @@ const Tabs = ({
   minColWidth,
   gap = 'none',
   align = 'stretch',
-  justify = 'stretch',
-  center = true,
+  center = false,
+  justify = center ? 'center' : 'stretch',
   listClassName,
   listStyle,
   contentClassName,
@@ -199,6 +198,10 @@ const Tabs = ({
     'data-align': align,
     'data-justify': justify,
   };
+
+  const tabStyle: CSSProperties | undefined = minColWidth
+    ? { minInlineSize: `min(${minColWidth}, 100%)` }
+    : undefined;
 
   const mergedListStyle: CSSProperties = {
     ...listStyle,
@@ -223,6 +226,7 @@ const Tabs = ({
             value={item.value}
             disabled={item.disabled}
             className={cn('dndev-interactive', item.className)}
+            style={tabStyle}
             {...variantAttrs}
           >
             {item.label}

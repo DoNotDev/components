@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Slot/SlotPrimitive.tsx
 
 /**
  * @fileoverview Slot Primitive

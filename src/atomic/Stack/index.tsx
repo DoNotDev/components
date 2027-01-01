@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Stack/index.tsx
-
 /**
  * @fileoverview Stack component
  * @description Polymorphic flexbox layout primitive for linear organization (vertical or horizontal).

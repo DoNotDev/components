@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Avatar/AvatarPrimitive.tsx
 
 /**
  * @fileoverview Avatar component

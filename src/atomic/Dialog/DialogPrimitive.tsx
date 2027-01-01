@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Dialog/DialogPrimitive.tsx
 
 /**
  * @fileoverview Dialog Component
@@ -10,9 +9,19 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Suspense } from 'react';
 import type { ComponentProps, HTMLAttributes, Ref } from 'react';
 
+import { useOverlayOpen } from '../../hooks/useCloseOnBack';
 import { cn } from '../../utils/helpers';
 
-const Dialog = DialogPrimitive.Root;
+/**
+ * Dialog root (Radix `Root`), shared by every dialog and sheet. The phone's Back closes it; with
+ * `modal={false}` it covers nothing and leaves Back to the page.
+ */
+const Dialog = (props: ComponentProps<typeof DialogPrimitive.Root>) => (
+  <DialogPrimitive.Root
+    {...props}
+    {...useOverlayOpen(props, { holdsBack: props.modal !== false })}
+  />
+);
 const DialogTrigger = DialogPrimitive.Trigger;
 const DialogPortal = DialogPrimitive.Portal;
 const DialogClose = DialogPrimitive.Close;
@@ -33,8 +42,6 @@ const DialogContent = ({
   ref?: Ref<HTMLDivElement>;
 }) => (
   <DialogPrimitive.Content ref={ref} className={cn(className)} {...props}>
-    {/* Content waiting on a chunk (a lazy namespace's translations, a lazy component)
-        waits inside the dialog: the page behind it stays */}
     <Suspense fallback={null}>{children}</Suspense>
   </DialogPrimitive.Content>
 );

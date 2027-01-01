@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Combobox/index.tsx
 
 import { Check, ChevronDown, Plus, X } from 'lucide-react';
 import {
@@ -11,14 +10,15 @@ import {
   type KeyboardEvent,
 } from 'react';
 
+import { useCloseOnBack } from '../../hooks/useCloseOnBack';
 import { CONTROL_VARIANT, type ControlVariant } from '../../utils/constants';
+import { withCssVars } from '../../utils/cssVars';
 import { cn } from '../../utils/helpers';
+import { componentLabel, useComponentTranslate } from '../../utils/translator';
 import Input from '../Input';
 import { FloatingLabel } from '../Label';
 import ScrollArea from '../ScrollArea';
 import Spinner from '../Spinner';
-import { withCssVars } from '../../utils/cssVars';
-import { componentLabel, useComponentTranslate } from '../../utils/translator';
 
 import './Combobox.css';
 
@@ -85,7 +85,7 @@ export interface ComboboxProps {
 function computeTrailingPad(actionCount: number): string {
   const parts = ['var(--gap-sm)'];
   if (actionCount > 0) parts.push(`${actionCount} * var(--touch-target)`);
-  parts.push('var(--touch-target)'); // chevron / spinner slot
+  parts.push('var(--touch-target)');
   if (actionCount > 0) parts.push(`${actionCount} * 4px`);
   parts.push('var(--gap-sm)');
   return `calc(${parts.join(' + ')})`;
@@ -174,10 +174,20 @@ const Combobox = ({
     return filteredOptions;
   }, [filteredOptions, showCreateOption, search, createLabel, translate]);
 
+  const openRef = useRef(false);
   const handleOpenChange = (isOpen: boolean) => {
+    if (openRef.current === isOpen) return;
+    openRef.current = isOpen;
     setOpen(isOpen);
     onOpenChange?.(isOpen);
   };
+
+  const dismiss = () => {
+    handleOpenChange(false);
+    setSearch('');
+    inputRef.current?.blur();
+  };
+  useCloseOnBack(open, dismiss);
 
   useEffect(() => {
     if (open) {
@@ -190,7 +200,6 @@ const Combobox = ({
     }
   }, [open, multiple]);
 
-  // Cleanup debounce timer on unmount
   useEffect(
     () => () => {
       if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
@@ -209,7 +218,6 @@ const Combobox = ({
     }
   }, [highlightedIndex, open]);
 
-  // A typed search highlights its first match (Enter picks it); no search, no highlight
   useEffect(() => {
     setHighlightedIndex(search ? 0 : -1);
   }, [displayOptions.length, search]);
@@ -251,13 +259,13 @@ const Combobox = ({
         e.preventDefault();
         if (!open) {
           handleOpenChange(true);
-        } else {
+        } else if (displayOptions.length > 0) {
           setHighlightedIndex((prev) => (prev + 1) % displayOptions.length);
         }
         break;
       case 'ArrowUp':
         e.preventDefault();
-        if (open) {
+        if (open && displayOptions.length > 0) {
           setHighlightedIndex((prev) =>
             prev < 0
               ? displayOptions.length - 1
@@ -279,15 +287,11 @@ const Combobox = ({
         break;
       case 'Escape':
         e.preventDefault();
-        handleOpenChange(false);
-        setSearch('');
-        inputRef.current?.blur();
+        dismiss();
         break;
     }
   };
 
-  // Escape from an option (focused by Tab or a click): close and return focus to the
-  // field, without the focus reopening the list.
   const reopenOnFocusRef = useRef(true);
   const handleListKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Escape') return;
@@ -319,8 +323,6 @@ const Combobox = ({
     }
   };
 
-  // `multiple` without chips: the selection as text (chips show it themselves).
-  // One value: its option label; several, or one without a known option: the count.
   const singleSelectedLabel =
     selectedValues.length === 1
       ? options.find((opt) => opt.value === selectedValues[0])?.label
@@ -335,11 +337,9 @@ const Combobox = ({
           });
 
   const getDisplayValue = () => {
-    // User is actively typing/backspacing — always show the search text (even if empty)
     if (open && isSearchingRef.current) return search;
     if (open && search) return search;
     if (selectedValues.length === 0) return '';
-    // Multiple: open = search field (the summary stays visible as placeholder)
     if (multiple) return open ? '' : selectionSummary;
     const selectedOption = options.find(
       (opt) => opt.value === selectedValues[0]
@@ -358,12 +358,10 @@ const Combobox = ({
     setSearch(newValue);
     if (!open) handleOpenChange(true);
 
-    // Backspaced to empty while having a selection → clear the value
     if (newValue === '' && hasSelection && !multiple) {
       onValueChange?.('');
     }
 
-    // Debounce onSearchChange (300ms) — callers may trigger API calls
     if (onSearchChange) {
       if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
       searchTimerRef.current = setTimeout(() => onSearchChange(newValue), 300);
@@ -383,22 +381,80 @@ const Combobox = ({
     }
   };
 
-  // Count trailing action buttons to compute input padding.
-  // Always reserve space for the clear button when clearable (avoids layout shift on select/clear).
   const showCreate = !!onCreateClick && !disabled;
   const showClear =
     clearable && !disabled && (hasSelection || search.length > 0);
   const reservedCount = (showCreate ? 1 : 0) + (clearable ? 1 : 0);
   const trailingPad = computeTrailingPad(reservedCount);
 
+  const activeOptionId =
+    open && displayOptions[highlightedIndex]
+      ? `${id}-option-${highlightedIndex}`
+      : undefined;
+
+  const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) {
+      handleOpenChange(false);
+    }
+  };
+
+  const trailing = (
+    <div className="dndev-combobox-trailing">
+      {showCreate && (
+        <button
+          type="button"
+          className="dndev-inline-action-btn dndev-combobox-action-btn dndev-combobox-action-btn--create"
+          onClick={(e) => {
+            e.stopPropagation();
+            onCreateClick!();
+          }}
+          aria-label={createActionText}
+        >
+          <Plus />
+        </button>
+      )}
+      {showClear && (
+        <button
+          type="button"
+          className="dndev-inline-action-btn dndev-combobox-action-btn dndev-combobox-action-btn--clear"
+          onClick={handleClear}
+          aria-label={clearLabel}
+        >
+          <X />
+        </button>
+      )}
+      {isLoading ? (
+        <span className="dndev-combobox-spinner">
+          <Spinner />
+        </span>
+      ) : chips && label ? (
+        <button
+          type="button"
+          className="dndev-inline-action-btn dndev-combobox-chevron"
+          onClick={handleChevronClick}
+          onMouseDown={(e) => e.preventDefault()}
+          tabIndex={-1}
+          aria-label={translate(open ? 'actions.close' : 'actions.open')}
+          aria-expanded={open}
+          disabled={disabled}
+        >
+          <ChevronDown />
+        </button>
+      ) : (
+        <span className="dndev-combobox-chevron">
+          <ChevronDown />
+        </span>
+      )}
+    </div>
+  );
+
   return (
     <div
       ref={containerRef}
+      onBlur={handleBlur}
       className={cn('dndev-relative', open && 'dndev-combobox-open')}
       style={{ width: '100%' }}
     >
-      {/* Set --combobox-pad-end as CSS variable so the rule targets .dndev-input directly,
-           even when Input renders inside a FloatingLabel fieldset (label prop). */}
       {chips && label ? (
         <FloatingLabel
           htmlFor={id}
@@ -429,55 +485,14 @@ const Combobox = ({
               role="combobox"
               aria-expanded={open}
               aria-controls={`${id}-listbox`}
+              aria-activedescendant={activeOptionId}
               autoComplete="one-time-code"
               aria-autocomplete="list"
               aria-invalid={ariaInvalid}
               aria-describedby={ariaDescribedBy}
               data-variant={variant}
             />
-            <div className="dndev-combobox-trailing">
-              {showCreate && (
-                <button
-                  type="button"
-                  className="dndev-inline-action-btn dndev-combobox-action-btn dndev-combobox-action-btn--create"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onCreateClick!();
-                  }}
-                  aria-label={createActionText}
-                >
-                  <Plus />
-                </button>
-              )}
-              {showClear && (
-                <button
-                  type="button"
-                  className="dndev-inline-action-btn dndev-combobox-action-btn dndev-combobox-action-btn--clear"
-                  onClick={handleClear}
-                  aria-label={clearLabel}
-                >
-                  <X />
-                </button>
-              )}
-              {isLoading ? (
-                <span className="dndev-combobox-spinner">
-                  <Spinner />
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  className="dndev-inline-action-btn dndev-combobox-chevron"
-                  onClick={handleChevronClick}
-                  onMouseDown={(e) => e.preventDefault()}
-                  tabIndex={-1}
-                  aria-label={translate(open ? 'actions.close' : 'actions.open')}
-                  aria-expanded={open}
-                  disabled={disabled}
-                >
-                  <ChevronDown />
-                </button>
-              )}
-            </div>
+            {trailing}
           </div>
         </FloatingLabel>
       ) : (
@@ -512,46 +527,14 @@ const Combobox = ({
             role="combobox"
             aria-expanded={open}
             aria-controls={`${id}-listbox`}
+            aria-activedescendant={activeOptionId}
             autoComplete="one-time-code"
             aria-autocomplete="list"
             aria-invalid={ariaInvalid}
             aria-describedby={ariaDescribedBy}
             data-variant={variant}
           />
-          <div className="dndev-combobox-trailing">
-            {showCreate && (
-              <button
-                type="button"
-                className="dndev-inline-action-btn dndev-combobox-action-btn dndev-combobox-action-btn--create"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onCreateClick!();
-                }}
-                aria-label={createActionText}
-              >
-                <Plus />
-              </button>
-            )}
-            {showClear && (
-              <button
-                type="button"
-                className="dndev-inline-action-btn dndev-combobox-action-btn dndev-combobox-action-btn--clear"
-                onClick={handleClear}
-                aria-label={clearLabel}
-              >
-                <X />
-              </button>
-            )}
-            {isLoading ? (
-              <span className="dndev-combobox-spinner">
-                <Spinner />
-              </span>
-            ) : (
-              <span className="dndev-combobox-chevron">
-                <ChevronDown />
-              </span>
-            )}
-          </div>
+          {trailing}
         </div>
       )}
 
@@ -605,6 +588,7 @@ const Combobox = ({
                       }
                       type="button"
                       role="option"
+                      id={`${id}-option-${index}`}
                       aria-selected={isSelected}
                       onClick={() =>
                         !option.disabled && handleSelect(option.value)

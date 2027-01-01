@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/Toaster/Toaster.css */
-
 /*
  * Stack layout. The Toaster writes the geometry as variables (see layoutStack):
  * on the viewport --toast-count, --toast-front-height, --toast-stack-height;

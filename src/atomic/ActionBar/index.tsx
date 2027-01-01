@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/ActionBar/index.tsx
 
 /**
  * @fileoverview ActionBar component
@@ -96,7 +95,6 @@ function ActionBar({
   ...props
 }: ActionBarProps) {
   const [shown, setShown] = useState(!revealAfter);
-  // State, not a ref: the portal mounts the bar after hydration, a render after this one.
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -109,9 +107,6 @@ function ActionBar({
     if (!target) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry) return;
-      // Out of view: above (scrolled past) when its bottom is in the upper half of the
-      // viewport. A scrolling ancestor clips it below the viewport top (e.g. under a header),
-      // so the viewport top itself is not the edge to compare with.
       setShown(
         !entry.isIntersecting &&
           entry.boundingClientRect.bottom < window.innerHeight / 2
@@ -121,8 +116,6 @@ function ActionBar({
     return () => observer.disconnect();
   }, [revealAfter]);
 
-  // Reserve the bar's height while shown (border box, safe-area padding included; the slide
-  // transform does not change it). 0 = `display: none` from hideFrom: nothing to reserve.
   useEffect(() => {
     if (!shown || !bar) return;
     const rootStyle = document.documentElement.style;

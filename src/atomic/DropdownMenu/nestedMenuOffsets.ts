@@ -1,5 +1,3 @@
-// packages/components/src/atomic/DropdownMenu/nestedMenuOffsets.ts
-
 /**
  * @fileoverview Offsets of a menu opened from inside a menu panel
  * @description A DropdownMenu whose trigger is a row of another menu panel (a header burger

@@ -1,5 +1,3 @@
-// packages/components/src/utils/renderSafeHtml.ts
-
 /**
  * @fileoverview Untrusted HTML → sanitized React elements (client + server)
  * @description One pipeline on the server, in the browser, on Next and on Vite:
@@ -31,13 +29,13 @@
  * @author AMBROISE PARK Consulting
  */
 
-import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
-import type { ComponentType, JSX, Key, ReactNode } from 'react';
 
 import { defaultSchema, sanitize } from 'hast-util-sanitize';
 import type { Schema } from 'hast-util-sanitize';
 import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
 import { find, html as htmlInfo } from 'property-information';
+import type { ComponentType, JSX, Key, ReactNode } from 'react';
+import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 
 import { parseHtml } from '@donotdev/components/parse-html';
 

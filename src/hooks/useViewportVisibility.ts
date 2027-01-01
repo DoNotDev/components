@@ -1,35 +1,57 @@
 'use client';
-// packages/components/src/hooks/useViewportVisibility.ts
 
 /**
- * @fileoverview Viewport Visibility Hook
- * @description React hook for viewport-based visibility detection. Provides visibility state for components like Reveal, StackedCards, and LazyImage.
+ * @fileoverview useViewportVisibility Hook
+ * @description Tells whether a container, and each of its direct children, is on screen. The browser
+ * watches every element itself (IntersectionObserver): scrolling in any container, resizing and
+ * added or removed children are all seen, without a scroll listener.
  *
- * @version 0.1.0
+ * `@donotdev/components` is standalone, so `@donotdev/components` and `@donotdev/hooks` each hold
+ * this file. The two copies are identical; `useViewportVisibility.test.ts` fails when they differ.
+ *
+ * @version 0.2.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
 
-import { useRef, useEffect, useState, useCallback, useMemo } from 'react';
-
-import { observeElement } from '../utils/intersectionObserver';
-import {
-  createViewportHandler,
-  type ViewportDetectionOptions,
-  type ViewportDetectionResult,
-} from '../utils/viewportDetection';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * Options for useViewportVisibility hook
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
-export interface UseViewportVisibilityOptions extends ViewportDetectionOptions {
+export interface UseViewportVisibilityOptions {
   /**
-   * Whether to enable scroll listener for item tracking
+   * Share of the element that must show (0-1). For an element larger than the screen, the share of
+   * the screen it must fill, so a long list counts as visible too.
+   * @default 0.1
+   */
+  threshold?: number;
+
+  /**
+   * Margin added around the screen (IntersectionObserver `rootMargin`)
+   * @default '50px'
+   */
+  rootMargin?: string;
+
+  /**
+   * Whether what was visible once stays visible
+   * @default false
+   */
+  once?: boolean;
+
+  /**
+   * Whether to track the direct children of the container
    * @default true
+   */
+  trackItems?: boolean;
+
+  /**
+   * No effect: scrolling is always seen.
+   * @deprecated Remove it.
    */
   enableScrollListener?: boolean;
 }
@@ -37,150 +59,192 @@ export interface UseViewportVisibilityOptions extends ViewportDetectionOptions {
 /**
  * Return type for useViewportVisibility hook
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
-export interface UseViewportVisibilityReturn extends ViewportDetectionResult {
-  /**
-   * Ref to attach to the container element
-   */
+export interface UseViewportVisibilityReturn {
+  /** Ref to attach to the container element */
   ref: React.RefObject<HTMLDivElement | null>;
 
-  /**
-   * Whether a specific item is visible
-   */
+  /** Whether the container is visible */
+  isVisible: boolean;
+
+  /** Whether the container has been visible at least once */
+  hasTriggered: boolean;
+
+  /** Positions of the visible direct children of the container */
+  visibleItems: Set<number>;
+
+  /** Whether the direct child at this position is visible */
   isItemVisible: (index: number) => boolean;
 }
 
+interface Detection {
+  isVisible: boolean;
+  hasTriggered: boolean;
+  visibleItems: Set<number>;
+}
+
+const NOTHING_VISIBLE: Detection = {
+  isVisible: false,
+  hasTriggered: false,
+  visibleItems: new Set(),
+};
+
+const THRESHOLD_STEPS = 11;
+
 /**
- * Hook for viewport-based visibility detection
+ * Ratios at which the browser reports an element. why: an element ten screens tall never shows more
+ * than a tenth of itself, so the smaller ratios are reported too and {@link isShown} decides.
+ */
+function reportedRatios(threshold: number): number[] {
+  if (threshold <= 0) return [0];
+  const highest = Math.min(threshold, 0.99);
+  return [0, ...Array.from({ length: THRESHOLD_STEPS }, (_, step) => highest / 2 ** step)];
+}
+
+/** Whether the shown part reaches `threshold` of the largest part the screen could show. */
+function isShown(entry: IntersectionObserverEntry, threshold: number): boolean {
+  if (!entry.isIntersecting) return false;
+  const { boundingClientRect: box, intersectionRect: shown } = entry;
+  const screenWidth = entry.rootBounds?.width ?? window.innerWidth;
+  const screenHeight = entry.rootBounds?.height ?? window.innerHeight;
+  const showable = Math.min(box.width, screenWidth) * Math.min(box.height, screenHeight);
+  if (showable === 0) return true;
+  return (shown.width * shown.height) / showable >= Math.min(threshold, 0.99) - 0.001;
+}
+
+function isSameDetection(a: Detection, b: Detection): boolean {
+  return (
+    a.isVisible === b.isVisible &&
+    a.hasTriggered === b.hasTriggered &&
+    a.visibleItems.size === b.visibleItems.size &&
+    [...a.visibleItems].every((index) => b.visibleItems.has(index))
+  );
+}
+
+/**
+ * Tells whether a container, and each of its direct children, is on screen.
  *
- * Provides reusable viewport detection logic for components like:
- * - Reveal (staggered animations)
- * - StackedCards (progressive reveal)
- * - LazyImage (lazy loading)
- * - ScrollTrigger (scroll-based effects)
+ * An element moved by a CSS transform is watched where it is drawn: animate an inner element, not
+ * the direct child, when the animation depends on its visibility.
  *
- * @example Basic usage
+ * @param options - Threshold, margin and tracking options
+ * @returns The ref for the container, and what is visible
+ *
+ * @example Items that appear one by one
  * ```tsx
- * const { ref, isVisible, visibleItems } = useViewportVisibility({
- *   threshold: 0.1,
- *   trackItems: true
- * });
+ * const { ref, isItemVisible } = useViewportVisibility({ once: true });
  *
  * return (
- *   <div>
+ *   <div ref={ref}>
  *     {items.map((item, index) => (
- *       <div key={index} className={isItemVisible(index) ? 'visible' : 'hidden'}>
- *         {item}
+ *       <div key={item.id} style={{ opacity: isItemVisible(index) ? 1 : 0 }}>
+ *         {item.label}
  *       </div>
  *     ))}
  *   </div>
  * );
  * ```
  *
- * @example With scroll listener
+ * @example A section rendered when it comes near the screen
  * ```tsx
- * const { ref, isVisible, visibleItems } = useViewportVisibility({
- *   trackItems: true,
- *   enableScrollListener: true
+ * const { ref, isVisible } = useViewportVisibility({
+ *   once: true,
+ *   trackItems: false,
+ *   rootMargin: '200px',
  * });
+ *
+ * return <div ref={ref}>{isVisible ? <Chart /> : <Skeleton height={384} />}</div>;
  * ```
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
 export function useViewportVisibility(
   options: UseViewportVisibilityOptions = {}
 ): UseViewportVisibilityReturn {
-  const {
-    threshold = 0.1,
-    rootMargin = '50px',
-    once = false,
-    trackItems = true,
-    enableScrollListener = true,
-  } = options;
+  const { threshold = 0.1, rootMargin = '50px', once = false, trackItems = true } = options;
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [hasTriggered, setHasTriggered] = useState(false);
-  const [visibleItems, setVisibleItems] = useState<Set<number>>(new Set());
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
+  const [detection, setDetection] = useState<Detection>(NOTHING_VISIBLE);
 
-  // Create viewport handler once, recreate only when options change
-  const viewportHandler = useMemo(
-    () =>
-      createViewportHandler({
-        threshold,
-        rootMargin,
-        once,
-        trackItems,
-      }),
-    [threshold, rootMargin, once, trackItems]
-  );
-
-  // Intersection observer callback
-  const handleIntersection = useCallback(
-    (entry: IntersectionObserverEntry) => {
-      const handler = viewportHandler;
-      const result = handler.handleIntersection(
-        entry,
-        containerRef.current || undefined
-      );
-
-      setIsVisible(result.isVisible);
-      setHasTriggered(result.hasTriggered);
-      setVisibleItems(result.visibleItems);
-    },
-    [viewportHandler]
-  );
-
-  // Scroll handler for item visibility tracking
-  const handleScroll = useCallback(() => {
-    if (!containerRef.current || !isVisible) return;
-
-    const handler = viewportHandler;
-    const result = handler.handleScroll(containerRef.current);
-
-    setVisibleItems(result.visibleItems);
-  }, [isVisible, viewportHandler]);
-
-  // Set up intersection observer
+  // why: no dependencies, the container may be rendered after the first render or replaced
   useEffect(() => {
-    const element = containerRef.current;
-    if (!element) return;
+    setContainer(containerRef.current);
+  });
 
-    const cleanup = observeElement(element, handleIntersection, {
-      threshold,
-      rootMargin,
-    });
-
-    return cleanup;
-  }, [handleIntersection, threshold, rootMargin]);
-
-  // Set up scroll listener for item tracking
   useEffect(() => {
-    if (!enableScrollListener || !trackItems || typeof window === 'undefined')
+    if (!container) return;
+
+    const watched = new Set<Element>();
+    const visible = new Set<Element>();
+    let hasTriggered = false;
+
+    const publish = () => {
+      const isVisible = visible.has(container);
+      hasTriggered ||= isVisible;
+      const visibleItems = new Set<number>();
+      Array.from(container.children).forEach((child, index) => {
+        if (visible.has(child)) visibleItems.add(index);
+      });
+      const next = { isVisible, hasTriggered, visibleItems };
+      setDetection((current) => (isSameDetection(current, next) ? current : next));
+    };
+
+    // why: without the API nothing can be detected, and content must not stay hidden
+    if (typeof IntersectionObserver === 'undefined') {
+      visible.add(container);
+      if (trackItems) Array.from(container.children).forEach((child) => visible.add(child));
+      publish();
       return;
+    }
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [enableScrollListener, trackItems, handleScroll]);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!watched.has(entry.target)) return;
+          if (isShown(entry, threshold)) visible.add(entry.target);
+          else if (!once) visible.delete(entry.target);
+        });
+        publish();
+      },
+      { rootMargin, threshold: reportedRatios(threshold) }
+    );
 
-  // Check if specific item is visible
-  const isItemVisible = useCallback(
-    (index: number): boolean => {
-      return visibleItems.has(index);
-    },
-    [visibleItems]
-  );
+    const watch = (element: Element) => {
+      if (watched.has(element)) return;
+      watched.add(element);
+      observer.observe(element);
+    };
 
-  return {
-    ref: containerRef,
-    isVisible,
-    hasTriggered,
-    visibleItems,
-    isItemVisible,
-  };
+    watch(container);
+    if (!trackItems) return () => observer.disconnect();
+
+    Array.from(container.children).forEach(watch);
+    const childrenObserver = new MutationObserver(() => {
+      watched.forEach((element) => {
+        if (element === container || element.parentElement === container) return;
+        observer.unobserve(element);
+        watched.delete(element);
+        visible.delete(element);
+      });
+      Array.from(container.children).forEach(watch);
+      publish();
+    });
+    childrenObserver.observe(container, { childList: true });
+
+    return () => {
+      childrenObserver.disconnect();
+      observer.disconnect();
+    };
+  }, [container, threshold, rootMargin, once, trackItems]);
+
+  const { isVisible, hasTriggered, visibleItems } = detection;
+  const isItemVisible = useCallback((index: number) => visibleItems.has(index), [visibleItems]);
+
+  return { ref: containerRef, isVisible, hasTriggered, visibleItems, isItemVisible };
 }

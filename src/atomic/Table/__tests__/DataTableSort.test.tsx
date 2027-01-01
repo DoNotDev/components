@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Table/__tests__/DataTableSort.test.tsx
-
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -61,7 +59,6 @@ const renderTable = (props: Partial<DataTableProps<Row>> = {}) =>
   );
 
 describe('DataTable sorting (no config)', () => {
-
   it('marks every column with dataIndex or render sortable, not opted-out or empty ones', () => {
     renderTable();
     const head = (title: string) => screen.getByText(title).closest('th');
@@ -102,14 +99,12 @@ describe('DataTable sorting (no config)', () => {
   it('sorts a reference column on the label it shows, not the id', () => {
     renderTable();
     fireEvent.click(screen.getByText('Brand'));
-    // alpha (b3), Éclat (b2), Zeta (b1)
     expect(firstColumn()).toEqual(['Ampoule', 'baume', 'Crème']);
   });
 
   it('sorts a literal dotted dataIndex numerically', () => {
     renderTable();
     fireEvent.click(screen.getByText('Price'));
-    // 9.5, 20, 100
     expect(firstColumn()).toEqual(['baume', 'Crème', 'Ampoule']);
   });
 

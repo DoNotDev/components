@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Calendar/__tests__/CalendarToday.test.tsx
-
 /**
  * @fileoverview "Today" of the calendar is the app's day (owner decision 2026-11-25 T1:
  * one app time zone), not the machine's: `ComponentLocale.timeZone`.
@@ -28,7 +26,6 @@ function todayCell(timeZone: string, today?: Date): string | null {
 
 describe('Calendar today', () => {
   beforeEach(() => {
-    // 2026-11-24 23:30 UTC: already the 25th in Paris, still the 24th in New York
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-24T23:30:00.000Z'));
   });

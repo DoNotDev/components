@@ -1,5 +1,3 @@
-// packages/components/src/advanced/ImageGallery/lightboxGestures.ts
-
 /**
  * @fileoverview Lightbox gestures
  * @description The gestures of the lightbox that CSS cannot express: swipe up/down to
@@ -169,9 +167,6 @@ export function attachLightboxGestures({
         ? ''
         : `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
     slide.style.translate = dragY === 0 ? '' : `0 ${dragY}px`;
-    // GOTCHA: fade the backdrop with `opacity` on its own element, never by animating
-    // its colour (background-color, color-mix, a custom property): a colour change
-    // repaints the full screen every frame, opacity is composited.
     backdrop.style.opacity =
       dragY === 0
         ? ''
@@ -243,7 +238,6 @@ export function attachLightboxGestures({
   const settle = (fling: boolean): void => {
     const target = clamp(scale, 1, maxScale);
     if (target !== scale) {
-      // Back from an over- / under-pinch, about the viewer centre.
       const ratio = target / scale;
       x *= ratio;
       y *= ratio;
@@ -296,10 +290,6 @@ export function attachLightboxGestures({
     };
   };
 
-  // GOTCHA: the strip is `touch-action: pan-x`, so the browser owns a one-finger
-  // horizontal drag and cancels its pointer the moment it scrolls. A second finger
-  // landing after that never makes a pinch here (one pointer only). Do not "fix" it
-  // with `touch-action: none` + JS paging: that trades native scrolling for this edge.
   const startPinch = (): void => {
     const { spread, mid } = pinch();
     mode = 'pinch';
@@ -383,7 +373,6 @@ export function attachLightboxGestures({
       onClose();
       return;
     }
-    // Mouse: a click zooms in / out. Touch and pen: a double-tap does.
     if (e.pointerType === 'mouse') {
       toggleZoom(e.clientX, e.clientY);
       return;
@@ -407,7 +396,6 @@ export function attachLightboxGestures({
       return;
     }
     if (remaining) {
-      // One finger of a pinch stays down: it pans on from where the pinch left the image.
       anchor = { ...remaining };
       velocityX = 0;
       velocityY = 0;
@@ -418,7 +406,6 @@ export function attachLightboxGestures({
       if (scale > 1) {
         mode = 'pan';
       } else {
-        // Pinched below fit: back to fit; the remaining finger does nothing.
         mode = 'idle';
         settle(false);
       }
@@ -456,8 +443,6 @@ export function attachLightboxGestures({
   };
 
   const onWheel = (e: WheelEvent): void => {
-    // ctrl+wheel = trackpad pinch (and ctrl + mouse wheel): zoom about the cursor.
-    // A plain wheel pans the zoomed image and is left alone otherwise (strip paging).
     if (!e.ctrlKey && scale === 1) return;
     e.preventDefault();
     stopSettle();
@@ -490,9 +475,7 @@ export function attachLightboxGestures({
   root.addEventListener('pointermove', onPointerMove, { signal });
   root.addEventListener('pointerup', onPointerEnd, { signal });
   root.addEventListener('pointercancel', onPointerEnd, { signal });
-  // Non-passive: ctrl+wheel must cancel the browser's page zoom.
   root.addEventListener('wheel', onWheel, { signal, passive: false });
-  // The measured geometry is void after a resize / rotation.
   window.addEventListener('resize', reset, { signal });
 
   return () => {

@@ -1,5 +1,3 @@
-// packages/components/src/utils/__tests__/componentLocale.ssr.test.tsx
-
 /**
  * @fileoverview Component locale: SSR / ISR / CSR safety and default labels
  * @description Components read the UI language and their default labels from
@@ -130,7 +128,6 @@ describe.each([
 
   it('gives the same markup whatever the browser language or <html lang>', () => {
     const server = serverRender(<Screen locale={locale} />);
-    // A browser in another language, a page lang set by something else
     vi.stubGlobal('navigator', { language: 'ja-JP', languages: ['ja-JP'] });
     document.documentElement.lang = 'de';
     expect(renderToString(<Screen locale={locale} />)).toBe(server);
@@ -173,7 +170,6 @@ describe('component locale labels', () => {
     expect(html).toContain('aria-label="Page 2"');
     expect(html).toContain('aria-label="Ouvrir le calendrier"');
     expect(html).toContain('aria-label="Date et heure"');
-    // Segments and numbers in the UI language
     expect(html).toContain('aria-label="Jour"');
     expect(html).not.toContain('table.');
     expect(html).not.toContain('pagination.');

@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/Switch/Switch.css */
-
 .dndev-switch {
   all: unset;
   /* Track colours, as .dndev-control's (the switch does not carry that class): without them

@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/Tooltip/Tooltip.css */
-
 .dndev-tooltip {
   z-index: var(--z-tooltip);
   /* Inverted colors for high contrast - industry standard (Vercel, GitHub, Stripe) */

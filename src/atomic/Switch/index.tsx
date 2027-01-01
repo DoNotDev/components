@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Switch/index.tsx
 
 /**
  * @fileoverview Switch component
@@ -11,11 +10,11 @@
  * @author AMBROISE PARK Consulting
  */
 
+import * as SwitchPrimitives from '@radix-ui/react-switch';
+import { cva } from 'class-variance-authority';
 import { useId } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
-import * as SwitchPrimitives from '@radix-ui/react-switch';
-import { cva } from 'class-variance-authority';
 
 import { SwitchPrimitive } from './SwitchPrimitive';
 import { CONTROL_VARIANT } from '../../utils/constants';
@@ -117,7 +116,6 @@ const Switch = ({
     </SwitchPrimitives.Root>
   );
 
-  // On/off texts around the switch: [uncheckedLabel] [switch] [checkedLabel]
   const control = hasLabels ? (
     <div
       className="dndev-switch-with-labels"
@@ -141,7 +139,6 @@ const Switch = ({
 
   if (!label) return control;
 
-  // Label after the control, clickable (same layout as Checkbox)
   return (
     <Stack direction="row" align="center" gap="tight" className="dndev-switch-field">
       {control}

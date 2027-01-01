@@ -1,5 +1,3 @@
-// packages/components/src/advanced/ImageGallery/imageShape.ts
-
 /**
  * @fileoverview Orientation-aware fit of the gallery's main frame
  * @description An `'auto'` image fills the frame (`cover`) unless that would hide more

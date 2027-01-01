@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Section/__tests__/SectionActions.test.tsx
-
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';

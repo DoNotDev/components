@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/CopyToClipboard/CopyToClipboard.css */
-
 .dndev-copy-button-transition {
   transition: transform var(--dur-fast) ease-out;
 }

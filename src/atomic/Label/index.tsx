@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Label/index.tsx
-
 /**
  * @fileoverview Label component
  * @description Accessible label component with icon support

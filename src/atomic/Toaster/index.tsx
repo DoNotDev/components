@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Toaster/index.tsx
 
 /**
  * @fileoverview Toaster component
@@ -19,6 +18,7 @@ import { AlertTriangle, CheckCircle, Info, XCircle } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { AnimationEvent, ComponentProps, ReactNode } from 'react';
 
+import type { ToastType } from './Toast.types';
 import {
   ToastProvider,
   ToastViewport,
@@ -28,7 +28,6 @@ import {
   ToastClose as ToastClosePrimitive,
   ToastAction as ToastActionPrimitive,
 } from './ToastPrimitive';
-import type { ToastType } from './Toast.types';
 import {
   useToast,
   removeToast,
@@ -36,9 +35,9 @@ import {
   VISIBLE_TOASTS,
   type ToasterToast,
 } from '../../hooks/useToast';
+import { useComponentTranslate } from '../../utils/translator';
 import Spinner from '../Spinner';
 import Stack from '../Stack';
-import { useComponentTranslate } from '../../utils/translator';
 
 /**
  * Toast title component with pattern classes
@@ -150,7 +149,6 @@ function Toaster() {
       .slice(0, VISIBLE_TOASTS)
       .map((t) => t.id)
   );
-  // Closed toasts stay rendered until their exit animation ends.
   const rendered = toasts.filter((t) => !t.open || visible.has(t.id));
 
   useEffect(() => registerToaster(), []);
@@ -194,12 +192,11 @@ function Toaster() {
     if (!viewport) return;
     layoutStack(viewport);
 
-    // Announce text changed by an update (Radix announces a toast once, on mount).
     const known = seen.current;
     for (const t of rendered) {
       const previous = known.get(t.id);
       if (!previous && t.open && viewport.dataset.expanded !== undefined) {
-        pause(t.id); // arrived while the stack is hovered / focused
+        pause(t.id);
       }
       if (
         previous &&
@@ -247,7 +244,6 @@ function Toaster() {
         onPause,
         onResume,
         onAnimationEnd,
-        // Store-only fields, never passed to the DOM
         onDismiss: _onDismiss,
         isPaused: _isPaused,
         startTime: _startTime,

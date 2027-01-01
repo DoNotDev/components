@@ -1,5 +1,3 @@
-// packages/components/src/atomic/ToggleGroup/index.tsx
-
 /**
  * @fileoverview Toggle Group Component - Props-based API
  * @description Toggle group component with variant support. Built on Radix UI Toggle Group primitives.

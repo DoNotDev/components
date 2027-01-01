@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/VisuallyHidden/VisuallyHiddenPrimitive.tsx
 
 /**
  * @fileoverview VisuallyHidden Primitive Component

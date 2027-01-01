@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Floating/__tests__/Floating.test.tsx
-
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -12,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Floating from '../index';
 import type { FloatingPlacement } from '../index';
 
-// DOM from the vitest environment; act() without testing-library needs the flag.
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 let root: Root | undefined;

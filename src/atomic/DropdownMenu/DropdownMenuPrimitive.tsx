@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/DropdownMenu/DropdownMenuPrimitive.tsx
 
 /**
  * @fileoverview DropdownMenu Primitive
@@ -11,12 +10,16 @@
  */
 
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
-import { Check, ChevronRight, Circle } from 'lucide-react';
+import { Check, Circle } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
+import { useOverlayOpen } from '../../hooks/useCloseOnBack';
 import { cn } from '../../utils/helpers';
 
-const DropdownMenuPrimitive = RadixDropdownMenu.Root;
+/** Menu root (Radix `Root`). The phone's Back closes it. */
+const DropdownMenuPrimitive = (
+  props: ComponentProps<typeof RadixDropdownMenu.Root>
+) => <RadixDropdownMenu.Root {...props} {...useOverlayOpen(props)} />;
 const DropdownMenuTriggerPrimitive = RadixDropdownMenu.Trigger;
 const DropdownMenuGroupPrimitive = RadixDropdownMenu.Group;
 const DropdownMenuPortalPrimitive = RadixDropdownMenu.Portal;

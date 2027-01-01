@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/utils/ComponentLabelText.tsx
 
 /**
  * @fileoverview Default label text of a server-safe component

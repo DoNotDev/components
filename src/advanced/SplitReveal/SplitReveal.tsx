@@ -1,5 +1,3 @@
-// packages/components/src/advanced/SplitReveal/SplitReveal.tsx
-
 /**
  * @fileoverview Split Reveal Component
  * @description Split reveal component for displaying content in two columns. Features left column content and right column stat cards or custom content with reveal animations.
@@ -15,7 +13,6 @@ import Card from '../../atomic/Card';
 import Grid from '../../atomic/Grid';
 import Text from '../../atomic/Text';
 import { GAP_VARIANT } from '../../styles/componentConstants';
-import { cn } from '../../utils/helpers';
 import Reveal from '../Reveal';
 
 /**
@@ -120,13 +117,10 @@ const SplitReveal: ComponentType<SplitRevealProps> = ({
   align = 'start',
   useStatCards = false,
 }) => {
-  // Render stat cards if right is an array of StatCardData
   const renderRightContent = () => {
     if (useStatCards && Array.isArray(right)) {
       return (
         <Grid cols={2}>
-          {/* Index keys are intentional — StatCardData has no stable ID field
-              and the list order is fixed for animation purposes. */}
           {right.map((stat, index) => (
             <Card key={index}>
               <div style={{ padding: 'var(--gap-lg)' }}>

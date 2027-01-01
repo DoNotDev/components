@@ -9,7 +9,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import QuantityStepper from '../index';
 import type { QuantityStepperProps } from '../index';
 
-// DOM from the vitest environment (happy-dom); act() without testing-library needs the flag.
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: ReturnType<typeof createRoot>[] = [];
 const labels = { 'aria-label': 'Quantity of paper', decrementLabel: 'Remove a lot', incrementLabel: 'Add a lot' };
@@ -147,12 +146,10 @@ describe('QuantityStepper DOM', () => {
       const button = direction === 'plus' ? plusOf(container) : minusOf(container);
       act(() => input.focus());
       type(input, '12');
-      // Tab to a button: the input blurs, so the draft commits first (S24).
       act(() => button.focus());
       expect(onChange.mock.calls).toEqual([[12]]);
       render({ value: 12 });
       expect(input.value).toBe('12');
-      // The button then steps from the committed value.
       act(() => button.click());
       expect(onChange.mock.calls).toEqual([[12], [direction === 'plus' ? 15 : 9]]);
       act(() => button.blur());
@@ -295,19 +292,14 @@ describe('QuantityStepper DOM', () => {
   it('sizes cells at the touch target, reserves rows and animates only the inline size in CSS', async () => {
     const css = readFileSync(resolve(__dirname, '../QuantityStepper.css'), 'utf-8');
     expect(css).toContain('--quantity-target: var(--touch-target);');
-    // The cell is the target; only enlarged text grows it (padding fits inside).
     expect(css).toContain('--quantity-cell: max(var(--quantity-target), calc(1lh + 2 * var(--gap-sm)));');
     expect(css).toContain('--quantity-field: calc(3ch + var(--gap-sm));');
     expect(css).not.toMatch(/\d+px/);
-    // − and the quantity shrink to nothing while collapsed; + is always one cell.
     expect(css).toContain('grid-template-columns: minmax(0, var(--quantity-cell)) minmax(0, var(--quantity-field)) var(--quantity-cell)');
     expect(css).toContain('grid-template-columns: minmax(0, var(--quantity-cell)) minmax(0, 1fr) var(--quantity-cell)');
-    // State-independent rows: the larger collapsed icon or enlarged inherited text never
-    // changes the block size between states. Auto rows would let content change it.
     expect(css).toContain('grid-template-rows: var(--quantity-cell)');
     expect(css).toContain('grid-template-rows: repeat(2, var(--quantity-half))');
     expect(css).not.toMatch(/grid-template-rows:[^;]*auto/);
-    // Collapsed: one square at the inline end; only inline size (and fades) transition.
     expect(css).toContain('inline-size: var(--quantity-square)');
     expect(css).toContain('margin-inline-start: auto');
     expect(css).toContain('inline-size var(--dur-normal) var(--ease-in-out)');
@@ -324,7 +316,6 @@ describe('QuantityStepper DOM', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
   });
 
-  // Owner 2026-12-01: one square, the read-only quantity beside + over −; at zero the big + again.
   it('vertical: + and − step the read-only quantity; zero collapses back to the big +', () => {
     const calls: number[] = [];
     let update: (props: Partial<QuantityStepperProps>) => void = () => {};
@@ -347,7 +338,6 @@ describe('QuantityStepper DOM', () => {
     const { container } = mount({ onChange: () => {}, vertical: true, fullWidth: true });
     const group = element(container, '[role="group"]');
     expect(group.children[0]).toBe(plusOf(container));
-    // Vertical (owner 2026-12-01): the quantity is read-only, + and − change it.
     expect(group.children[1]!.tagName).toBe('OUTPUT');
     expect(container.querySelector('input')).toBeNull();
     expect(group.children[2]).toBe(minusOf(container));
@@ -440,7 +430,6 @@ describe('QuantityStepper addLabel', () => {
     expect(label(container)?.getAttribute('aria-hidden')).toBe('true');
     expect(label(container)?.textContent).toBe('Add');
     expect(plus.getAttribute('aria-label')).toBe('Add a lot');
-    // Only + is reachable while collapsed.
     expect(inputOf(container).tabIndex).toBe(-1);
     expect(minusOf(container).tabIndex).toBe(-1);
     act(() => { plus.focus(); plus.click(); });

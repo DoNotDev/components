@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/AlertDialog/index.tsx
 
 /**
  * @fileoverview Alert Dialog component
@@ -12,6 +11,7 @@
 
 import type { ReactNode, ComponentProps } from 'react';
 
+import { useReturnFocus } from '../../hooks/useReturnFocus';
 import { cn } from '../../utils/helpers';
 import { componentLabel, useComponentTranslate } from '../../utils/translator';
 import Button from '../Button';
@@ -30,7 +30,6 @@ import {
   AlertDialogPortalPrimitive,
 } from './AlertDialogPrimitive';
 
-// Wrapper components that apply dndev-* classes
 const AlertDialogOverlay = ({
   className,
   ...props
@@ -108,7 +107,7 @@ export interface AlertDialogProps {
   confirmLabel: string;
   /** Callback when confirm action is taken */
   onConfirm?: () => void;
-  /** Callback when cancel action is taken */
+  /** Callback when cancel action is taken: the cancel button, or the phone's Back */
   onCancel?: () => void;
   /** Controlled open state */
   open?: boolean;
@@ -146,15 +145,20 @@ const AlertDialog = ({
   onOpenChange,
 }: AlertDialogProps) => {
   const translate = useComponentTranslate();
+  const returnFocus = useReturnFocus(!!trigger);
   const cancelText = componentLabel(translate, cancelLabel, 'actions.cancel');
   return (
-    <AlertDialogPrimitive open={open} onOpenChange={onOpenChange}>
+    <AlertDialogPrimitive
+      open={open}
+      onOpenChange={onOpenChange}
+      onBack={onCancel}
+    >
       {trigger && (
         <AlertDialogTriggerPrimitive asChild>
           {trigger}
         </AlertDialogTriggerPrimitive>
       )}
-      <AlertDialogContent className="dndev-surface">
+      <AlertDialogContent className="dndev-surface" {...returnFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description ? (

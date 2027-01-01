@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/advanced/ImageGallery/ImageGallery.tsx
 
 /**
  * @fileoverview ImageGallery component
@@ -21,22 +20,22 @@ import type {
 } from 'react';
 import { flushSync } from 'react-dom';
 
-import Dialog from '../../atomic/Dialog';
-import type { MediaBackground } from '../../types';
-import { withCssVars } from '../../utils/cssVars';
-import { handleImageError } from '../../utils/imageRetry';
-import { useComponentTranslate } from '../../utils/translator';
 import { GalleryArrows } from './GalleryArrows';
 import { autoFit, parseRatio } from './imageShape';
 import { LightboxViewer, prepareFrame } from './LightboxViewer';
 import { blockContextMenu } from './protectImages';
 import {
-  arrowStep,
   isNearSlide,
   revealInStrip,
   scrollToSlide,
   useCurrentSlide,
 } from './snapStrip';
+import Dialog from '../../atomic/Dialog';
+import type { MediaBackground } from '../../types';
+import { withCssVars } from '../../utils/cssVars';
+import { handleImageError } from '../../utils/imageRetry';
+import { arrowStep } from '../../utils/arrowStep';
+import { useComponentTranslate } from '../../utils/translator';
 import './ImageGallery.css';
 
 /** Image source data for ImageGallery. */
@@ -227,7 +226,6 @@ export function ImageGallery({
   const stripRef = useRef<HTMLDivElement>(null);
   const thumbnailsRef = useRef<HTMLDivElement>(null);
   const lightboxFrameRef = useRef<HTMLDivElement>(null);
-  // Width / height of each 'auto' image (by full URL), known once a rendition loads.
   const [imageRatios, setImageRatios] = useState<Record<string, number>>({});
   const frameRatio = parseRatio(aspectRatio);
 
@@ -248,7 +246,6 @@ export function ImageGallery({
   const hasMultiple = count > 1;
   const clampedIndex = Math.min(selectedIndex, Math.max(count - 1, 0));
 
-  // Clamp selectedIndex when images array shrinks
   useEffect(() => {
     if (count > 0 && selectedIndex >= count) {
       setSelectedIndex(count - 1);
@@ -270,7 +267,6 @@ export function ImageGallery({
     return index;
   };
 
-  // Renditions already loaded before hydration fire no load event: measure them now.
   useEffect(() => {
     const strip = stripRef.current;
     if (!strip) return;
@@ -282,7 +278,6 @@ export function ImageGallery({
     });
   }, [normalizedImages]);
 
-  // Swipes / trackpad scrolls are native: the slide that is mostly visible is current.
   useCurrentSlide(stripRef, count, commitIndex);
 
   /**
@@ -324,7 +319,6 @@ export function ImageGallery({
     if (count === 0) setLightboxOpen(false);
   }, [count]);
 
-  // The one-row thumbnail strip follows the selection (arrows, swipes, keys, lightbox).
   useEffect(() => {
     if (thumbnailsRef.current) revealInStrip(thumbnailsRef.current, clampedIndex);
   }, [clampedIndex]);
@@ -333,7 +327,6 @@ export function ImageGallery({
     if (nobox) setLightboxOpen(false);
   }, [nobox]);
 
-  // Keyboard navigation; focus follows the selected thumbnail (tablist pattern).
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
     if (!hasMultiple || lightboxOpen) return;
     const step = arrowStep(e);
@@ -369,7 +362,6 @@ export function ImageGallery({
       aria-label={label}
       aria-roledescription={translate('carousel.roleDescription')}
     >
-      {/* Main view */}
       <div
         className={`image-gallery__main${nobox ? '' : ' image-gallery__main--lightbox'}`}
         data-background={background}
@@ -377,13 +369,10 @@ export function ImageGallery({
       >
         <div ref={stripRef} className="image-gallery__strip">
           {normalizedImages.map((img, index) => {
-            // Current and neighbours load now, so a swipe never reveals an empty slide.
             const loading = isNearSlide(index, clampedIndex, count)
               ? 'eager'
               : 'lazy';
-            // First slide is the LCP candidate: fetch it first.
             const fetchPriority = index === 0 ? 'high' : undefined;
-            // 'auto' fills the frame until a rendition tells the image's shape.
             const isAuto = img.fit === 'auto';
             const ratio = imageRatios[img.full];
             const slideFit = !isAuto
@@ -401,9 +390,6 @@ export function ImageGallery({
                 className="image-gallery__slide"
                 aria-hidden={index === clampedIndex ? undefined : true}
               >
-                {/* Cached thumbnail under the full image: instant content while it loads.
-                    Photos only: a contained cut-out (transparent) would show it through.
-                    It takes the slide's fit, so it lies exactly under the full image. */}
                 {img.fit !== 'contain' && img.full !== img.thumb && (
                   <img
                     src={img.thumb}
@@ -419,8 +405,6 @@ export function ImageGallery({
                     onError={handleImageError}
                   />
                 )}
-                {/* The full image at every screen size: the main frame spans the
-                    column, so a phone's thumbnail rendition would be upscaled (soft). */}
                 <img
                   ref={index === clampedIndex ? imageRef : undefined}
                   src={img.full}
@@ -440,6 +424,14 @@ export function ImageGallery({
           })}
         </div>
 
+        {!nobox && (
+          <button
+            type="button"
+            className="image-gallery__open"
+            aria-label={translate('gallery.openFullSize')}
+          />
+        )}
+
         {hasMultiple && (
           <GalleryArrows
             onPrev={() => goToImage(clampedIndex - 1)}
@@ -450,7 +442,6 @@ export function ImageGallery({
         )}
       </div>
 
-      {/* Thumbnails */}
       {hasMultiple && (
         <div
           ref={thumbnailsRef}

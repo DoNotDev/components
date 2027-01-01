@@ -1,5 +1,4 @@
 // @vitest-environment node
-// packages/components/src/__tests__/rsc-explicit-exports.test.ts
 
 /**
  * `@donotdev/components/rsc` (`src/rsc.ts`) lists its exports by name. With top-level

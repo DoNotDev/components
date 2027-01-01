@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Textarea/index.tsx
-
 /**
  * @fileoverview Textarea component
  * @description Accessible textarea component with mobile-friendly touch targets

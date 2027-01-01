@@ -1,5 +1,3 @@
-// packages/components/src/atomic/HeroSection/index.tsx
-
 /**
  * @fileoverview Hero Section Component
  * @description Punchy hero section with gradient title, subtitle, and optional children.
@@ -42,7 +40,6 @@
  * @author AMBROISE PARK Consulting
  */
 
-import { cva, type VariantProps } from 'class-variance-authority';
 import {
   createElement,
   forwardRef,
@@ -59,23 +56,10 @@ import Text from '../Text';
 
 import './HeroSection.css';
 
-const heroSectionVariants = cva('', {
-  variants: {
-    variant: {
-      primary: '',
-      subtle: '',
-      accent: '',
-    },
-  },
-  defaultVariants: {
-    variant: 'primary',
-  },
-});
-
 /** HeroSection-specific props (merged with the native props of the `as` element). */
-export interface HeroSectionOwnProps extends VariantProps<
-  typeof heroSectionVariants
-> {
+export interface HeroSectionOwnProps {
+  /** Visual variant @default 'primary' */
+  variant?: 'primary' | 'subtle' | 'accent' | null;
   /** Element type to render as @default 'section' */
   as?: 'section' | 'header' | 'div';
   /** Badge text */
@@ -273,9 +257,6 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
             </div>,
           ]
         : [
-            // Cover image as a real <img>, not a CSS background: in the initial HTML the
-            // browser's preload scanner finds it and fetches it first (fetchpriority),
-            // so the hero photo — the page's LCP — starts loading with the document.
             ...(backgroundImage
               ? [
                   <img

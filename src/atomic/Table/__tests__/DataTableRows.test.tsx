@@ -1,7 +1,5 @@
-// packages/components/src/atomic/Table/__tests__/DataTableRows.test.tsx
-
 import { fireEvent, screen } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 
 import { render } from '../../../utils/__tests__/locale';
 import { DataTable } from '../index';
@@ -36,7 +34,6 @@ describe('DataTable row selection', () => {
     );
     fireEvent.click(checkboxes()[0]);
     expect(onSelect).toHaveBeenLastCalledWith(ROWS);
-    // Header reflects "all selected"; unchecking clears everything
     expect(checkboxes()[0].getAttribute('data-state')).toBe('checked');
     fireEvent.click(checkboxes()[0]);
     expect(onSelect).toHaveBeenLastCalledWith([]);
@@ -64,7 +61,6 @@ describe('DataTable row selection', () => {
         pagination={false}
       />
     );
-    // Remaining two rows still selected, header still "all"
     expect(checkboxes()[0].getAttribute('data-state')).toBe('checked');
   });
 });
@@ -146,5 +142,99 @@ describe('DataTable open cell', () => {
         />
       )
     ).toThrow(/openLabel/);
+  });
+});
+
+describe('DataTable selection without getRowId', () => {
+  it('follows the row objects', () => {
+    const onSelect = vi.fn();
+    const table = (data: Row[]) => (
+      <DataTable
+        data={data}
+        columns={COLUMNS}
+        selectable
+        onSelect={onSelect}
+        searchable={false}
+        pagination={false}
+      />
+    );
+    const { rerender } = render(table(ROWS.slice(0, 3)));
+    fireEvent.click(checkboxes()[1]);
+    fireEvent.click(checkboxes()[2]);
+    expect(onSelect).toHaveBeenLastCalledWith([ROWS[0], ROWS[1]]);
+    fireEvent.click(checkboxes()[1]);
+    expect(onSelect).toHaveBeenLastCalledWith([ROWS[1]]);
+    rerender(table([ROWS[0], ROWS[2]]));
+    expect(checkboxes().map((box) => box.getAttribute('data-state'))).toEqual([
+      'unchecked',
+      'unchecked',
+      'unchecked',
+    ]);
+  });
+});
+
+describe('DataTable values, pages and export', () => {
+  type Stock = { name: string | null; count: number };
+  const stockColumns: TableColumn<Stock>[] = [
+    { key: 'name', title: 'Name, full', dataIndex: 'name' },
+    { key: 'count', title: 'Count', dataIndex: 'count' },
+  ];
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('shows a zero', () => {
+    render(
+      <DataTable
+        data={[{ name: 'Lamp', count: 0 }]}
+        columns={stockColumns}
+        searchable={false}
+        pagination={false}
+      />
+    );
+    expect(screen.getByRole('cell', { name: '0' })).toBeDefined();
+  });
+
+  it('shows the last page left when the rows of the open page go away', () => {
+    const table = (data: Row[]) => (
+      <DataTable
+        data={data}
+        columns={COLUMNS}
+        searchable={false}
+        pageSize={5}
+        onPageSizeChange={() => {}}
+      />
+    );
+    const { rerender } = render(table(ROWS));
+    fireEvent.click(screen.getByRole('button', { name: 'Page 3' }));
+    expect(screen.getByText('Row 14')).toBeDefined();
+    rerender(table(ROWS.slice(0, 10)));
+    expect(screen.getByText('Row 9')).toBeDefined();
+  });
+
+  it('quotes titles and values that hold a separator, a quote or a line break', async () => {
+    let exported: Blob | undefined;
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      exported = blob as Blob;
+      return 'blob:csv';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    render(
+      <DataTable
+        data={[
+          { name: 'a\rb', count: 0 },
+          { name: 'say "hi"', count: 1 },
+          { name: null, count: 2 },
+        ]}
+        columns={stockColumns}
+        searchable={false}
+        pagination={false}
+        exportable
+        exportLabel="Export"
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+    expect(await exported?.text()).toBe(
+      '"Name, full",Count\n"a\rb",0\n"say ""hi""",1\n,2'
+    );
   });
 });

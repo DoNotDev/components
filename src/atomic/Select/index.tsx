@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Select/index.tsx
 
 /**
  * @fileoverview Select component
@@ -12,10 +11,9 @@
 
 import * as SelectRadix from '@radix-ui/react-select';
 import { Check, ChevronDown } from 'lucide-react';
-import { useId } from 'react';
+import { Fragment, useId } from 'react';
 import type { ReactNode, ComponentProps } from 'react';
 
-import { cn } from '../../utils/helpers';
 import { componentLabel, useComponentTranslate } from '../../utils/translator';
 import { FloatingLabel } from '../Label';
 import ScrollArea from '../ScrollArea';
@@ -81,6 +79,25 @@ export interface SelectProps extends Omit<
   'aria-invalid'?: boolean | 'true' | 'false';
   /** Ids describing the trigger (the focusable control), e.g. a `FieldMessage` slot */
   'aria-describedby'?: string;
+}
+
+/** A run of options under the group label or separator that starts it. */
+interface OptionGroup {
+  heading?: SelectOption;
+  items: SelectOption[];
+}
+
+/** Splits the flat options at each group label and separator. */
+function groupOptions(options: SelectOption[]): OptionGroup[] {
+  const groups: OptionGroup[] = [{ items: [] }];
+  for (const option of options) {
+    if (option.value === SELECT_LABEL_VALUE || option.value === SELECT_SEPARATOR_VALUE) {
+      groups.push({ heading: option, items: [] });
+    } else {
+      groups[groups.length - 1]!.items.push(option);
+    }
+  }
+  return groups;
 }
 
 /**
@@ -174,6 +191,41 @@ const Select = ({
     triggerElement
   );
 
+  const renderItem = (option: SelectOption) => {
+    return (
+      <SelectItemPrimitive
+        key={option.value}
+        value={option.value}
+        disabled={option.disabled}
+        className="dndev-interactive"
+        data-role="menu-item"
+      >
+        {option.content ? (
+          <>
+            <SelectRadix.ItemText className="dndev-sr-only">
+              {option.label}
+            </SelectRadix.ItemText>
+            {option.content}
+          </>
+        ) : (
+          <>
+            <SelectRadix.ItemText>
+              <span>{option.label}</span>
+              {option.description && (
+                <span className="dndev-select-item-description">
+                  {option.description}
+                </span>
+              )}
+            </SelectRadix.ItemText>
+          </>
+        )}
+        <SelectRadix.ItemIndicator className="dndev-dropdown-menu-checkmark dndev-dropdown-menu-trailing">
+          <Check />
+        </SelectRadix.ItemIndicator>
+      </SelectItemPrimitive>
+    );
+  };
+
   return (
     <SelectPrimitive
       value={value}
@@ -194,53 +246,23 @@ const Select = ({
         >
           <SelectRadix.Viewport>
             <ScrollArea className="dndev-menu-scroll-area" end>
-              {options.map((option) => {
-                if (option.value === SELECT_LABEL_VALUE) {
-                  return (
-                    <SelectLabelPrimitive
-                      key={option.label}
-                      className="dndev-menu-label"
-                    >
-                      {option.label}
+              {groupOptions(options).map(({ heading, items }, index) =>
+                heading?.value === SELECT_LABEL_VALUE ? (
+                  <SelectRadix.Group key={index}>
+                    <SelectLabelPrimitive className="dndev-menu-label">
+                      {heading.label}
                     </SelectLabelPrimitive>
-                  );
-                }
-                if (option.value === SELECT_SEPARATOR_VALUE) {
-                  return (
-                    <SelectSeparatorPrimitive
-                      key="separator"
-                      className="dndev-menu-separator"
-                    />
-                  );
-                }
-                return (
-                  <SelectItemPrimitive
-                    key={option.value}
-                    value={option.value}
-                    disabled={option.disabled}
-                    className="dndev-interactive"
-                    data-role="menu-item"
-                  >
-                    {option.content ? (
-                      option.content
-                    ) : (
-                      <>
-                        <SelectRadix.ItemText>
-                          <span>{option.label}</span>
-                          {option.description && (
-                            <span className="dndev-select-item-description">
-                              {option.description}
-                            </span>
-                          )}
-                        </SelectRadix.ItemText>
-                      </>
+                    {items.map(renderItem)}
+                  </SelectRadix.Group>
+                ) : (
+                  <Fragment key={index}>
+                    {heading && (
+                      <SelectSeparatorPrimitive className="dndev-menu-separator" />
                     )}
-                    <SelectRadix.ItemIndicator className="dndev-dropdown-menu-checkmark dndev-dropdown-menu-trailing">
-                      <Check />
-                    </SelectRadix.ItemIndicator>
-                  </SelectItemPrimitive>
-                );
-              })}
+                    {items.map(renderItem)}
+                  </Fragment>
+                )
+              )}
             </ScrollArea>
           </SelectRadix.Viewport>
         </SelectContentPrimitive>

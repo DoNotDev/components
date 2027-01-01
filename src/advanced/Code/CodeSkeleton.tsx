@@ -1,5 +1,3 @@
-// packages/components/src/advanced/Code/CodeSkeleton.tsx
-
 /**
  * @fileoverview Code Skeleton Component
  * @description Loading skeleton for Code component
@@ -28,7 +26,6 @@ function CodeSkeleton({
   className,
   showLineNumbers = true,
   showCopyButton = true,
-  compact = false,
   lineCount = 10,
 }: CodeSkeletonProps) {
   const labelId = useId();
@@ -42,7 +39,6 @@ function CodeSkeleton({
         backgroundColor: 'var(--muted)',
       }}
       role="status"
-      // Named by the hidden text: `dndev:code.loading` in the UI language
       aria-labelledby={labelId}
     >
       <span id={labelId} className="dndev-sr-only">

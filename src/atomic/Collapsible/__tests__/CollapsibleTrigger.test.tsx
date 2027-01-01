@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Collapsible/__tests__/CollapsibleTrigger.test.tsx
-
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
 

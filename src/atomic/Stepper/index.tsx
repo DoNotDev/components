@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Stepper/index.tsx
 
 /**
  * @fileoverview Stepper component
@@ -12,11 +11,12 @@
 
 import { cva, type VariantProps } from 'class-variance-authority';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState, useEffect, useCallback, useRef } from 'react';
-import type { ComponentType, ReactNode } from 'react';
+import { useState, useRef } from 'react';
+import type { ComponentType, KeyboardEvent, ReactNode } from 'react';
 
 import type { IconType } from '../../types';
 import { THEME_VARIANT } from '../../utils/constants';
+import { arrowStep } from '../../utils/arrowStep';
 import { cn, getVariantDataAttrs } from '../../utils/helpers';
 import { componentLabel, useComponentTranslate } from '../../utils/translator';
 import Button, { BUTTON_VARIANT } from '../Button';
@@ -121,36 +121,27 @@ export const Stepper: ComponentType<StepperProps> = ({
   const previousLabel = componentLabel(translate, previousLabelProp, 'actions.previous');
   const nextLabel = componentLabel(translate, nextLabelProp, 'actions.next');
   const [internalStep, setInternalStep] = useState(defaultStep);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
   const variantAttrs = getVariantDataAttrs({ variant });
 
   const isControlled = controlledStep !== undefined;
   const activeStep = isControlled ? controlledStep : internalStep;
 
-  const handleStepChange = useCallback(
-    (newStep: number) => {
-      if (newStep >= 0 && newStep < steps.length) {
-        if (!isControlled) setInternalStep(newStep);
-        onStepChange?.(newStep);
-      }
-    },
-    [steps.length, onStepChange, isControlled]
-  );
+  const handleStepChange = (newStep: number) => {
+    if (newStep >= 0 && newStep < steps.length) {
+      if (!isControlled) setInternalStep(newStep);
+      onStepChange?.(newStep);
+    }
+  };
 
-  // Keyboard navigation - only when Stepper is focused (standard pattern)
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        handleStepChange(activeStep - 1);
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        handleStepChange(activeStep + 1);
-      }
-      // PageUp, PageDown, Home, End, Space work normally - they don't propagate to this handler
-    },
-    [activeStep, handleStepChange]
-  );
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const isOwnKey =
+      e.target === e.currentTarget || navRef.current?.contains(e.target as Node);
+    const direction = isOwnKey ? arrowStep(e) : 0;
+    if (direction === 0) return;
+    e.preventDefault();
+    handleStepChange(activeStep + direction);
+  };
 
   const currentStep = steps[activeStep];
   const isFirstStep = activeStep === 0;
@@ -162,17 +153,16 @@ export const Stepper: ComponentType<StepperProps> = ({
 
   return (
     <Stack
-      ref={containerRef}
       className={cn('dndev-stepper-container', className)}
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="region"
       aria-label={translate('stepper.label')}
     >
-      {/* Step Navigation */}
-      <div className="dndev-stepper-nav">
+      <div ref={navRef} className="dndev-stepper-nav">
         {showNavigation && (
           <button
+            type="button"
             onClick={() => handleStepChange(activeStep - 1)}
             disabled={isFirstStep}
             className="dndev-interactive"
@@ -187,6 +177,7 @@ export const Stepper: ComponentType<StepperProps> = ({
         {steps.map((step, index) => (
           <div key={index} className="dndev-stepper-nav-item">
             <button
+              type="button"
               onClick={() => handleStepChange(index)}
               className="dndev-interactive"
               data-role="stepper-button"
@@ -217,6 +208,7 @@ export const Stepper: ComponentType<StepperProps> = ({
 
         {showNavigation && (
           <button
+            type="button"
             onClick={() => handleStepChange(activeStep + 1)}
             disabled={isLastStep}
             className="dndev-interactive"
@@ -229,7 +221,6 @@ export const Stepper: ComponentType<StepperProps> = ({
         )}
       </div>
 
-      {/* Current Step Content */}
       <Card
         className="dndev-stepper-card-content"
         icon={
@@ -247,7 +238,6 @@ export const Stepper: ComponentType<StepperProps> = ({
         content={currentStep.content}
       />
 
-      {/* Optional Step Info */}
       {showStepInfo && (
         <div className="dndev-stepper-info">
           {stepInfoTemplate
@@ -259,7 +249,6 @@ export const Stepper: ComponentType<StepperProps> = ({
         </div>
       )}
 
-      {/* Primary Next / Previous below card */}
       {showPrimaryNavigation && (
         <div className="dndev-stepper-actions">
           <Button

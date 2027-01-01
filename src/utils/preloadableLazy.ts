@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/utils/preloadableLazy.ts
 
 /**
  * @fileoverview Preloadable lazy components (the one load-ahead primitive)
@@ -69,7 +68,6 @@ export function preloadableLazy<P extends object>(
         return module;
       },
       (error: unknown) => {
-        // Forget the failure: a later preload or a fresh render loads again
         request = undefined;
         lazyComponent = lazy(requestModule);
         throw error;

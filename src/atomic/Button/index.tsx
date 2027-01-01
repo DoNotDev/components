@@ -1,5 +1,3 @@
-// packages/components/src/atomic/Button/index.tsx
-
 /**
  * @fileoverview Button component
  * @description Accessible, type-safe button component with behavioral variants
@@ -14,7 +12,7 @@ import type { VariantProps } from 'class-variance-authority';
 import { Eye, EyeOff, Pencil, Plus, RefreshCw, Save, Trash, Trash2, Upload, X } from 'lucide-react';
 import type { LucideProps } from 'lucide-react';
 import { forwardRef } from 'react';
-import type { ButtonHTMLAttributes, ComponentType, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ComponentType, MouseEvent, ReactNode } from 'react';
 
 import { DISPLAY } from '../../styles/componentConstants';
 import { THEME_VARIANT } from '../../utils/constants';
@@ -123,6 +121,20 @@ export interface ButtonRenderProps {
   tabIndex?: number;
   [key: string]: unknown;
 }
+
+/**
+ * What `disabled` and `loading` put on the element of `render` (a link has no `disabled`):
+ * out of the tab order, announced and styled as disabled, a click does nothing.
+ */
+const DISABLED_RENDER_PROPS = {
+  'aria-disabled': true,
+  'data-disabled': '',
+  tabIndex: -1,
+  onClick: (event: MouseEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+  },
+};
 
 /** Props for the Button component. */
 export interface ButtonProps
@@ -293,17 +305,12 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const hasIcon = !!icon;
     const hasText = !!buttonText;
 
-    // Display mode - AUTO stays AUTO (CSS-driven), no auto-detection
     const effectiveDisplay = display;
 
-    // Loading state handling
     const isDisabled = disabled || loading;
     const showProgress = loading && progress !== undefined && progress < 100;
     const displayText = loading ? (loadingText ?? buttonText) : buttonText;
 
-    // Icon, with the count bubble on its corner when `badge` is set. The bubble is a
-    // client island (it remembers the last count to pop on increases); the dot (`badge`
-    // true) has no state and stays server-renderable, like the rest of the button.
     const dot = <span className="dndev-interactive-dot" aria-hidden="true" />;
     const iconWithBadge =
       badge === true ? (
@@ -317,7 +324,6 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         <Icon icon={icon} />
       );
 
-    // Build button content - Icon handles all types automatically
     const buttonContent = loading ? (
       <>
         {showProgress ? (
@@ -373,25 +379,20 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       </>
     );
 
-    // Extract text for aria-label (simple string extraction)
     const getAriaLabel = (): string | undefined => {
       if (ariaLabel) return ariaLabel;
       if (typeof buttonText === 'string') return buttonText;
       if (typeof buttonText === 'number') return String(buttonText);
-      // Icon-only buttons need fallback
       return hasIcon && !hasText ? 'Button' : undefined;
     };
 
-    // Map 'default' variant to 'primary' for data-variant (same styling)
     const variantForDataAttr =
       variant === THEME_VARIANT.DEFAULT ? THEME_VARIANT.PRIMARY : variant;
     const variantAttrs = getVariantDataAttrs({ variant: variantForDataAttr });
 
-    // Extract type from props before spreading (to ensure it's not overridden)
     const buttonType = props.type || 'button';
     const { type: _type, ...restProps } = props;
 
-    // Build all props that should be passed to element (button or render prop)
     const elementProps: ButtonRenderProps = {
       children: buttonContent,
       className: cn(
@@ -408,10 +409,12 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ...restProps,
     };
 
-    // Render prop pattern - no cloneElement needed (React 19 compatible). The ref goes with
-    // the props (React 19: a plain prop), so a trigger or fly target measures the link.
     const buttonElement = render ? (
-      render({ ...elementProps, ref })
+      render({
+        ...elementProps,
+        ...(isDisabled && DISABLED_RENDER_PROPS),
+        ref,
+      })
     ) : (
       <button
         ref={ref}
@@ -426,8 +429,6 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       </button>
     );
 
-    // Tooltip: COMPACT/AUTO (may be icon-only when collapsed), others only if explicit
-    // Don't specify side - let CSS --tooltip-side take priority (RTL-aware in sidebars)
     if (
       effectiveDisplay === DISPLAY.COMPACT ||
       effectiveDisplay === DISPLAY.AUTO

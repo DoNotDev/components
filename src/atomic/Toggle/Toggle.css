@@ -1,5 +1,3 @@
-/* packages/components/src/atomic/Toggle/Toggle.css */
-
 .dndev-interactive[data-state='off'] {
   background: var(--muted);
   color: var(--muted-foreground);

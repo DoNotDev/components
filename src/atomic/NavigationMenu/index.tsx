@@ -1,5 +1,3 @@
-// packages/components/src/atomic/NavigationMenu/index.tsx
-
 /**
  * @fileoverview NavigationMenu component
  * @description Props-based navigation menu component built on Radix UI primitives
@@ -18,7 +16,6 @@ import {
   NavigationMenuContentPrimitive,
   NavigationMenuTriggerPrimitive,
   NavigationMenuLinkPrimitive,
-  NavigationMenuViewportPrimitive,
 } from './NavigationMenuPrimitive';
 import { DISPLAY } from '../../styles/componentConstants';
 import { cn } from '../../utils/helpers';
@@ -111,6 +108,10 @@ const NavigationMenu = ({
   children,
   ...props
 }: NavigationMenuProps) => {
+  const mayHideLabel = display === DISPLAY.COMPACT || display === DISPLAY.AUTO;
+  const linkLabel = (item: NavigationMenuItem | undefined) =>
+    mayHideLabel ? item?.label || undefined : undefined;
+
   const renderLink = (
     path: string | undefined,
     className?: string,
@@ -128,45 +129,42 @@ const NavigationMenu = ({
 
     const Link = LinkComponent === undefined ? 'a' : LinkComponent;
 
-    // WCAG: the label names icon-only links (COMPACT, AUTO when collapsed); never the path
-    const ariaLabel =
-      display === DISPLAY.COMPACT || display === DISPLAY.AUTO
-        ? item?.label || undefined
-        : undefined;
+    const ariaLabel = linkLabel(item);
 
     const activeProps = item?.active
       ? { 'aria-current': 'page' as const, 'data-active': 'true' }
       : undefined;
 
-    const linkElement =
-      Link === 'a' ? (
-        <a
-          href={path}
-          className={className}
-          style={style}
-          data-role={dataRole}
-          aria-label={ariaLabel}
-          {...activeProps}
-        >
-          {children}
-        </a>
-      ) : (
-        <Link
-          path={path}
-          href={path}
-          className={className}
-          style={style}
-          data-role={dataRole}
-          aria-label={ariaLabel}
-          {...activeProps}
-        >
-          {children}
-        </Link>
-      );
+    const linkElement = (
+      <NavigationMenuLinkPrimitive asChild>
+        {Link === 'a' ? (
+          <a
+            href={path}
+            className={className}
+            style={style}
+            data-role={dataRole}
+            aria-label={ariaLabel}
+            {...activeProps}
+          >
+            {children}
+          </a>
+        ) : (
+          <Link
+            path={path}
+            href={path}
+            className={className}
+            style={style}
+            data-role={dataRole}
+            aria-label={ariaLabel}
+            {...activeProps}
+          >
+            {children}
+          </Link>
+        )}
+      </NavigationMenuLinkPrimitive>
+    );
 
-    // Wrap in Tooltip for COMPACT/AUTO (may be icon-only when collapsed)
-    // Tooltip reads --tooltip-side from CSS (set by Sidebar)
-    if (display === DISPLAY.COMPACT || display === DISPLAY.AUTO) {
+    if (mayHideLabel) {
       return <Tooltip content={item?.label || path}>{linkElement}</Tooltip>;
     }
 
@@ -181,9 +179,6 @@ const NavigationMenu = ({
         {...props}
       >
         {children}
-        {!vertical && (
-          <NavigationMenuViewportPrimitive className="dndev-floating" />
-        )}
       </NavigationMenuPrimitive>
     );
   }
@@ -202,6 +197,7 @@ const NavigationMenu = ({
                 <NavigationMenuTriggerPrimitive
                   className="dndev-interactive"
                   data-active={item.active ? 'true' : undefined}
+                  aria-label={linkLabel(item)}
                 >
                   {item.icon && (
                     <span className="dndev-flex-shrink-0">{item.icon}</span>
@@ -225,58 +221,54 @@ const NavigationMenu = ({
                     >
                       {item.featuredItem && (
                         <li className="dndev-grid dndev-nav-menu-featured-item">
-                          <NavigationMenuLinkPrimitive asChild>
-                            {renderLink(
-                              item.featuredItem.path,
-                              'dndev-nav-menu-featured-item',
-                              {
-                                display: 'flex',
-                                flexDirection: 'column',
-                                justifyContent: 'flex-end',
-                              },
-                              <>
-                                <div className="dndev-nav-menu-featured-title">
-                                  {item.featuredItem.label}
-                                </div>
-                                <p className="dndev-nav-menu-featured-description">
-                                  {item.featuredItem.description}
-                                </p>
-                              </>,
-                              undefined,
-                              {
-                                label: item.featuredItem.label,
-                                path: item.featuredItem.path,
-                              }
-                            )}
-                          </NavigationMenuLinkPrimitive>
+                          {renderLink(
+                            item.featuredItem.path,
+                            'dndev-nav-menu-featured-item',
+                            {
+                              display: 'flex',
+                              flexDirection: 'column',
+                              justifyContent: 'flex-end',
+                            },
+                            <>
+                              <div className="dndev-nav-menu-featured-title">
+                                {item.featuredItem.label}
+                              </div>
+                              <p className="dndev-nav-menu-featured-description">
+                                {item.featuredItem.description}
+                              </p>
+                            </>,
+                            undefined,
+                            {
+                              label: item.featuredItem.label,
+                              path: item.featuredItem.path,
+                            }
+                          )}
                         </li>
                       )}
                       {item.children.map((child, childIndex) => (
                         <li key={child.path || child.label || childIndex}>
-                          <NavigationMenuLinkPrimitive asChild>
-                            {renderLink(
-                              child.path,
-                              'dndev-grid dndev-gap-sm dndev-nav-menu-item-container',
-                              undefined,
-                              <>
-                                {child.icon && (
-                                  <span style={{ flexShrink: 0 }}>
-                                    {child.icon}
-                                  </span>
-                                )}
-                                <div className="dndev-nav-menu-item-label">
-                                  {child.label}
-                                </div>
-                                {child.description && (
-                                  <p className="dndev-nav-menu-item-description">
-                                    {child.description}
-                                  </p>
-                                )}
-                              </>,
-                              'nav-link',
-                              child
-                            )}
-                          </NavigationMenuLinkPrimitive>
+                          {renderLink(
+                            child.path,
+                            'dndev-grid dndev-gap-sm dndev-nav-menu-item-container',
+                            undefined,
+                            <>
+                              {child.icon && (
+                                <span style={{ flexShrink: 0 }}>
+                                  {child.icon}
+                                </span>
+                              )}
+                              <div className="dndev-nav-menu-item-label">
+                                {child.label}
+                              </div>
+                              {child.description && (
+                                <p className="dndev-nav-menu-item-description">
+                                  {child.description}
+                                </p>
+                              )}
+                            </>,
+                            'nav-link',
+                            child
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -284,30 +276,28 @@ const NavigationMenu = ({
                     <ul className="dndev-grid dndev-gap-md dndev-nav-menu-grid-container dndev-nav-menu-grid-standard">
                       {item.children.map((child, childIndex) => (
                         <li key={child.path || child.label || childIndex}>
-                          <NavigationMenuLinkPrimitive asChild>
-                            {renderLink(
-                              child.path,
-                              'dndev-grid dndev-gap-sm dndev-nav-menu-item-container',
-                              undefined,
-                              <>
-                                {child.icon && (
-                                  <span style={{ flexShrink: 0 }}>
-                                    {child.icon}
-                                  </span>
-                                )}
-                                <div className="dndev-nav-menu-item-label">
-                                  {child.label}
-                                </div>
-                                {child.description && (
-                                  <p className="dndev-nav-menu-item-description">
-                                    {child.description}
-                                  </p>
-                                )}
-                              </>,
-                              'nav-link',
-                              child
-                            )}
-                          </NavigationMenuLinkPrimitive>
+                          {renderLink(
+                            child.path,
+                            'dndev-grid dndev-gap-sm dndev-nav-menu-item-container',
+                            undefined,
+                            <>
+                              {child.icon && (
+                                <span style={{ flexShrink: 0 }}>
+                                  {child.icon}
+                                </span>
+                              )}
+                              <div className="dndev-nav-menu-item-label">
+                                {child.label}
+                              </div>
+                              {child.description && (
+                                <p className="dndev-nav-menu-item-description">
+                                  {child.description}
+                                </p>
+                              )}
+                            </>,
+                            'nav-link',
+                            child
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -319,33 +309,28 @@ const NavigationMenu = ({
 
           return (
             <NavigationMenuItemPrimitive key={item.label || index}>
-              <NavigationMenuLinkPrimitive asChild>
-                {renderLink(
-                  item.path,
-                  'dndev-interactive',
-                  undefined,
-                  <>
-                    {item.icon && (
-                      <span style={{ flexShrink: 0 }}>{item.icon}</span>
-                    )}
-                    <span
-                      className="dndev-interactive-label"
-                      data-display={display}
-                    >
-                      {item.label}
-                    </span>
-                  </>,
-                  'nav-link',
-                  item
-                )}
-              </NavigationMenuLinkPrimitive>
+              {renderLink(
+                item.path,
+                'dndev-interactive',
+                undefined,
+                <>
+                  {item.icon && (
+                    <span style={{ flexShrink: 0 }}>{item.icon}</span>
+                  )}
+                  <span
+                    className="dndev-interactive-label"
+                    data-display={display}
+                  >
+                    {item.label}
+                  </span>
+                </>,
+                'nav-link',
+                item
+              )}
             </NavigationMenuItemPrimitive>
           );
         })}
       </NavigationMenuListPrimitive>
-      {!vertical && (
-        <NavigationMenuViewportPrimitive className="dndev-floating" />
-      )}
     </NavigationMenuPrimitive>
   );
 };

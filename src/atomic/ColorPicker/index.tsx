@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/ColorPicker/index.tsx
 
 /**
  * @fileoverview ColorPicker component
@@ -14,8 +13,9 @@
 import { forwardRef, useRef, useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent } from 'react';
 
-import { cn } from '../../utils/helpers';
 import { withCssVars } from '../../utils/cssVars';
+import { cn } from '../../utils/helpers';
+import { arrowStep } from '../../utils/arrowStep';
 import { componentLabel, useComponentTranslate } from '../../utils/translator';
 
 import './ColorPicker.css';
@@ -220,7 +220,7 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     const currentValue = isControlled ? value : internalValue;
 
     const swatchesRef = useRef<HTMLDivElement>(null);
-    const [focusedIndex, setFocusedIndex] = useState(-1);
+    const [lastFocusedIndex, setFocusedIndex] = useState(-1);
 
     const resolvedSwatches =
       typeof swatches === 'string'
@@ -229,6 +229,9 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             label: translate(`colorPicker.colors.${swatch.label}`),
           }))
         : swatches;
+
+    const focusedIndex =
+      lastFocusedIndex < resolvedSwatches.length ? lastFocusedIndex : -1;
 
     const selectColor = (hex: string) => {
       if (!isControlled) setInternalValue(hex);
@@ -243,11 +246,14 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
 
       switch (e.key) {
         case 'ArrowRight':
+        case 'ArrowLeft':
+          e.preventDefault();
+          nextIndex = (focusedIndex + arrowStep(e) + total) % total;
+          break;
         case 'ArrowDown':
           e.preventDefault();
           nextIndex = (focusedIndex + 1) % total;
           break;
-        case 'ArrowLeft':
         case 'ArrowUp':
           e.preventDefault();
           nextIndex = (focusedIndex - 1 + total) % total;
@@ -274,7 +280,6 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
 
       setFocusedIndex(nextIndex);
 
-      // Focus the swatch button
       const buttons =
         swatchesRef.current?.querySelectorAll<HTMLButtonElement>(
           '[role="radio"]'
@@ -282,7 +287,6 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       buttons?.[nextIndex]?.focus();
     };
 
-    // Determine which swatch is "active" for roving tabindex
     const activeIndex = resolvedSwatches.findIndex(
       (s) => s.value.toLowerCase() === currentValue?.toLowerCase()
     );
@@ -296,7 +300,6 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
         aria-disabled={disabled || undefined}
         {...props}
       >
-        {/* Swatch grid */}
         <div
           ref={swatchesRef}
           role="radiogroup"
@@ -327,7 +330,6 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           })}
         </div>
 
-        {/* Custom color input */}
         {showCustom && (
           <div className="dndev-color-custom">
             <label className="dndev-color-custom-label">
@@ -343,7 +345,6 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           </div>
         )}
 
-        {/* Hex value display */}
         {showHexValue && (
           <output className="dndev-color-hex" aria-live="polite">
             {currentValue}

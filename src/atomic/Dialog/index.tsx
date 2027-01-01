@@ -1,5 +1,4 @@
 'use client';
-// packages/components/src/atomic/Dialog/index.tsx
 
 /**
  * @fileoverview Dialog component
@@ -27,6 +26,7 @@ import {
   DialogPortal,
 } from './DialogPrimitive';
 import { useSwipeToClose } from '../../hooks';
+import { useReturnFocus } from '../../hooks/useReturnFocus';
 import { SURFACE_VARIANT, type SurfaceVariant } from '../../utils/constants';
 import { cn, getVariantDataAttrs } from '../../utils/helpers';
 import { componentLabel, useComponentTranslate } from '../../utils/translator';
@@ -35,7 +35,6 @@ import Button, { BUTTON_VARIANT, type ButtonVariant } from '../Button';
 /** Preset content width for Dialog. Controls max-width of the dialog content area. */
 export type ContentSize = 'auto' | 'form' | 'text' | 'image' | 'code' | 'full';
 
-// Wrapper components that apply dndev-* classes
 const DialogOverlay = ({
   className,
   ...props
@@ -199,8 +198,8 @@ const Dialog = ({
   ...contentProps
 }: DialogProps) => {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const returnFocus = useReturnFocus(!!trigger);
   const translate = useComponentTranslate();
-  // Radix requires a title and a description: hidden ones (translated) when not given
   const descriptionNode = description ? (
     <DialogDescription>{description}</DialogDescription>
   ) : (
@@ -220,6 +219,7 @@ const Dialog = ({
         noSwipe={noSwipe}
         closeButtonRef={closeButtonRef}
         onOpenChange={onOpenChange}
+        {...returnFocus}
         {...variantAttrs}
         {...contentProps}
       >
